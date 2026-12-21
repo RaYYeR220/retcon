@@ -1,0 +1,31 @@
+{
+    "apiVersion": "v1",
+    "kind": "ServiceAccount",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"ServiceAccount\",\"metadata\":{\"annotations\":{},\"name\":\"productcatalogservice\",\"namespace\":\"boutique\"}}\n"
+        },
+        "creationTimestamp": "2026-12-21T09:25:31Z",
+        "managedFields": [
+            {
+                "apiVersion": "v1",
+                "fieldsType": "FieldsV1",
+                "fieldsV1": {
+                    "f:metadata": {
+                        "f:annotations": {
+                            ".": {},
+                            "f:kubectl.kubernetes.io/last-applied-configuration": {}
+                        }
+                    }
+                },
+                "manager": "kubectl-client-side-apply",
+                "operation": "Update",
+                "time": "2026-12-21T09:25:31Z"
+            }
+        ],
+        "name": "productcatalogservice",
+        "namespace": "boutique",
+        "resourceVersion": "832",
+        "uid": "e62c56a0-19cc-47c8-9767-7b9111700851"
+    }
+}

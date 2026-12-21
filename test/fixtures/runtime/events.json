@@ -1,0 +1,4804 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "741",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Successfully assigned boutique/adservice-854578d668-bvcrj to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "adservice-854578d668-bvcrj.18f33a9f1eef70ae",
+                "namespace": "boutique",
+                "resourceVersion": "747",
+                "uid": "f17a7328-20e5-40a0-80a9-ce3a1f6e752e"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "743",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "adservice-854578d668-bvcrj.18f33a9f592b0948",
+                "namespace": "boutique",
+                "resourceVersion": "866",
+                "uid": "b40f37c6-9689-40ef-bd7f-c9ebfbe8b511"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "743",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:03Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice:v0.10.7\" in 22.855s (1m30.831s including waiting). Image size: 109886572 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:03Z",
+                "name": "adservice-854578d668-bvcrj.18f33ab47ee0e899",
+                "namespace": "boutique",
+                "resourceVersion": "1206",
+                "uid": "ad474455-3b21-474b-84e8-2f8ca8bcf4d2"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "743",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:03Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:03Z",
+                "name": "adservice-854578d668-bvcrj.18f33ab4835a0dde",
+                "namespace": "boutique",
+                "resourceVersion": "1207",
+                "uid": "d18928a2-79c3-4c0c-ae69-ae1589dabd63"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "743",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:03Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:03Z",
+                "name": "adservice-854578d668-bvcrj.18f33ab48d9ad548",
+                "namespace": "boutique",
+                "resourceVersion": "1208",
+                "uid": "a49736bd-d47f-40a9-a556-69333dcae6fb"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "adservice-854578d668-bvcrj",
+                "namespace": "boutique",
+                "resourceVersion": "743",
+                "uid": "0673cd0b-3bd7-4985-85c4-5f27dba4673a"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:32Z",
+            "message": "Liveness probe failed: timeout: failed to connect service \"10.244.0.14:9555\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:32Z",
+                "name": "adservice-854578d668-bvcrj.18f33abb5ff05d61",
+                "namespace": "boutique",
+                "resourceVersion": "1276",
+                "uid": "2db55518-e2eb-498d-a2f0-e533b7eebdd5"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 4,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "adservice-854578d668",
+                "namespace": "boutique",
+                "resourceVersion": "725",
+                "uid": "4c19958b-2eec-4a00-a5f3-a92144de5562"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Error creating: pods \"adservice-854578d668-\" is forbidden: error looking up service account boutique/adservice: serviceaccount \"adservice\" not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "adservice-854578d668.18f33a9f182f083d",
+                "namespace": "boutique",
+                "resourceVersion": "740",
+                "uid": "f2161c83-a1af-4009-a7fe-83e59b6e249c"
+            },
+            "reason": "FailedCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "adservice-854578d668",
+                "namespace": "boutique",
+                "resourceVersion": "731",
+                "uid": "4c19958b-2eec-4a00-a5f3-a92144de5562"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Created pod: adservice-854578d668-bvcrj",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "adservice-854578d668.18f33a9f1e4e8e65",
+                "namespace": "boutique",
+                "resourceVersion": "744",
+                "uid": "96ceee76-ae94-4686-85f3-2ac8a9d96400"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "adservice",
+                "namespace": "boutique",
+                "resourceVersion": "724",
+                "uid": "bfde08bd-ff0b-4458-8d19-fda9bf5bfe98"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set adservice-854578d668 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "adservice.18f33a9f17209e6b",
+                "namespace": "boutique",
+                "resourceVersion": "726",
+                "uid": "de60e116-c733-4bb6-b910-ffc5c790355f"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "929",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Successfully assigned boutique/cartservice-696756cf85-2fkc7 to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33a9f9e012368",
+                "namespace": "boutique",
+                "resourceVersion": "934",
+                "uid": "12812bdf-03f7-4253-9a3f-0f52418bcd06"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:34Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:34Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33a9fe56f3142",
+                "namespace": "boutique",
+                "resourceVersion": "976",
+                "uid": "2f4268b2-f700-48c3-8f66-7583c050bd8a"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:36Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\" in 5.763s (3m1.642s including waiting). Image size: 17877810 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:36Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33aca2f961c5f",
+                "namespace": "boutique",
+                "resourceVersion": "1435",
+                "uid": "bb09d8ea-afad-46fb-aab8-fa450d646565"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:36Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:36Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33aca345f4d27",
+                "namespace": "boutique",
+                "resourceVersion": "1436",
+                "uid": "8eddb92d-eeb9-4873-a8ce-a1c92d5537ff"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:36Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:36Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33aca40f06069",
+                "namespace": "boutique",
+                "resourceVersion": "1438",
+                "uid": "c33dfb9c-2292-4261-b6d4-9cd378204fad"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:54Z",
+            "message": "Liveness probe failed: timeout: health rpc did not complete within 1s",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:54Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33ace86723982",
+                "namespace": "boutique",
+                "resourceVersion": "1472",
+                "uid": "7ff67f54-4d12-4d5e-9b07-1b04130a6c0e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:17Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:17Z",
+            "message": "Stopping container server",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:17Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33b27a3568276",
+                "namespace": "boutique",
+                "resourceVersion": "2204",
+                "uid": "a743d3aa-652e-40d0-a0fb-48e72969ca35"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:19Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-696756cf85-2fkc7",
+                "namespace": "boutique",
+                "resourceVersion": "930",
+                "uid": "97fb1e8f-4bd9-45b8-af4b-c8b90c8ada08"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:19Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.23:7070\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:19Z",
+                "name": "cartservice-696756cf85-2fkc7.18f33b2808b62d06",
+                "namespace": "boutique",
+                "resourceVersion": "2214",
+                "uid": "6e812234-3094-40e0-9c5b-0ef02d61574c"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "cartservice-696756cf85",
+                "namespace": "boutique",
+                "resourceVersion": "900",
+                "uid": "f7985185-2155-4efc-a12d-d380d4f536f9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Error creating: pods \"cartservice-696756cf85-\" is forbidden: error looking up service account boutique/cartservice: serviceaccount \"cartservice\" not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "cartservice-696756cf85.18f33a9f88f43b19",
+                "namespace": "boutique",
+                "resourceVersion": "926",
+                "uid": "bd202c2c-774d-405a-8f48-075ab62606bb"
+            },
+            "reason": "FailedCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "cartservice-696756cf85",
+                "namespace": "boutique",
+                "resourceVersion": "922",
+                "uid": "f7985185-2155-4efc-a12d-d380d4f536f9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Created pod: cartservice-696756cf85-2fkc7",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "cartservice-696756cf85.18f33a9f9cda8ca0",
+                "namespace": "boutique",
+                "resourceVersion": "938",
+                "uid": "683baf43-1ebe-490c-8dca-9e49f6c5ebbc"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:17Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "cartservice-696756cf85",
+                "namespace": "boutique",
+                "resourceVersion": "2196",
+                "uid": "f7985185-2155-4efc-a12d-d380d4f536f9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:17Z",
+            "message": "Deleted pod: cartservice-696756cf85-2fkc7",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:17Z",
+                "name": "cartservice-696756cf85.18f33b27a33cd3b4",
+                "namespace": "boutique",
+                "resourceVersion": "2200",
+                "uid": "9203d535-980a-453f-8fbe-cc7c021bd426"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "cartservice-c588c499c-428gj",
+                "namespace": "boutique",
+                "resourceVersion": "2009",
+                "uid": "33f4533d-f0a1-445a-8981-ecfcc1c40566"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Successfully assigned boutique/cartservice-c588c499c-428gj to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "cartservice-c588c499c-428gj.18f33b2263b128e3",
+                "namespace": "boutique",
+                "resourceVersion": "2014",
+                "uid": "9a67a147-003f-4cf0-ace9-c18dae013d4d"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-c588c499c-428gj",
+                "namespace": "boutique",
+                "resourceVersion": "2013",
+                "uid": "33f4533d-f0a1-445a-8981-ecfcc1c40566"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Container image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice:v0.10.7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "cartservice-c588c499c-428gj.18f33b22911c523d",
+                "namespace": "boutique",
+                "resourceVersion": "2032",
+                "uid": "e5a66dd3-6bd9-49f3-a4b3-7a2cdb385241"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-c588c499c-428gj",
+                "namespace": "boutique",
+                "resourceVersion": "2013",
+                "uid": "33f4533d-f0a1-445a-8981-ecfcc1c40566"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "cartservice-c588c499c-428gj.18f33b2296b367b3",
+                "namespace": "boutique",
+                "resourceVersion": "2035",
+                "uid": "7c53784c-22a6-4d87-9753-7903210d6039"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-c588c499c-428gj",
+                "namespace": "boutique",
+                "resourceVersion": "2013",
+                "uid": "33f4533d-f0a1-445a-8981-ecfcc1c40566"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "cartservice-c588c499c-428gj.18f33b22b2d2e45d",
+                "namespace": "boutique",
+                "resourceVersion": "2062",
+                "uid": "4d799c0f-1fce-4ed7-af85-80a0b8b291a5"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "cartservice-c588c499c-428gj",
+                "namespace": "boutique",
+                "resourceVersion": "2013",
+                "uid": "33f4533d-f0a1-445a-8981-ecfcc1c40566"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:16Z",
+            "message": "Liveness probe failed: timeout: health rpc did not complete within 1s",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:16Z",
+                "name": "cartservice-c588c499c-428gj.18f33b275a5a34b4",
+                "namespace": "boutique",
+                "resourceVersion": "2191",
+                "uid": "26427949-6d5f-4681-8c82-146dd4487a1d"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "cartservice-c588c499c",
+                "namespace": "boutique",
+                "resourceVersion": "2006",
+                "uid": "c7f4b3aa-76ac-4e5d-93f3-b1b052d1e6c7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Created pod: cartservice-c588c499c-428gj",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "cartservice-c588c499c.18f33b2262e908e2",
+                "namespace": "boutique",
+                "resourceVersion": "2010",
+                "uid": "a749fd34-ad3b-4295-af8e-029b9d828f56"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "cartservice",
+                "namespace": "boutique",
+                "resourceVersion": "897",
+                "uid": "1d04d667-fcfe-405b-8e7e-29c228368e03"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Scaled up replica set cartservice-696756cf85 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "cartservice.18f33a9f7b703ab2",
+                "namespace": "boutique",
+                "resourceVersion": "902",
+                "uid": "377adc87-fe3d-43d3-815e-f0bdafb2d85f"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "cartservice",
+                "namespace": "boutique",
+                "resourceVersion": "2005",
+                "uid": "1d04d667-fcfe-405b-8e7e-29c228368e03"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Scaled up replica set cartservice-c588c499c from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "cartservice.18f33b226154afb0",
+                "namespace": "boutique",
+                "resourceVersion": "2008",
+                "uid": "90017089-3620-43d4-afac-544d159ee72b"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:17Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "cartservice",
+                "namespace": "boutique",
+                "resourceVersion": "2017",
+                "uid": "1d04d667-fcfe-405b-8e7e-29c228368e03"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:17Z",
+            "message": "Scaled down replica set cartservice-696756cf85 from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:17Z",
+                "name": "cartservice.18f33b27a277cdef",
+                "namespace": "boutique",
+                "resourceVersion": "2197",
+                "uid": "66889222-889e-4382-85d7-95a50662acbf"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "checkoutservice-7c546c97fb-jmqwm",
+                "namespace": "boutique",
+                "resourceVersion": "792",
+                "uid": "80536aff-8e61-4694-a936-d1d8b2144000"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Successfully assigned boutique/checkoutservice-7c546c97fb-jmqwm to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "checkoutservice-7c546c97fb-jmqwm.18f33a9f30764c2b",
+                "namespace": "boutique",
+                "resourceVersion": "799",
+                "uid": "b30f4575-392b-4970-9cc2-4c8de788b609"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "checkoutservice-7c546c97fb-jmqwm",
+                "namespace": "boutique",
+                "resourceVersion": "795",
+                "uid": "80536aff-8e61-4694-a936-d1d8b2144000"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "checkoutservice-7c546c97fb-jmqwm.18f33a9f87cd501d",
+                "namespace": "boutique",
+                "resourceVersion": "916",
+                "uid": "95a25e4a-6dd1-4602-9483-cd5a2487da29"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "checkoutservice-7c546c97fb-jmqwm",
+                "namespace": "boutique",
+                "resourceVersion": "795",
+                "uid": "80536aff-8e61-4694-a936-d1d8b2144000"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:20Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice:v0.10.7\" in 9.031s (1m47.71s including waiting). Image size: 7844068 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:20Z",
+                "name": "checkoutservice-7c546c97fb-jmqwm.18f33ab89b70a3cf",
+                "namespace": "boutique",
+                "resourceVersion": "1249",
+                "uid": "3b6b19d5-ec27-45aa-b8c3-0f72a6231405"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:20Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "checkoutservice-7c546c97fb-jmqwm",
+                "namespace": "boutique",
+                "resourceVersion": "795",
+                "uid": "80536aff-8e61-4694-a936-d1d8b2144000"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:20Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:20Z",
+                "name": "checkoutservice-7c546c97fb-jmqwm.18f33ab89fdc21a0",
+                "namespace": "boutique",
+                "resourceVersion": "1250",
+                "uid": "aeb05b2b-b2c1-45c6-bb88-6d145426fa4c"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:21Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "checkoutservice-7c546c97fb-jmqwm",
+                "namespace": "boutique",
+                "resourceVersion": "795",
+                "uid": "80536aff-8e61-4694-a936-d1d8b2144000"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:21Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:21Z",
+                "name": "checkoutservice-7c546c97fb-jmqwm.18f33ab8b288db49",
+                "namespace": "boutique",
+                "resourceVersion": "1251",
+                "uid": "88c19df5-75db-444a-b799-cf50c2e90c4e"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "checkoutservice-7c546c97fb",
+                "namespace": "boutique",
+                "resourceVersion": "773",
+                "uid": "68f2fec0-333d-4ca2-8b28-cb4f9ac813c3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Error creating: pods \"checkoutservice-7c546c97fb-\" is forbidden: error looking up service account boutique/checkoutservice: serviceaccount \"checkoutservice\" not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "checkoutservice-7c546c97fb.18f33a9f28f316c8",
+                "namespace": "boutique",
+                "resourceVersion": "787",
+                "uid": "cc1a4c57-646b-4801-b2a2-50e26f420d9c"
+            },
+            "reason": "FailedCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "checkoutservice-7c546c97fb",
+                "namespace": "boutique",
+                "resourceVersion": "779",
+                "uid": "68f2fec0-333d-4ca2-8b28-cb4f9ac813c3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Created pod: checkoutservice-7c546c97fb-jmqwm",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "checkoutservice-7c546c97fb.18f33a9f2fc4128e",
+                "namespace": "boutique",
+                "resourceVersion": "817",
+                "uid": "92a01afc-50ad-4e2c-8213-1136b35786e8"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "checkoutservice",
+                "namespace": "boutique",
+                "resourceVersion": "768",
+                "uid": "b817a3fd-c3cb-496f-a572-aadcb05d2d1b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set checkoutservice-7c546c97fb from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "checkoutservice.18f33a9f281a27e9",
+                "namespace": "boutique",
+                "resourceVersion": "774",
+                "uid": "3225c8ef-ae23-4d73-974a-65e916aa7f11"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "802",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Successfully assigned boutique/currencyservice-5757444d6b-dgwzf to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33a9f33e44373",
+                "namespace": "boutique",
+                "resourceVersion": "806",
+                "uid": "53839972-09ce-46ac-a321-6f999a069df8"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33a9f9731ef5d",
+                "namespace": "boutique",
+                "resourceVersion": "927",
+                "uid": "df27ebfd-5ec3-4e73-b638-77596e94076a"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:49Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice:v0.10.7\" in 28.876s (2m16.328s including waiting). Image size: 50756989 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:49Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33abf54852e87",
+                "namespace": "boutique",
+                "resourceVersion": "1304",
+                "uid": "f4ebd091-111b-4897-b8bb-c24afd56570a"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:49Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:49Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33abf58904d93",
+                "namespace": "boutique",
+                "resourceVersion": "1305",
+                "uid": "fa471441-f6b9-4305-8ddd-eee6e24782a7"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:50Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:50Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33abf69d1f48a",
+                "namespace": "boutique",
+                "resourceVersion": "1306",
+                "uid": "33b0d8e5-7682-431c-ab94-d5abccd7c5f5"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:51Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:52Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.17:7000\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:51Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33abfaed405cb",
+                "namespace": "boutique",
+                "resourceVersion": "1314",
+                "uid": "3cf51e22-6bcc-4eef-b8bb-603c4ef42266"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-5757444d6b-dgwzf",
+                "namespace": "boutique",
+                "resourceVersion": "804",
+                "uid": "5e9b78e4-da96-451a-94ba-7d617e0aa3f3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:53Z",
+            "message": "Liveness probe failed: timeout: failed to connect service \"10.244.0.17:7000\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:53Z",
+                "name": "currencyservice-5757444d6b-dgwzf.18f33ac01c2c5897",
+                "namespace": "boutique",
+                "resourceVersion": "1317",
+                "uid": "66f99afc-f559-41bc-aa0c-00ccf0da5a8e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "currencyservice-5757444d6b",
+                "namespace": "boutique",
+                "resourceVersion": "789",
+                "uid": "ea7e55b5-9e3c-4000-af30-58e34d1df0c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Created pod: currencyservice-5757444d6b-dgwzf",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "currencyservice-5757444d6b.18f33a9f33034828",
+                "namespace": "boutique",
+                "resourceVersion": "834",
+                "uid": "ce99a206-ce5a-4e65-8c8e-ad85e05e52c6"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2022",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Successfully assigned boutique/currencyservice-85bf5bb9c6-sjdqj to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b227f42cfd1",
+                "namespace": "boutique",
+                "resourceVersion": "2028",
+                "uid": "305415ea-a777-46f9-a984-f30681b1437c"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2025",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:38:00Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b22b650100d",
+                "namespace": "boutique",
+                "resourceVersion": "2463",
+                "uid": "bb1cc07b-60d5-4c38-bbb2-d7aaf88475b7"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2025",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:38:00Z",
+            "message": "Failed to pull image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7\": rpc error: code = NotFound desc = failed to pull and unpack image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7\": failed to resolve reference \"us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7\": us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7: not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b22cab65f6f",
+                "namespace": "boutique",
+                "resourceVersion": "2464",
+                "uid": "f5f5458a-c2db-4b43-bff3-b40d67803ca9"
+            },
+            "reason": "Failed",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2025",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:38:00Z",
+            "message": "Error: ErrImagePull",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b22cab987cc",
+                "namespace": "boutique",
+                "resourceVersion": "2465",
+                "uid": "28c59b81-1788-400a-b7ed-3ce712cf8ff7"
+            },
+            "reason": "Failed",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 13,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2025",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:38:29Z",
+            "message": "Back-off pulling image \"us-central1-docker.pkg.dev/google-samples/microservices-demo/currencyservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b22f6d76b30",
+                "namespace": "boutique",
+                "resourceVersion": "2509",
+                "uid": "f6703ec2-cba8-48ba-800b-11c881cb2df6"
+            },
+            "reason": "BackOff",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 13,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "currencyservice-85bf5bb9c6-sjdqj",
+                "namespace": "boutique",
+                "resourceVersion": "2025",
+                "uid": "a957e214-305d-4ef3-87e4-f5af3a9a8c78"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:38:29Z",
+            "message": "Error: ImagePullBackOff",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "currencyservice-85bf5bb9c6-sjdqj.18f33b22f6d94899",
+                "namespace": "boutique",
+                "resourceVersion": "2511",
+                "uid": "4a71693e-160e-4e6c-afda-3077d2d0ba73"
+            },
+            "reason": "Failed",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "currencyservice-85bf5bb9c6",
+                "namespace": "boutique",
+                "resourceVersion": "2020",
+                "uid": "9e235f0e-74a3-4a58-a7ef-bbc8695230be"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Created pod: currencyservice-85bf5bb9c6-sjdqj",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "currencyservice-85bf5bb9c6.18f33b227e3a64bb",
+                "namespace": "boutique",
+                "resourceVersion": "2024",
+                "uid": "68def2f6-4d26-42d7-b3cd-c405a271f460"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "currencyservice",
+                "namespace": "boutique",
+                "resourceVersion": "788",
+                "uid": "5635e54a-d67a-45b9-b975-0b57e51dac05"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set currencyservice-5757444d6b from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "currencyservice.18f33a9f2ea7473b",
+                "namespace": "boutique",
+                "resourceVersion": "790",
+                "uid": "f48ebc34-00cc-443b-a5b0-aa4267e0d315"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:55Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "currencyservice",
+                "namespace": "boutique",
+                "resourceVersion": "2019",
+                "uid": "5635e54a-d67a-45b9-b975-0b57e51dac05"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:55Z",
+            "message": "Scaled up replica set currencyservice-85bf5bb9c6 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:55Z",
+                "name": "currencyservice.18f33b227d614298",
+                "namespace": "boutique",
+                "resourceVersion": "2021",
+                "uid": "567b1c72-339d-4c79-b137-89145f39c350"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "822",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Successfully assigned boutique/emailservice-68df7fb8cb-k79zd to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33a9f3f97c57d",
+                "namespace": "boutique",
+                "resourceVersion": "828",
+                "uid": "cbbca4d3-4b80-4817-a2b8-311bfafcb8cf"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33a9fb2f51ba2",
+                "namespace": "boutique",
+                "resourceVersion": "961",
+                "uid": "31eb6e2f-d326-4d7d-95b6-7f3a4226a377"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:00Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\" in 10.396s (2m26.258s including waiting). Image size: 40748054 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:00Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33ac1c02e54c6",
+                "namespace": "boutique",
+                "resourceVersion": "1326",
+                "uid": "3135e6e3-805e-46d2-ad4b-27e493382b1e"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:00Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:00Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33ac1c6ce1b61",
+                "namespace": "boutique",
+                "resourceVersion": "1328",
+                "uid": "e61578db-8ab9-425d-9798-fd8c7f769768"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:00Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:00Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33ac1debab681",
+                "namespace": "boutique",
+                "resourceVersion": "1330",
+                "uid": "d1d92917-b545-4098-bc59-cf2f7e610c4c"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:08Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.18:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:02Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33ac242d7b982",
+                "namespace": "boutique",
+                "resourceVersion": "1353",
+                "uid": "5df4d0b7-ccf1-4eea-b095-c9b90215a12e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-k79zd",
+                "namespace": "boutique",
+                "resourceVersion": "825",
+                "uid": "af717dd4-9e51-46c8-ade8-0d932583bc25"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:08Z",
+            "message": "Liveness probe failed: timeout: failed to connect service \"10.244.0.18:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:03Z",
+                "name": "emailservice-68df7fb8cb-k79zd.18f33ac27d1a1ab6",
+                "namespace": "boutique",
+                "resourceVersion": "1352",
+                "uid": "820ad46f-cdbd-47e3-96f8-f4c48512e7d3"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2037",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Successfully assigned boutique/emailservice-68df7fb8cb-sxbx5 to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b229beb1912",
+                "namespace": "boutique",
+                "resourceVersion": "2044",
+                "uid": "2a12793b-49d6-4b0b-9747-9f27b2c2f9b5"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2041",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice:v0.10.7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b22d7594137",
+                "namespace": "boutique",
+                "resourceVersion": "2069",
+                "uid": "a381d1b8-2329-4500-9d13-73016baaf610"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2041",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b22e39404bd",
+                "namespace": "boutique",
+                "resourceVersion": "2070",
+                "uid": "6e2bebb9-ed36-4a94-bd24-ef062db052a4"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2041",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b22ff64c346",
+                "namespace": "boutique",
+                "resourceVersion": "2078",
+                "uid": "60fcdbae-544e-4219-a197-001ee6dbad19"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2041",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:05Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.28:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:59Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b236e6690b5",
+                "namespace": "boutique",
+                "resourceVersion": "2125",
+                "uid": "67e7619a-a4d4-4521-9f08-0b6ceb31989d"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "emailservice-68df7fb8cb-sxbx5",
+                "namespace": "boutique",
+                "resourceVersion": "2041",
+                "uid": "657f7e11-0ade-4140-be05-ccf9ba1508e7"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:07Z",
+            "message": "Liveness probe failed: timeout: failed to connect service \"10.244.0.28:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:02Z",
+                "name": "emailservice-68df7fb8cb-sxbx5.18f33b241b8bc935",
+                "namespace": "boutique",
+                "resourceVersion": "2142",
+                "uid": "4b9e1b4b-215c-4e0a-b017-17f41911a512"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "emailservice-68df7fb8cb",
+                "namespace": "boutique",
+                "resourceVersion": "805",
+                "uid": "556da9c9-7d56-45c4-b43c-1b30b316f7ac"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Created pod: emailservice-68df7fb8cb-k79zd",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "emailservice-68df7fb8cb.18f33a9f3e865657",
+                "namespace": "boutique",
+                "resourceVersion": "856",
+                "uid": "23758b7b-e3a7-4bc6-a29e-d124f4a00c4e"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "emailservice-68df7fb8cb",
+                "namespace": "boutique",
+                "resourceVersion": "2034",
+                "uid": "556da9c9-7d56-45c4-b43c-1b30b316f7ac"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Created pod: emailservice-68df7fb8cb-sxbx5",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "emailservice-68df7fb8cb.18f33b2298bb7d31",
+                "namespace": "boutique",
+                "resourceVersion": "2039",
+                "uid": "9492d110-5d06-4783-a626-0c64a78e1f32"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "emailservice",
+                "namespace": "boutique",
+                "resourceVersion": "803",
+                "uid": "1c69f57d-df4e-49ce-a325-c0f1cfca1071"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set emailservice-68df7fb8cb from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "emailservice.18f33a9f341462b4",
+                "namespace": "boutique",
+                "resourceVersion": "807",
+                "uid": "6945ca24-05a1-4443-adad-af4c4a70dea5"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "emailservice",
+                "namespace": "boutique",
+                "resourceVersion": "2033",
+                "uid": "1c69f57d-df4e-49ce-a325-c0f1cfca1071"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Scaled up replica set emailservice-68df7fb8cb from 1 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "emailservice.18f33b2297244ac8",
+                "namespace": "boutique",
+                "resourceVersion": "2036",
+                "uid": "d0b745ca-ecf0-4b0c-8808-514f023f7bd2"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "frontend-96b686b67-2526r",
+                "namespace": "boutique",
+                "resourceVersion": "859",
+                "uid": "32ca8f9d-a206-42f4-aa1b-d4f2c2de2632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Successfully assigned boutique/frontend-96b686b67-2526r to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "frontend-96b686b67-2526r.18f33a9f5965df17",
+                "namespace": "boutique",
+                "resourceVersion": "867",
+                "uid": "53accb64-c347-49b7-adcc-291153d6b52c"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "frontend-96b686b67-2526r",
+                "namespace": "boutique",
+                "resourceVersion": "861",
+                "uid": "32ca8f9d-a206-42f4-aa1b-d4f2c2de2632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "frontend-96b686b67-2526r.18f33a9fb95615ed",
+                "namespace": "boutique",
+                "resourceVersion": "966",
+                "uid": "59bb6822-8002-4ce4-9700-1cc799cbf86c"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:08Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "frontend-96b686b67-2526r",
+                "namespace": "boutique",
+                "resourceVersion": "861",
+                "uid": "32ca8f9d-a206-42f4-aa1b-d4f2c2de2632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:08Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend:v0.10.7\" in 8.495s (2m34.647s including waiting). Image size: 12733339 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:08Z",
+                "name": "frontend-96b686b67-2526r.18f33ac3ba891468",
+                "namespace": "boutique",
+                "resourceVersion": "1355",
+                "uid": "61e8aeb5-34c6-433e-9618-36d4498fac7d"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:08Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "frontend-96b686b67-2526r",
+                "namespace": "boutique",
+                "resourceVersion": "861",
+                "uid": "32ca8f9d-a206-42f4-aa1b-d4f2c2de2632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:08Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:08Z",
+                "name": "frontend-96b686b67-2526r.18f33ac3bfb590c3",
+                "namespace": "boutique",
+                "resourceVersion": "1356",
+                "uid": "73ce4163-1c83-439a-b39c-41020e508860"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:08Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "frontend-96b686b67-2526r",
+                "namespace": "boutique",
+                "resourceVersion": "861",
+                "uid": "32ca8f9d-a206-42f4-aa1b-d4f2c2de2632"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:08Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:08Z",
+                "name": "frontend-96b686b67-2526r.18f33ac3d378c24f",
+                "namespace": "boutique",
+                "resourceVersion": "1357",
+                "uid": "07168de8-9fc5-4e94-9e17-6d4949e52fae"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "frontend-96b686b67",
+                "namespace": "boutique",
+                "resourceVersion": "836",
+                "uid": "e9eb97ce-0cc2-4ac6-b227-4956b9501afe"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Created pod: frontend-96b686b67-2526r",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "frontend-96b686b67.18f33a9f57b66ca7",
+                "namespace": "boutique",
+                "resourceVersion": "893",
+                "uid": "bff25f3e-f8c8-48b1-a86e-47ac426c90a3"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "frontend",
+                "namespace": "boutique",
+                "resourceVersion": "835",
+                "uid": "137a3cd5-d743-4f53-9929-cae902f9a6e0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Scaled up replica set frontend-96b686b67 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "frontend.18f33a9f462c9a20",
+                "namespace": "boutique",
+                "resourceVersion": "837",
+                "uid": "a360f8a9-75b8-4ce3-9899-d1d2ac108398"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "899",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Successfully assigned boutique/loadgenerator-5cd5dd44b9-4nc5m to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33a9f7f0b5a5a",
+                "namespace": "boutique",
+                "resourceVersion": "905",
+                "uid": "488f3b95-9d88-4f96-97c7-084875667fe8"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{frontend-check}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:34Z",
+            "message": "Pulling image \"busybox:1.38.0@sha256:dc2d74b28e4cf8984fa52af1f39bc7c3d9c73760b41a74d629f5d11b1ab28616\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:34Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33a9fd43de918",
+                "namespace": "boutique",
+                "resourceVersion": "975",
+                "uid": "67e76c79-775d-4892-a287-64ffefe9f5eb"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{frontend-check}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:30Z",
+            "message": "Successfully pulled image \"busybox:1.38.0@sha256:dc2d74b28e4cf8984fa52af1f39bc7c3d9c73760b41a74d629f5d11b1ab28616\" in 3.191s (2m56.168s including waiting). Image size: 2236931 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:30Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ac8d811682f",
+                "namespace": "boutique",
+                "resourceVersion": "1422",
+                "uid": "b4bcca11-99c5-4444-a344-042e699ceef4"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{frontend-check}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:30Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:30Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ac8dca8b016",
+                "namespace": "boutique",
+                "resourceVersion": "1424",
+                "uid": "864a7f9b-50be-48ff-9340-0bbeb95ad0c0"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{frontend-check}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:30Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:30Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ac8e6369555",
+                "namespace": "boutique",
+                "resourceVersion": "1425",
+                "uid": "a234228d-f803-4be5-9310-47542ea0b2b1"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:14Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{main}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:14Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:14Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ad315d727bf",
+                "namespace": "boutique",
+                "resourceVersion": "1530",
+                "uid": "cb78be82-79bd-4f4e-98b9-f6c70f9eb570"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:38Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{main}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:38Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator:v0.10.7\" in 10.681s (24.093s including waiting). Image size: 45105060 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:38Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ad8b1e8bc31",
+                "namespace": "boutique",
+                "resourceVersion": "1581",
+                "uid": "c11e676a-359d-4152-bc07-4864a314da3f"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:38Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{main}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:38Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:38Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ad8b7d59447",
+                "namespace": "boutique",
+                "resourceVersion": "1582",
+                "uid": "59c13f9c-ce67-47d7-adf5-f75279523847"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:38Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{main}",
+                "kind": "Pod",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m",
+                "namespace": "boutique",
+                "resourceVersion": "901",
+                "uid": "fdf7b0a9-9462-4ab3-a1b2-34b3050a6aeb"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:38Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:38Z",
+                "name": "loadgenerator-5cd5dd44b9-4nc5m.18f33ad8c3497590",
+                "namespace": "boutique",
+                "resourceVersion": "1584",
+                "uid": "68511808-b967-4a55-aacd-03844f326612"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "loadgenerator-5cd5dd44b9",
+                "namespace": "boutique",
+                "resourceVersion": "884",
+                "uid": "a98cd9cf-3eb0-47d7-ab86-d8717b486f5d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Created pod: loadgenerator-5cd5dd44b9-4nc5m",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "loadgenerator-5cd5dd44b9.18f33a9f7af0a57e",
+                "namespace": "boutique",
+                "resourceVersion": "918",
+                "uid": "9bf7b9c5-f481-41f7-8b34-25abf815bb19"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "loadgenerator",
+                "namespace": "boutique",
+                "resourceVersion": "881",
+                "uid": "3c6b03a2-6093-44ce-9750-d689a6de55cc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Scaled up replica set loadgenerator-5cd5dd44b9 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "loadgenerator.18f33a9f6b3e3852",
+                "namespace": "boutique",
+                "resourceVersion": "890",
+                "uid": "b40756fd-4bb8-4257-894c-409b687006ce"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "paymentservice-84d4d7f78d-vm9lb",
+                "namespace": "boutique",
+                "resourceVersion": "2052",
+                "uid": "d72ae7a5-d502-4017-8757-fc0c9975c89e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Successfully assigned boutique/paymentservice-84d4d7f78d-vm9lb to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "paymentservice-84d4d7f78d-vm9lb.18f33b22b0375f8e",
+                "namespace": "boutique",
+                "resourceVersion": "2057",
+                "uid": "6880806e-7806-45ae-807a-5a68dae74f97"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-84d4d7f78d-vm9lb",
+                "namespace": "boutique",
+                "resourceVersion": "2054",
+                "uid": "d72ae7a5-d502-4017-8757-fc0c9975c89e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "paymentservice-84d4d7f78d-vm9lb.18f33b22e93496ba",
+                "namespace": "boutique",
+                "resourceVersion": "2071",
+                "uid": "7f9bdc42-a819-4e99-b4f7-c3425b6b03b5"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-84d4d7f78d-vm9lb",
+                "namespace": "boutique",
+                "resourceVersion": "2054",
+                "uid": "d72ae7a5-d502-4017-8757-fc0c9975c89e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "paymentservice-84d4d7f78d-vm9lb.18f33b22ed8e9725",
+                "namespace": "boutique",
+                "resourceVersion": "2072",
+                "uid": "ab794a5e-cc2d-420e-a2ad-74f546edb81c"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-84d4d7f78d-vm9lb",
+                "namespace": "boutique",
+                "resourceVersion": "2054",
+                "uid": "d72ae7a5-d502-4017-8757-fc0c9975c89e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:57Z",
+                "name": "paymentservice-84d4d7f78d-vm9lb.18f33b2301b2477f",
+                "namespace": "boutique",
+                "resourceVersion": "2079",
+                "uid": "91259bcd-d77c-4ada-9330-67a4ca872a96"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-84d4d7f78d-vm9lb",
+                "namespace": "boutique",
+                "resourceVersion": "2054",
+                "uid": "d72ae7a5-d502-4017-8757-fc0c9975c89e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:59Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.29:50051\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:59Z",
+                "name": "paymentservice-84d4d7f78d-vm9lb.18f33b236e893d68",
+                "namespace": "boutique",
+                "resourceVersion": "2089",
+                "uid": "23fc9e12-9f96-4c56-87df-319fc7138aca"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "paymentservice-84d4d7f78d",
+                "namespace": "boutique",
+                "resourceVersion": "2050",
+                "uid": "08cf5d12-078d-494a-9098-5640ef0edea6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Created pod: paymentservice-84d4d7f78d-vm9lb",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "paymentservice-84d4d7f78d.18f33b22af464e43",
+                "namespace": "boutique",
+                "resourceVersion": "2055",
+                "uid": "6343f64d-b60f-480b-9bf9-d1d41f8bd905"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "960",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Successfully assigned boutique/paymentservice-9698c4f8d-t5rzw to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33a9fb569f73a",
+                "namespace": "boutique",
+                "resourceVersion": "963",
+                "uid": "bde72a7c-0120-47f9-b7c5-ae53393199ce"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:34Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:34Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33a9ff85df443",
+                "namespace": "boutique",
+                "resourceVersion": "977",
+                "uid": "6624c0b6-d85f-4590-a146-38d55aea8a92"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:56Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice:v0.10.7\" in 19.98s (3m21.305s including waiting). Image size: 49012100 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:56Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33aced674677c",
+                "namespace": "boutique",
+                "resourceVersion": "1474",
+                "uid": "10302bb0-40ca-49f6-95f0-ccaba2cca088"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:56Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:56Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33aceeb5849c8",
+                "namespace": "boutique",
+                "resourceVersion": "1476",
+                "uid": "3945168c-e830-472f-a512-ff683cba7228"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:57Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:57Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33acf038872b7",
+                "namespace": "boutique",
+                "resourceVersion": "1478",
+                "uid": "16576db4-aaef-45e3-9802-959d1740edae"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:59Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.25:50051\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:58Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33acf589e9cc5",
+                "namespace": "boutique",
+                "resourceVersion": "1491",
+                "uid": "3765735f-f3c0-42de-88ae-e15b6d179dc2"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "paymentservice-9698c4f8d-t5rzw",
+                "namespace": "boutique",
+                "resourceVersion": "962",
+                "uid": "280d0cbd-6275-44a7-8095-1f82c1c25ada"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:59Z",
+            "message": "Stopping container server",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:59Z",
+                "name": "paymentservice-9698c4f8d-t5rzw.18f33b237485c2b5",
+                "namespace": "boutique",
+                "resourceVersion": "2101",
+                "uid": "89d9821f-07ae-444f-9829-ae35e5f6660b"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "paymentservice-9698c4f8d",
+                "namespace": "boutique",
+                "resourceVersion": "947",
+                "uid": "c4384bf8-5d7c-4b06-bfdf-c0469ec04d13"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Created pod: paymentservice-9698c4f8d-t5rzw",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "paymentservice-9698c4f8d.18f33a9fb3918e10",
+                "namespace": "boutique",
+                "resourceVersion": "965",
+                "uid": "85b89a6c-98ec-4cec-9d69-3a11d09a95d3"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:59Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "paymentservice-9698c4f8d",
+                "namespace": "boutique",
+                "resourceVersion": "2094",
+                "uid": "c4384bf8-5d7c-4b06-bfdf-c0469ec04d13"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:59Z",
+            "message": "Deleted pod: paymentservice-9698c4f8d-t5rzw",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:59Z",
+                "name": "paymentservice-9698c4f8d.18f33b237478191e",
+                "namespace": "boutique",
+                "resourceVersion": "2099",
+                "uid": "a0131b9c-e189-4ee0-9ce2-3d012894082b"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "paymentservice",
+                "namespace": "boutique",
+                "resourceVersion": "946",
+                "uid": "552be055-9681-4777-81f6-fe70721d8406"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Scaled up replica set paymentservice-9698c4f8d from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "paymentservice.18f33a9fa9082b25",
+                "namespace": "boutique",
+                "resourceVersion": "950",
+                "uid": "8580f65b-a6e8-4d9e-b092-fe15e545d69e"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:56Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "paymentservice",
+                "namespace": "boutique",
+                "resourceVersion": "2049",
+                "uid": "552be055-9681-4777-81f6-fe70721d8406"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:56Z",
+            "message": "Scaled up replica set paymentservice-84d4d7f78d from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:56Z",
+                "name": "paymentservice.18f33b22ae57f131",
+                "namespace": "boutique",
+                "resourceVersion": "2051",
+                "uid": "a5fd8c92-1d3f-41dd-8cef-c7882d668d74"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:34:59Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "paymentservice",
+                "namespace": "boutique",
+                "resourceVersion": "2061",
+                "uid": "552be055-9681-4777-81f6-fe70721d8406"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:34:59Z",
+            "message": "Scaled down replica set paymentservice-9698c4f8d from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:34:59Z",
+                "name": "paymentservice.18f33b23738ee424",
+                "namespace": "boutique",
+                "resourceVersion": "2095",
+                "uid": "3d357307-0126-4888-8ea7-e9f974c1f622"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "productcatalogservice-57d4565456-w4q6f",
+                "namespace": "boutique",
+                "resourceVersion": "846",
+                "uid": "f6fb78c9-19c4-4023-8f83-896fff3726d9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Successfully assigned boutique/productcatalogservice-57d4565456-w4q6f to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "productcatalogservice-57d4565456-w4q6f.18f33a9f4cae4a3f",
+                "namespace": "boutique",
+                "resourceVersion": "848",
+                "uid": "0e3a203b-335a-4ad3-a22f-a4927a13172d"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "productcatalogservice-57d4565456-w4q6f",
+                "namespace": "boutique",
+                "resourceVersion": "847",
+                "uid": "f6fb78c9-19c4-4023-8f83-896fff3726d9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:34Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:34Z",
+                "name": "productcatalogservice-57d4565456-w4q6f.18f33a9fbdb55632",
+                "namespace": "boutique",
+                "resourceVersion": "968",
+                "uid": "bb389950-8cab-4ec2-96d0-ccd3cc66ac28"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "productcatalogservice-57d4565456-w4q6f",
+                "namespace": "boutique",
+                "resourceVersion": "847",
+                "uid": "f6fb78c9-19c4-4023-8f83-896fff3726d9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:15Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice:v0.10.7\" in 6.938s (2m41.512s including waiting). Image size: 10028947 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:15Z",
+                "name": "productcatalogservice-57d4565456-w4q6f.18f33ac557f9ceac",
+                "namespace": "boutique",
+                "resourceVersion": "1376",
+                "uid": "c3c8d63e-3b5d-452c-9c76-c4b8a15ef3b7"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "productcatalogservice-57d4565456-w4q6f",
+                "namespace": "boutique",
+                "resourceVersion": "847",
+                "uid": "f6fb78c9-19c4-4023-8f83-896fff3726d9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:15Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:15Z",
+                "name": "productcatalogservice-57d4565456-w4q6f.18f33ac55c546898",
+                "namespace": "boutique",
+                "resourceVersion": "1377",
+                "uid": "9451cd93-47b0-4c28-a4b3-8637ad4346cc"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:16Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "productcatalogservice-57d4565456-w4q6f",
+                "namespace": "boutique",
+                "resourceVersion": "847",
+                "uid": "f6fb78c9-19c4-4023-8f83-896fff3726d9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:16Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:16Z",
+                "name": "productcatalogservice-57d4565456-w4q6f.18f33ac5763fdd37",
+                "namespace": "boutique",
+                "resourceVersion": "1378",
+                "uid": "ccdad316-1e20-4bbc-b0cd-6bdadeee25d0"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "productcatalogservice-57d4565456",
+                "namespace": "boutique",
+                "resourceVersion": "821",
+                "uid": "20ef487c-3164-42cf-a636-c6b14366cf93"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Created pod: productcatalogservice-57d4565456-w4q6f",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "productcatalogservice-57d4565456.18f33a9f4c01e79a",
+                "namespace": "boutique",
+                "resourceVersion": "878",
+                "uid": "5a4856c1-b87b-4c5c-a823-af4989209a18"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "productcatalogservice",
+                "namespace": "boutique",
+                "resourceVersion": "820",
+                "uid": "9ee7448b-2439-4132-ba95-b553e4f7a71e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set productcatalogservice-57d4565456 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "productcatalogservice.18f33a9f3e01c2b5",
+                "namespace": "boutique",
+                "resourceVersion": "823",
+                "uid": "e8184c0d-b93f-4ccf-a1d5-e4ebd44e9884"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "883",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Successfully assigned boutique/recommendationservice-574c444bdd-xhmvc to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33a9f6bce0257",
+                "namespace": "boutique",
+                "resourceVersion": "889",
+                "uid": "8223ce18-a0f8-4aec-8451-69cff059a862"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:34Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:34Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33a9fcefba548",
+                "namespace": "boutique",
+                "resourceVersion": "974",
+                "uid": "ec11fb07-5b0d-4f57-8e23-6f9a0988a919"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:27Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:27Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice:v0.10.7\" in 11.842s (2m53.064s including waiting). Image size: 40089154 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:27Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33ac819d2377f",
+                "namespace": "boutique",
+                "resourceVersion": "1410",
+                "uid": "1d6f0ae3-02e1-4292-bdbb-0f3536572ea8"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:27Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:27Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:27Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33ac821f8bc48",
+                "namespace": "boutique",
+                "resourceVersion": "1411",
+                "uid": "bfcaeefa-a211-4316-aca4-2571678105b8"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:27Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:27Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:27Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33ac835e34e13",
+                "namespace": "boutique",
+                "resourceVersion": "1412",
+                "uid": "537f7951-1337-4889-a4c1-98909102dbc8"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:35Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.21:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:29Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33ac8922811e0",
+                "namespace": "boutique",
+                "resourceVersion": "1433",
+                "uid": "e3a33c09-9c57-4941-908a-5c90ead49944"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:28:34Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "recommendationservice-574c444bdd-xhmvc",
+                "namespace": "boutique",
+                "resourceVersion": "885",
+                "uid": "fc418f77-d5e3-4e1d-8013-ee29617de6cd"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:28:34Z",
+            "message": "Liveness probe failed: timeout: failed to connect service \"10.244.0.21:8080\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:28:34Z",
+                "name": "recommendationservice-574c444bdd-xhmvc.18f33ac9a9f017d5",
+                "namespace": "boutique",
+                "resourceVersion": "1430",
+                "uid": "138f3840-d214-4642-9989-0577d4bc4d4d"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "recommendationservice-574c444bdd",
+                "namespace": "boutique",
+                "resourceVersion": "860",
+                "uid": "fb411286-36a9-4ae5-b2ae-6c9206b7702b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Created pod: recommendationservice-574c444bdd-xhmvc",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "recommendationservice-574c444bdd.18f33a9f69100255",
+                "namespace": "boutique",
+                "resourceVersion": "907",
+                "uid": "c0956d65-3b30-4aba-b7a6-79feb688de91"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "recommendationservice",
+                "namespace": "boutique",
+                "resourceVersion": "858",
+                "uid": "184547bc-f2a9-4774-9906-72b9e35d3288"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Scaled up replica set recommendationservice-574c444bdd from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "recommendationservice.18f33a9f580395f1",
+                "namespace": "boutique",
+                "resourceVersion": "862",
+                "uid": "18fff417-490b-427d-83a7-51d153937307"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "933",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Successfully assigned boutique/redis-cart-6899b65948-2z77p to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33a9fa5bb3384",
+                "namespace": "boutique",
+                "resourceVersion": "943",
+                "uid": "61cce676-f87d-44c5-8b25-7f0f93a5e849"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:35Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{redis}",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "936",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:35Z",
+            "message": "Pulling image \"redis:alpine\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:35Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33aa0090e59d0",
+                "namespace": "boutique",
+                "resourceVersion": "978",
+                "uid": "0d1a5b50-310c-4cb5-8862-bab8c0b7019b"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{redis}",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "936",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:05Z",
+            "message": "Successfully pulled image \"redis:alpine\" in 9.465s (3m30.491s including waiting). Image size: 45437406 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:05Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33ad10a9fa6a8",
+                "namespace": "boutique",
+                "resourceVersion": "1499",
+                "uid": "081de1dc-ea8b-427f-aa3c-aa00e4b62a1c"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{redis}",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "936",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:05Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:05Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33ad10eaa1f50",
+                "namespace": "boutique",
+                "resourceVersion": "1500",
+                "uid": "eabe7bf1-9a60-480e-a438-6ecf6997adf3"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{redis}",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "936",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:06Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:06Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33ad12b75f8c0",
+                "namespace": "boutique",
+                "resourceVersion": "1502",
+                "uid": "16458936-c351-4da8-a493-9d59e84450b7"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:29:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{redis}",
+                "kind": "Pod",
+                "name": "redis-cart-6899b65948-2z77p",
+                "namespace": "boutique",
+                "resourceVersion": "936",
+                "uid": "138c896a-5c10-4c88-b75a-4165fccae78e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:29:06Z",
+            "message": "Readiness probe failed: dial tcp 10.244.0.24:6379: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:29:06Z",
+                "name": "redis-cart-6899b65948-2z77p.18f33ad1373f7175",
+                "namespace": "boutique",
+                "resourceVersion": "1503",
+                "uid": "73374108-6982-4e23-86a9-b9a3befcee85"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "redis-cart-6899b65948",
+                "namespace": "boutique",
+                "resourceVersion": "923",
+                "uid": "600cea3f-b02f-4c35-9df8-b2bbf1aa067d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Created pod: redis-cart-6899b65948-2z77p",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "redis-cart-6899b65948.18f33a9fa0a4ae31",
+                "namespace": "boutique",
+                "resourceVersion": "951",
+                "uid": "37156c08-a2e1-422b-b550-3ddb93d1ebe4"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:33Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "redis-cart",
+                "namespace": "boutique",
+                "resourceVersion": "920",
+                "uid": "f2d1a06c-5a6a-42d2-8917-eab34ad97938"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:33Z",
+            "message": "Scaled up replica set redis-cart-6899b65948 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:33Z",
+                "name": "redis-cart.18f33a9f972ccdb6",
+                "namespace": "boutique",
+                "resourceVersion": "925",
+                "uid": "890cea29-85fe-4185-bf2e-2897ae5ce03b"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "764",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Successfully assigned boutique/shippingservice-64cbc45b76-wnf9g to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33a9f265b9ddc",
+                "namespace": "boutique",
+                "resourceVersion": "770",
+                "uid": "c1e70c04-d7d6-4b2c-8220-04542d1e0234"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:32Z",
+            "message": "Pulling image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:32Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33a9f65d2ad50",
+                "namespace": "boutique",
+                "resourceVersion": "882",
+                "uid": "e9d862e5-5cf5-48c0-973f-dc0e1e1d1f89"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:11Z",
+            "message": "Successfully pulled image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\" in 8.629s (1m39.249s including waiting). Image size: 7631042 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:11Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33ab68143b4ca",
+                "namespace": "boutique",
+                "resourceVersion": "1224",
+                "uid": "9303cbb9-e2b4-4331-9f6a-3af0f61c4e1a"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:11Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:11Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33ab686e9c64f",
+                "namespace": "boutique",
+                "resourceVersion": "1225",
+                "uid": "24a3e727-9d8e-46e4-98cf-310475e87255"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:27:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:27:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:27:12Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33ab6a3d1cf69",
+                "namespace": "boutique",
+                "resourceVersion": "1228",
+                "uid": "e38b1b86-8e5a-45ce-b7f2-f6c3d1015855"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:07Z",
+            "message": "Stopping container server",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:07Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33b2553a35042",
+                "namespace": "boutique",
+                "resourceVersion": "2158",
+                "uid": "66ee5f9c-2e6b-40f1-8a7b-f108725f3e73"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:09Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-64cbc45b76-wnf9g",
+                "namespace": "boutique",
+                "resourceVersion": "766",
+                "uid": "31bd3849-09ea-4e85-ae06-f80db22ed59f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:09Z",
+            "message": "Readiness probe failed: timeout: failed to connect service \"10.244.0.15:50051\" within 1s: context deadline exceeded",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:09Z",
+                "name": "shippingservice-64cbc45b76-wnf9g.18f33b25a071af11",
+                "namespace": "boutique",
+                "resourceVersion": "2170",
+                "uid": "c4037b93-5fce-459f-9fe8-5ffccb74d579"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "shippingservice-64cbc45b76",
+                "namespace": "boutique",
+                "resourceVersion": "745",
+                "uid": "0c13bdde-b901-44be-a4a3-5e3e549ad7e2"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Error creating: pods \"shippingservice-64cbc45b76-\" is forbidden: error looking up service account boutique/shippingservice: serviceaccount \"shippingservice\" not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "shippingservice-64cbc45b76.18f33a9f2141421a",
+                "namespace": "boutique",
+                "resourceVersion": "765",
+                "uid": "252205f9-f60b-4ad3-aff7-baa7665dc1d2"
+            },
+            "reason": "FailedCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "shippingservice-64cbc45b76",
+                "namespace": "boutique",
+                "resourceVersion": "755",
+                "uid": "0c13bdde-b901-44be-a4a3-5e3e549ad7e2"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Created pod: shippingservice-64cbc45b76-wnf9g",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "shippingservice-64cbc45b76.18f33a9f257aaaaf",
+                "namespace": "boutique",
+                "resourceVersion": "769",
+                "uid": "b90fe75c-f7de-415f-863f-685ce27c53f6"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:07Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "shippingservice-64cbc45b76",
+                "namespace": "boutique",
+                "resourceVersion": "2150",
+                "uid": "0c13bdde-b901-44be-a4a3-5e3e549ad7e2"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:07Z",
+            "message": "Deleted pod: shippingservice-64cbc45b76-wnf9g",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:07Z",
+                "name": "shippingservice-64cbc45b76.18f33b25537d6583",
+                "namespace": "boutique",
+                "resourceVersion": "2154",
+                "uid": "8f1efa2e-ca39-4be2-91b6-55db83861b14"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "shippingservice-65c776456d-hn9fr",
+                "namespace": "boutique",
+                "resourceVersion": "2123",
+                "uid": "7bbb8175-9499-4648-8966-9b080ea13766"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:05Z",
+            "message": "Successfully assigned boutique/shippingservice-65c776456d-hn9fr to retcon-dev-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:05Z",
+                "name": "shippingservice-65c776456d-hn9fr.18f33b24d67e5e0c",
+                "namespace": "boutique",
+                "resourceVersion": "2131",
+                "uid": "b9fc4f2e-cc35-46f1-87c2-27371cde1e38"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-65c776456d-hn9fr",
+                "namespace": "boutique",
+                "resourceVersion": "2127",
+                "uid": "7bbb8175-9499-4648-8966-9b080ea13766"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:06Z",
+            "message": "Container image \"us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice:v0.10.7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:06Z",
+                "name": "shippingservice-65c776456d-hn9fr.18f33b24fdf8d9b1",
+                "namespace": "boutique",
+                "resourceVersion": "2139",
+                "uid": "30c7caf0-5755-4fc1-adb2-7eae3a11f0e8"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-65c776456d-hn9fr",
+                "namespace": "boutique",
+                "resourceVersion": "2127",
+                "uid": "7bbb8175-9499-4648-8966-9b080ea13766"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:06Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:06Z",
+                "name": "shippingservice-65c776456d-hn9fr.18f33b2502d35fd4",
+                "namespace": "boutique",
+                "resourceVersion": "2140",
+                "uid": "1dfb6c16-f521-48aa-8657-c3102b9e6d22"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{server}",
+                "kind": "Pod",
+                "name": "shippingservice-65c776456d-hn9fr",
+                "namespace": "boutique",
+                "resourceVersion": "2127",
+                "uid": "7bbb8175-9499-4648-8966-9b080ea13766"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:07Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:07Z",
+                "name": "shippingservice-65c776456d-hn9fr.18f33b252781eeed",
+                "namespace": "boutique",
+                "resourceVersion": "2141",
+                "uid": "28c40ad8-b95e-4c2e-bdd7-cfe94adfe41f"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "retcon-dev-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "retcon-dev-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:05Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "shippingservice-65c776456d",
+                "namespace": "boutique",
+                "resourceVersion": "2121",
+                "uid": "6e2765f8-0c67-4fa5-9171-32204a4df119"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:05Z",
+            "message": "Created pod: shippingservice-65c776456d-hn9fr",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:05Z",
+                "name": "shippingservice-65c776456d.18f33b24d507b745",
+                "namespace": "boutique",
+                "resourceVersion": "2126",
+                "uid": "1c280add-7b5a-4ef4-bfb1-47f1f7801a36"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:25:31Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "shippingservice",
+                "namespace": "boutique",
+                "resourceVersion": "742",
+                "uid": "d04c5d31-79ac-49cb-aa12-80c42317ff5d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:25:31Z",
+            "message": "Scaled up replica set shippingservice-64cbc45b76 from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:25:31Z",
+                "name": "shippingservice.18f33a9f1f9fc874",
+                "namespace": "boutique",
+                "resourceVersion": "748",
+                "uid": "d6059649-0a09-4669-acdf-a57ca12c7373"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:05Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "shippingservice",
+                "namespace": "boutique",
+                "resourceVersion": "2120",
+                "uid": "d04c5d31-79ac-49cb-aa12-80c42317ff5d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:05Z",
+            "message": "Scaled up replica set shippingservice-65c776456d from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:05Z",
+                "name": "shippingservice.18f33b24d402b639",
+                "namespace": "boutique",
+                "resourceVersion": "2122",
+                "uid": "bf3e5dd3-4ce2-4688-ad64-af8769a91040"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T09:35:07Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "shippingservice",
+                "namespace": "boutique",
+                "resourceVersion": "2134",
+                "uid": "d04c5d31-79ac-49cb-aa12-80c42317ff5d"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T09:35:07Z",
+            "message": "Scaled down replica set shippingservice-64cbc45b76 from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T09:35:07Z",
+                "name": "shippingservice.18f33b2552c85612",
+                "namespace": "boutique",
+                "resourceVersion": "2151",
+                "uid": "4ff59044-4b66-4ebe-afff-18603b63d48c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
