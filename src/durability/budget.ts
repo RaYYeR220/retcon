@@ -6,13 +6,15 @@ import path from "node:path";
 export type BudgetItem = { at: string; what: string; usd: number };
 type BudgetState = { capUsd: number; spentUsd: number; items: BudgetItem[] };
 
+const SYSTEM_CLOCK = { now: () => new Date() };
+
 /** Per-night USD cap persisted to disk so that a crash cannot reset what was already spent. */
 export class NightBudget {
   private readonly file: string;
   private readonly capUsd: number;
   private readonly clock: { now(): Date };
 
-  constructor(file: string, capUsd: number, clock: { now(): Date } = { now: () => new Date() }) {
+  constructor(file: string, capUsd: number, clock: { now(): Date } = SYSTEM_CLOCK) {
     this.file = file;
     this.capUsd = capUsd;
     this.clock = clock;

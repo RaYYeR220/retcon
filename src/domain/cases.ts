@@ -1,6 +1,7 @@
 ﻿import { createHash } from "node:crypto";
 import { parseAllDocuments } from "yaml";
 import { diffResource } from "./diff.ts";
+import { isPersonManager } from "./managed-fields.ts";
 import type { DriftCase, FieldChange, ResourceRef } from "./types.ts";
 
 export const WATCHED_KINDS = ["Deployment", "Service", "ServiceAccount", "HorizontalPodAutoscaler"];
@@ -18,7 +19,7 @@ export function refOf(obj: Obj): ResourceRef {
 
 export function caseIdOf(ref: ResourceRef, manager: string | null, changes: FieldChange[]): string {
   const head = `${ref.apiVersion}/${ref.kind}/${ref.namespace}/${ref.name}|${manager ?? ""}|`;
-  const lines = changes.map((c) => `${c.path}=${JSON.stringify(c.live)}`).sort();
+  const lines = changes.map((c) => `${c.path}=${JSON.stringify(c.live)}`).sort((a, b) => a.localeCompare(b));
   return createHash("sha256").update(head + lines.join("\n")).digest("hex").slice(0, 16);
 }
 
@@ -44,7 +45,8 @@ function groupByManager(changes: FieldChange[]): Map<string | null, FieldChange[
 function isUnmanaged(live: Obj): boolean {
   const fields: Obj[] = live.metadata?.managedFields ?? [];
   const owners: unknown[] = live.metadata?.ownerReferences ?? [];
-  return !fields.some((f) => f.manager === "argocd-controller") && owners.length === 0;
+  if (fields.some((f) => f.manager === "argocd-controller") || owners.length > 0) return false;
+  return fields.some((f) => isPersonManager(String(f.manager ?? "")));
 }
 
 type Maker = (ref: ResourceRef, kind: DriftCase["kind"], manager: string | null, changes: FieldChange[]) => DriftCase;
@@ -76,7 +78,7 @@ export function buildCases(desired: object[], live: object[], gitSha: string, no
   for (const [key, l] of have) {
     if (!want.has(key) && isUnmanaged(l)) cases.push(make(refOf(l), "extra", null, []));
   }
-  return cases.sort((a, b) => (a.caseId < b.caseId ? -1 : a.caseId > b.caseId ? 1 : 0));
+  return cases.sort((a, b) => a.caseId.localeCompare(b.caseId));
 }
 
 export function parseDesired(yamlText: string, defaultNamespace = "boutique"): object[] {

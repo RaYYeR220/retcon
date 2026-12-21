@@ -143,7 +143,7 @@ export function loadCatalog(dir: string): Scenario[] {
   const files = readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isFile() && e.name.endsWith(".yaml"))
     .map((e) => e.name)
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   const seen = new Map<string, string>();
   const scenarios = files.map((file) => {
     const s = parseFile(dir, file);

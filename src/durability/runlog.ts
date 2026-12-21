@@ -9,13 +9,15 @@ export function nightId(d: Date): string {
   return `${start.getFullYear()}-${pad2(start.getMonth() + 1)}-${pad2(start.getDate())}`;
 }
 
+const SYSTEM_CLOCK = { now: () => new Date() };
+
 /** Human log (`night-<id>.log`) and structured log (`night-<id>.jsonl`) for one night. */
 export class RunLog {
   private readonly textFile: string;
   private readonly jsonFile: string;
   private readonly clock: { now(): Date };
 
-  constructor(dir: string, night: string, clock: { now(): Date } = { now: () => new Date() }) {
+  constructor(dir: string, night: string, clock: { now(): Date } = SYSTEM_CLOCK) {
     mkdirSync(dir, { recursive: true });
     this.textFile = path.join(dir, `night-${night}.log`);
     this.jsonFile = path.join(dir, `night-${night}.jsonl`);

@@ -7,3 +7,5 @@ runs/
 .scannerwork/
 # fixtures/night-*/ is intentionally NOT ignored (keep it tracked)
 .retcon/
+retcon.config.json
+runs-*/

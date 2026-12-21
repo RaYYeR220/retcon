@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { isSlash, trimTrailing } from "../domain/trim.ts";
 
 export type CallRecord = {
   port: string;
@@ -26,7 +27,7 @@ function escapeRegExp(s: string): string {
 }
 
 function tmpRegExp(): RegExp {
-  const root = os.tmpdir().replace(/[\\/]+$/, "");
+  const root = trimTrailing(os.tmpdir(), isSlash);
   const body = root.split(/[\\/]+/).map(escapeRegExp).join(String.raw`[\\/]+`);
   return new RegExp(`${body}(?:[\\\\/]+${TAIL}|(?=[\\s"']|$))`, process.platform === "win32" ? "gi" : "g");
 }
@@ -74,6 +75,7 @@ export function argsKey(args: unknown[]): string {
 }
 
 type Clock = { now(): Date };
+const SYSTEM_CLOCK: Clock = { now: () => new Date() };
 
 function messageOf(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -125,7 +127,7 @@ function invoke(ctx: Context, target: object, method: string, fn: (...a: unknown
 }
 
 /** Wrap a port so every method call is emitted to `sink`; behaviour is otherwise unchanged. */
-export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = { now: () => new Date() }): T {
+export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = SYSTEM_CLOCK): T {
   const ctx: Context = { name, sink, clock, seqs: new Map() };
   return new Proxy(port, {
     get(target, prop) {

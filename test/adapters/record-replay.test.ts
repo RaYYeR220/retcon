@@ -149,6 +149,13 @@ describe("argsKey", () => {
     expect(argsKey(["relative/runs/x"])).toBe('["relative/runs/x"]');
   });
 
+  it("handles a 50,000-character adversarial string quickly", () => {
+    const started = Date.now();
+    const nasty = `${"/\\".repeat(25_000)}x`;
+    argsKey([nasty, "/runs/".repeat(8000)]);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
   it("replaces strings over 4000 chars with a sha256 prefix", () => {
     const long = "x".repeat(4001);
     expect(argsKey([long])).toMatch(/^\["sha256:[0-9a-f]{16}"\]$/);

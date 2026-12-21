@@ -123,11 +123,13 @@ async function awaitAndSync(c: DriftCase, mergeSha: string, deps: VerifyDeps, op
   return reached;
 }
 
+const DEFAULT_VERIFY_OPTS: VerifyOpts = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 };
+
 export async function verify(
   c: DriftCase,
   expect: { kind: "revert" } | { kind: "merge"; mergeSha: string },
   deps: VerifyDeps,
-  opts: VerifyOpts = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 },
+  opts: VerifyOpts = DEFAULT_VERIFY_OPTS,
 ): Promise<VerifyResult> {
   const synced = expect.kind === "merge" ? await awaitAndSync(c, expect.mergeSha, deps, opts) : true;
   const sha = expect.kind === "merge" ? expect.mergeSha : c.gitSha;

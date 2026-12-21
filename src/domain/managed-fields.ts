@@ -10,6 +10,17 @@ export type Owner = { manager: string; operation: string; subresource: string | 
 
 export const SYSTEM_MANAGERS = ["argocd-controller", "kubectl-client-side-apply", "retcon", "before-first-apply"];
 
+const CONTROLLER_MANAGERS = ["kube-controller-manager", "kube-scheduler", "kube-apiserver"];
+
+function isControllerManager(manager: string): boolean {
+  return CONTROLLER_MANAGERS.includes(manager) || manager.endsWith("-controller") || manager.endsWith("-operator");
+}
+
+/** True when the manager is a person's tool: neither a system manager nor a controller. */
+export function isPersonManager(manager: string): boolean {
+  return !SYSTEM_MANAGERS.includes(manager) && !isControllerManager(manager);
+}
+
 function selectorSuffix(key: string): string {
   const body = key.slice(2);
   if (key.startsWith("k:")) {
@@ -84,7 +95,7 @@ function latest(owners: Owner[]): Owner {
   return owners.reduce((best, o) => {
     if (best.time === null) return o.time === null ? best : o;
     return o.time !== null && timeKey(o) > timeKey(best) ? o : best;
-  });
+  }, owners[0]);
 }
 
 export function pickOwner(owners: Owner[]): Owner | null {

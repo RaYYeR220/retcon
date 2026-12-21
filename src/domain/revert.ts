@@ -29,7 +29,7 @@ function nextBoundary(path: string, pos: number): number {
 function keyStep(node: unknown, path: string, start: number): { token: Token; node: unknown; end: number } {
   const pos = path[start] === "." ? start + 1 : start;
   const known = isObj(node) ? Object.keys(node).filter((k) => endsAt(path, pos, k)) : [];
-  const key = known.length > 0 ? known.reduce((a, b) => (b.length > a.length ? b : a)) : path.slice(pos, nextBoundary(path, pos));
+  const key = known.length > 0 ? known.reduce((a, b) => (b.length > a.length ? b : a), "") : path.slice(pos, nextBoundary(path, pos));
   return { token: { kind: "key", key }, node: isObj(node) ? node[key] : undefined, end: pos + key.length };
 }
 

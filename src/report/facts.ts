@@ -99,7 +99,7 @@ function sonarOf(all: Outcome[], merged: Outcome[]): Facts["sonar"] {
   const found = all.reduce((n, o) => n + uniqueIssues(o.rounds).length, 0);
   const fixed = merged.reduce((n, o) => n + uniqueIssues(o.rounds.filter(isFailed)).length, 0);
   const rules = new Set(all.flatMap((o) => o.rounds.flatMap((r) => r.issues.map((i) => i.rule))));
-  return { issuesFound: found, issuesFixedByCoder: fixed, rules: [...rules].sort() };
+  return { issuesFound: found, issuesFixedByCoder: fixed, rules: [...rules].sort((a, b) => a.localeCompare(b)) };
 }
 
 function coderOf(all: Outcome[]): Facts["coder"] {

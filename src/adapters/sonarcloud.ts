@@ -1,3 +1,4 @@
+import { trimTrailing } from "../domain/trim.ts";
 import type { GateCondition, GateStatus, PrAnalysis, SonarIssue, SonarPort } from "../ports/sonar.ts";
 
 export class SonarError extends Error {
@@ -27,7 +28,7 @@ export function sonarCloud(opts: Opts): SonarPort {
   const doFetch = opts.fetchImpl ?? fetch;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const key = opts.projectKey;
-  const base = opts.host.replace(/\/+$/, "");
+  const base = trimTrailing(opts.host, (ch) => ch === "/");
 
   async function get(path: string): Promise<Json> {
     for (let attempt = 0; ; attempt++) {
@@ -76,7 +77,7 @@ function enc(value: string): string {
 }
 
 function retryDelayMs(header: string | null): number {
-  const seconds = header === null ? NaN : Number(header);
+  const seconds = header === null ? Number.NaN : Number(header);
   return (Number.isFinite(seconds) && seconds >= 0 ? seconds : DEFAULT_RETRY_SECONDS) * 1000;
 }
 

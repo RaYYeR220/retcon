@@ -159,7 +159,7 @@ function toPodStatus(pod: Json): PodStatus {
   const started = statuses
     .map((c) => c.state?.running?.startedAt as string | undefined)
     .filter((s): s is string => typeof s === "string")
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   return {
     name: String(pod.metadata?.name ?? ""),
     ready: statuses.length > 0 && statuses.every((c) => c.ready === true),

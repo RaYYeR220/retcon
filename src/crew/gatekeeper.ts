@@ -97,11 +97,13 @@ async function finish(pr: Pr, headSha: string, poll: Poll, verdict: NonNullable<
   };
 }
 
+const DEFAULT_GATE_OPTS = { timeoutMs: 20 * 60_000, pollMs: 20_000 } as const;
+
 export async function awaitGate(
   pr: Pr,
   headSha: string,
   deps: GateDeps,
-  opts: { timeoutMs: number; pollMs: number } = { timeoutMs: 20 * 60_000, pollMs: 20_000 },
+  opts: { timeoutMs: number; pollMs: number } = DEFAULT_GATE_OPTS,
 ): Promise<GateResult> {
   const started = deps.clock.now().getTime();
   const narrator = new Narrator(deps.log);

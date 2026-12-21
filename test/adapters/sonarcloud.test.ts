@@ -51,6 +51,14 @@ describe("sonarCloud", () => {
     expect(f.calls[0].url).toBe("https://sonarcloud.io/api/project_pull_requests/list?project=org_proj");
   });
 
+  it("trims a very long run of trailing slashes from the host quickly", async () => {
+    const f = fakeFetch([{ body: {} }]);
+    const started = Date.now();
+    await sonarCloud({ ...base, ...f, host: `https://sonarcloud.io${"/".repeat(50_000)}` }).prAnalysis(1);
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(f.calls[0].url).toBe("https://sonarcloud.io/api/project_pull_requests/list?project=org_proj");
+  });
+
   it("prAnalysis returns the matching PR entry", async () => {
     const pullRequests = [
       { key: "4", commit: { sha: "no" }, status: { qualityGateStatus: "OK" } },

@@ -86,6 +86,19 @@ describe("buildCases on real fixtures", () => {
     expect(buildCases([], [argo, owned, pod], "sha", NOW)).toEqual([]);
   });
 
+  it("never flags an object without managedFields, such as the default service account", () => {
+    const sa = { apiVersion: "v1", kind: "ServiceAccount", metadata: { name: "default", namespace: "boutique" } };
+    expect(buildCases([], [sa], "sha", NOW)).toEqual([]);
+  });
+
+  it("flags a Deployment created with kubectl create but not one made only by controllers", () => {
+    const make = (name: string, manager: string) => ({ apiVersion: "apps/v1", kind: "Deployment", metadata: { name, namespace: "boutique", managedFields: [{ manager, operation: "Update" }] }, spec: {} });
+    const created = make("made-by-hand", "kubectl-create");
+    const controllers = [make("c1", "kube-controller-manager"), make("c2", "cert-controller"), make("c3", "prometheus-operator"), make("c4", "kube-scheduler"), make("c5", "kube-apiserver"), make("c6", "retcon")];
+    const cases = buildCases([], [created, ...controllers], "sha", NOW);
+    expect(cases.map((c) => [c.kind, c.ref.name])).toEqual([["extra", "made-by-hand"]]);
+  });
+
   it("groups changes by manager, with null manager as its own group", () => {
     const d = { apiVersion: "v1", kind: "Service", metadata: { name: "s", namespace: "n" }, spec: { a: 1, b: 1, c: 1 } };
     const l = {
