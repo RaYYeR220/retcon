@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tirionCoder } from "../../src/adapters/tirion.ts";
 import type { CoderTask } from "../../src/ports/coder.ts";
@@ -37,7 +37,7 @@ describe("tirionCoder", () => {
     await tirionCoder({ ...base, runsDir: s.runsDir, exec: s.exec }).run(task);
     expect(s.calls[0].cmd).toBe("tirion");
     expect(s.calls[0].args).toEqual([
-      "-C", "/work/tree",
+      "-C", resolve("/work/tree"),
       "-p", `@${s.stem}.prompt.md`,
       "--format", "result-json",
       "--result-file", `${s.stem}.result.json`,
@@ -88,6 +88,39 @@ describe("tirionCoder", () => {
     const s = setup(0, null);
     const r = await tirionCoder({ ...base, runsDir: s.runsDir, exec: s.exec }).run(task);
     expect(r).toMatchObject({ ok: false, classification: "no-result", summary: "" });
+  });
+
+  it("a missing result file puts the last 500 chars of stderr in the summary", async () => {
+    const s = setup(1, null, `${"x".repeat(300)}${"y".repeat(500)}`);
+    const r = await tirionCoder({ ...base, runsDir: s.runsDir, exec: s.exec }).run(task);
+    expect(r).toMatchObject({ ok: false, classification: "no-result", summary: "y".repeat(500) });
+  });
+
+  it("resolves a relative runsDir to absolute prompt, result and session paths", async () => {
+    const s = setup(0, success);
+    const rel = join("runs-rel-test", "x");
+    const abs = resolve(rel);
+    const calls: string[][] = [];
+    const envs: Record<string, string>[] = [];
+    const exec: Exec = async (cmd, args, opts) => {
+      calls.push(args);
+      envs.push(opts?.env ?? {});
+      return s.exec(cmd, args, opts);
+    };
+    const coder = tirionCoder({ ...base, runsDir: rel, exec });
+    try {
+      await coder.run({ ...task, dir: "rel/tree" });
+    } finally {
+      const { rmSync } = await import("node:fs");
+      rmSync(resolve("runs-rel-test"), { recursive: true, force: true });
+    }
+    const args = calls[0];
+    const stem = join(abs, "tirion", "case1-r2");
+    expect(args[args.indexOf("-C") + 1]).toBe(resolve("rel/tree"));
+    expect(args[args.indexOf("-p") + 1]).toBe(`@${stem}.prompt.md`);
+    expect(args[args.indexOf("--result-file") + 1]).toBe(`${stem}.result.json`);
+    expect(isAbsolute(args[args.indexOf("--result-file") + 1])).toBe(true);
+    expect(envs[0].TIRION_SESSION_EXPORT_FILE).toBe(`${stem}.session.json`);
   });
 
   it("an unparsable or non-object result file is no-result", async () => {

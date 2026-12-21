@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { CoderPort, CoderResult, CoderTask } from "../ports/coder.ts";
 import type { Exec } from "../ports/exec.ts";
 import { nodeExec } from "./exec-node.ts";
@@ -17,26 +17,27 @@ type Json = Record<string, any>;
 
 const EXEC_GRACE_SEC = 60;
 const SESSION_LINE = /^tirion: session (\S+)/m;
+const STDERR_TAIL_CHARS = 500;
 
 export function tirionCoder(opts: Opts): CoderPort {
   const exec = opts.exec ?? nodeExec;
+  const dir = join(resolve(opts.runsDir), "tirion");
   return {
     async run(task: CoderTask): Promise<CoderResult> {
-      const dir = join(opts.runsDir, "tirion");
       const stem = join(dir, `${task.caseId}-r${task.round}`);
       const promptFile = `${stem}.prompt.md`;
       const resultFile = `${stem}.result.json`;
       await mkdir(dir, { recursive: true });
       await writeFile(promptFile, task.prompt, "utf8");
       const started = Date.now();
-      const res = await exec(opts.bin, buildArgs(opts, task.dir, promptFile, resultFile), {
+      const res = await exec(opts.bin, buildArgs(opts, resolve(task.dir), promptFile, resultFile), {
         env: { ...opts.env, TIRION_SESSION_EXPORT_FILE: `${stem}.session.json` },
         timeoutMs: (opts.timeoutSec + EXEC_GRACE_SEC) * 1000,
       });
       const durationMs = Date.now() - started;
       const sessionId = SESSION_LINE.exec(res.stderr)?.[1] ?? null;
       const parsed = await readResult(resultFile);
-      return toResult(parsed, { code: res.code, sessionId, resultFile, durationMs });
+      return toResult(parsed, { code: res.code, sessionId, resultFile, durationMs, stderr: res.stderr });
     },
   };
 }
@@ -68,7 +69,7 @@ async function readResult(file: string): Promise<Json | null> {
 
 function toResult(
   parsed: Json | null,
-  meta: { code: number; sessionId: string | null; resultFile: string; durationMs: number },
+  meta: { code: number; sessionId: string | null; resultFile: string; durationMs: number; stderr: string },
 ): CoderResult {
   const session: Json = parsed?.usage?.session ?? {};
   const micros = session.estimated_usd_micros;
@@ -76,7 +77,7 @@ function toResult(
   return {
     ok: parsed !== null && meta.code === 0 && classification === "success",
     classification,
-    summary: parsed ? String(parsed.final_text ?? "") : "",
+    summary: parsed ? String(parsed.final_text ?? "") : meta.stderr.slice(-STDERR_TAIL_CHARS),
     sessionId: meta.sessionId,
     usage: {
       inputTokens: Number(session.input_tokens ?? 0),
