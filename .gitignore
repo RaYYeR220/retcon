@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+runs/
+.env
+*.sqlite
+*.sqlite-*
+.scannerwork/
+# fixtures/night-*/ is intentionally NOT ignored (keep it tracked)
+.retcon/
