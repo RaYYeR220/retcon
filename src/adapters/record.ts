@@ -1,0 +1,156 @@
+import { createHash } from "node:crypto";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+export type CallRecord = {
+  port: string;
+  method: string;
+  argsKey: string;
+  seq: number;
+  at: string;
+  ok: boolean;
+  result?: unknown;
+  error?: string;
+  durationMs: number;
+  sync?: boolean;
+};
+
+const MAX_STRING = 4000;
+const BOUNDARY = String.raw`(?<=^|[\s"'=])`;
+const TAIL = String.raw`([^\s"']*)`;
+const RUNS_RE = new RegExp(String.raw`${BOUNDARY}(?:[A-Za-z]:)?[\\/](?:[^\s"'\\/]+[\\/])*?(runs|\.retcon)[\\/]${TAIL}`, "g");
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function tmpRegExp(): RegExp {
+  const root = os.tmpdir().replace(/[\\/]+$/, "");
+  const body = root.split(/[\\/]+/).map(escapeRegExp).join(String.raw`[\\/]+`);
+  return new RegExp(`${body}(?:[\\\\/]+${TAIL}|(?=[\\s"']|$))`, process.platform === "win32" ? "gi" : "g");
+}
+
+const TMP_RE = tmpRegExp();
+
+function slashes(s: string): string {
+  return s.replace(/\\/g, "/");
+}
+
+function normaliseString(s: string): string {
+  const out = s
+    .replace(TMP_RE, (_m, tail: string | undefined) => `<tmp>/${slashes(tail ?? "")}`)
+    .replace(RUNS_RE, (_m, marker: string, tail: string) => `<${marker.replace(".", "")}>/${slashes(tail)}`);
+  if (out.length <= MAX_STRING) return out;
+  return `sha256:${createHash("sha256").update(out).digest("hex").slice(0, 16)}`;
+}
+
+function stable(value: unknown, stack: object[]): unknown {
+  if (typeof value === "string") return normaliseString(value);
+  if (value === undefined) return null;
+  if (typeof value === "bigint") return value.toString();
+  if (typeof value === "function") return "<function>";
+  if (value === null || typeof value !== "object") return value;
+  if (value instanceof Date) return value.toISOString();
+  if (stack.includes(value)) return "<circular>";
+  const next = [...stack, value];
+  if (Array.isArray(value)) return value.map((v) => stable(v, next));
+  const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(entries.map(([k, v]) => [k, stable(v, next)]));
+}
+
+function stringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stringify).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const parts = Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}:${stringify(v)}`);
+    return `{${parts.join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Stable JSON of call arguments with volatile paths and oversized strings normalised. */
+export function argsKey(args: unknown[]): string {
+  return stringify(stable(args, []));
+}
+
+type Clock = { now(): Date };
+
+function messageOf(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+function isPromise(v: unknown): v is Promise<unknown> {
+  return typeof (v as { then?: unknown } | null)?.then === "function";
+}
+
+type Context = { name: string; sink: (rec: CallRecord) => void; clock: Clock; seqs: Map<string, number> };
+
+function nextSeq(ctx: Context, method: string, key: string): number {
+  const id = `${ctx.name}\0${method}\0${key}`;
+  const seq = ctx.seqs.get(id) ?? 0;
+  ctx.seqs.set(id, seq + 1);
+  return seq;
+}
+
+function invoke(ctx: Context, target: object, method: string, fn: (...a: unknown[]) => unknown, args: unknown[]): unknown {
+  const key = argsKey(args);
+  const seq = nextSeq(ctx, method, key);
+  const started = ctx.clock.now();
+  const emit = (outcome: Partial<CallRecord>): void => {
+    const durationMs = Math.max(0, ctx.clock.now().getTime() - started.getTime());
+    ctx.sink({ port: ctx.name, method, argsKey: key, seq, at: started.toISOString(), ok: true, durationMs, ...outcome });
+  };
+  const fail = (e: unknown, sync: boolean): void => emit({ ok: false, error: messageOf(e), ...(sync ? { sync } : {}) });
+  let out: unknown;
+  try {
+    out = fn.apply(target, args);
+  } catch (e) {
+    fail(e, true);
+    throw e;
+  }
+  if (isPromise(out)) {
+    return out.then(
+      (result) => {
+        emit({ result });
+        return result;
+      },
+      (e: unknown) => {
+        fail(e, false);
+        throw e;
+      },
+    );
+  }
+  emit({ result: out, sync: true });
+  return out;
+}
+
+/** Wrap a port so every method call is emitted to `sink`; behaviour is otherwise unchanged. */
+export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = { now: () => new Date() }): T {
+  const ctx: Context = { name, sink, clock, seqs: new Map() };
+  return new Proxy(port, {
+    get(target, prop) {
+      const value: unknown = Reflect.get(target, prop, target);
+      if (typeof value !== "function" || typeof prop !== "string") return value;
+      return (...args: unknown[]) => invoke(ctx, target, prop, value as (...a: unknown[]) => unknown, args);
+    },
+  });
+}
+
+/** Append one JSON line per record to `file`. */
+export function jsonlSink(file: string): (rec: CallRecord) => void {
+  mkdirSync(path.dirname(file), { recursive: true });
+  return (rec) => appendFileSync(file, `${JSON.stringify(rec)}\n`);
+}
+
+/** Read records back; a torn final line (crash mid-write) is ignored. */
+export function loadRecords(file: string): CallRecord[] {
+  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.trim() !== "");
+  return lines.flatMap((line, i) => {
+    try {
+      return [JSON.parse(line) as CallRecord];
+    } catch (e) {
+      if (i === lines.length - 1) return [];
+      throw e;
+    }
+  });
+}

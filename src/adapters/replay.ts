@@ -1,0 +1,68 @@
+import { argsKey } from "./record.ts";
+import type { CallRecord } from "./record.ts";
+
+export class ReplayMiss extends Error {
+  readonly port: string;
+  readonly method: string;
+  readonly argsKey: string;
+  constructor(port: string, method: string, argsKey: string) {
+    super(`no recorded call for ${port}.${method}(${argsKey})`);
+    this.name = "ReplayMiss";
+    this.port = port;
+    this.method = method;
+    this.argsKey = argsKey;
+  }
+}
+
+export type ReplayOptions = { delay?: (ms: number) => Promise<void>; speed?: number };
+
+type Queue = { records: CallRecord[]; next: number };
+
+function queueId(method: string, key: string): string {
+  return `${method}\0${key}`;
+}
+
+function buildQueues(name: string, records: CallRecord[]): Map<string, Queue> {
+  const queues = new Map<string, Queue>();
+  for (const rec of records) {
+    if (rec.port !== name) continue;
+    const id = queueId(rec.method, rec.argsKey);
+    const q = queues.get(id) ?? { records: [], next: 0 };
+    q.records.push(rec);
+    queues.set(id, q);
+  }
+  for (const q of queues.values()) q.records.sort((a, b) => a.seq - b.seq);
+  return queues;
+}
+
+function settle(rec: CallRecord): unknown {
+  if (rec.ok) return rec.result;
+  throw new Error(rec.error ?? "recorded call failed");
+}
+
+async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknown> {
+  if (opts.delay) await opts.delay(rec.durationMs / (opts.speed ?? 1));
+  return settle(rec);
+}
+
+/** A port whose methods return previously recorded results, in recorded order. */
+export function replaying<T extends object>(name: string, records: CallRecord[], opts: ReplayOptions = {}): T {
+  const queues = buildQueues(name, records);
+  const take = (method: string, args: unknown[]): CallRecord => {
+    const key = argsKey(args);
+    const q = queues.get(queueId(method, key));
+    const rec = q?.records[q.next];
+    if (!q || !rec) throw new ReplayMiss(name, method, key);
+    q.next += 1;
+    return rec;
+  };
+  return new Proxy({} as T, {
+    get(_t, prop) {
+      if (typeof prop !== "string" || prop === "then") return undefined;
+      return (...args: unknown[]) => {
+        const rec = take(prop, args);
+        return rec.sync ? settle(rec) : settleLater(rec, opts);
+      };
+    },
+  });
+}
