@@ -25,3 +25,4 @@ Retcon is an overnight crew of agents, built on the Omega framework, that finds 
 
 ## Commands
 - `npm test` · `npm run typecheck` · `node src/cli.ts --help`
+- On Windows PowerShell, run `npm.cmd` and `npx.cmd` (the `.ps1` shims are blocked by the execution policy).
