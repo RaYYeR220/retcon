@@ -43,16 +43,16 @@ describe("buildCases on real fixtures", () => {
     expect(WATCHED_KINDS).toEqual(["Deployment", "Service", "ServiceAccount", "HorizontalPodAutoscaler"]);
   });
 
-  it("finds 4 drift cases and 1 extra HPA", () => {
+  it("finds 5 drift cases and 1 extra HPA", () => {
     const cases = buildCases(desired, live, "sha", NOW);
     const drift = cases.filter((c) => c.kind === "drift");
-    expect(drift.map((c) => c.ref.name).sort()).toEqual(["cartservice", "emailservice", "paymentservice", "shippingservice"]);
+    expect(drift.map((c) => c.ref.name).sort()).toEqual(["cartservice", "currencyservice", "emailservice", "paymentservice", "shippingservice"]);
     expect(drift.every((c) => c.ref.kind === "Deployment" && c.changes.length > 0)).toBe(true);
     const extra = cases.filter((c) => c.kind === "extra");
     expect(extra).toHaveLength(1);
     expect(extra[0].ref).toMatchObject({ kind: "HorizontalPodAutoscaler", name: "frontend" });
     expect(cases.filter((c) => c.kind === "missing")).toHaveLength(0);
-    expect(cases).toHaveLength(5);
+    expect(cases).toHaveLength(6);
   });
 
   it("sets metadata, sorts by caseId and is stable", () => {

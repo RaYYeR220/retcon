@@ -41,8 +41,14 @@ describe("diffResource on real fixtures", () => {
     });
   });
 
-  it("currencyservice: image set to same tag is not drift", () => {
-    expect(diffOf("currencyservice")).toEqual([]);
+  it("currencyservice: image moved to another registry/project is drift", () => {
+    const changes = diffOf("currencyservice");
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({
+      path: "spec.template.spec.containers[name=server].image",
+      change: "changed",
+      manager: "kubectl-set",
+    });
   });
 
   it("emailservice: replicas added via scale subresource", () => {
@@ -72,10 +78,19 @@ describe("diffResource on real fixtures", () => {
     expect(changes[1]).toMatchObject({ change: "changed", desired: false, live: true, manager: "kubectl-patch" });
   });
 
-  it("images on a mirror registry with the same name and tag are not drift", () => {
+  it("images compare as full strings: a different registry is drift", () => {
     const desired = { spec: { image: "a.io/x/svc:v1" } };
-    expect(diffResource(desired, { spec: { image: "b.io/y/svc:v1" } })).toEqual([]);
-    expect(diffResource(desired, { spec: { image: "b.io/y/svc:v2" } })).toHaveLength(1);
+    expect(diffResource(desired, { spec: { image: "a.io/x/svc:v1" } })).toEqual([]);
+    expect(diffResource(desired, { spec: { image: "b.io/y/svc:v1" } })).toHaveLength(1);
+    expect(diffResource(desired, { spec: { image: "a.io/x/svc:v2" } })).toHaveLength(1);
+  });
+
+  it("an image field owned by kubectl-set but equal to desired is touched, not drifted", () => {
+    const live = {
+      spec: { image: "a.io/x/svc:v1" },
+      metadata: { managedFields: [{ manager: "kubectl-set", operation: "Update", fieldsV1: { "f:spec": { "f:image": {} } } }] },
+    };
+    expect(diffResource({ spec: { image: "a.io/x/svc:v1" } }, live)).toEqual([]);
   });
 
   it("adservice: no drift", () => {

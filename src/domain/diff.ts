@@ -34,13 +34,7 @@ export function flatten(obj: unknown, prefix = ""): Map<string, unknown> {
   return out;
 }
 
-function imageName(value: unknown): unknown {
-  return typeof value === "string" ? value.slice(value.lastIndexOf("/") + 1) : value;
-}
-
-/** Images compare by name and tag: the same image pulled from a mirror registry is not drift. */
 function valuesEqual(path: string, desired: unknown, live: unknown): boolean {
-  if (path.endsWith(".image")) return isDeepStrictEqual(imageName(desired), imageName(live));
   return path.includes(".resources.") ? quantityEquals(desired, live) : isDeepStrictEqual(desired, live);
 }
 
