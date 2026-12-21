@@ -1,0 +1,185 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { Outcome } from "../crew/case-workflow.ts";
+import type { SeenEntry } from "../crew/seen.ts";
+import type { ResourceRef } from "../domain/types.ts";
+
+export type Facts = {
+  night: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  hoursRun: number;
+  ticks: number;
+  cases: { merged: Outcome[]; reverted: Outcome[]; ignored: Outcome[]; escalated: Outcome[] };
+  repeats: { caseId: string; ref: string; firstSeen: string; lastSeen: string; ticks: number }[];
+  restarts: { killedAt: string | null; resumedAt: string; resumedCases: string[] }[];
+  sonar: { issuesFound: number; issuesFixedByCoder: number; rules: string[] };
+  coder: { runs: number; ok: number; inputTokens: number; outputTokens: number; costUsd: number };
+  budget: { capUsd: number; spentUsd: number };
+  wentWrong: string[];
+};
+
+type LogLine = { at: string; message: string };
+type Issue = Outcome["rounds"][number]["issues"][number];
+
+const MS_PER_HOUR = 3_600_000;
+const CODER_ESTIMATE_USD = 0.5;
+
+const pad2 = (n: number): string => String(n).padStart(2, "0");
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+export const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+/** `Deployment/cartservice`. */
+export const refOf = (ref: ResourceRef): string => `${ref.kind}/${ref.name}`;
+
+/** Local HH:MM of an ISO timestamp, the same clock the human log prints; empty when it is not a date. */
+export function hhmm(iso: string | null): string {
+  const d = iso === null ? new Date(Number.NaN) : new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+function readJsonLines(file: string): Record<string, unknown>[] {
+  if (!existsSync(file)) return [];
+  const rows: Record<string, unknown>[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (line.trim() === "") continue;
+    try {
+      rows.push(JSON.parse(line) as Record<string, unknown>);
+    } catch {
+      continue; // a torn last line from a crash carries no fact
+    }
+  }
+  return rows;
+}
+
+function readJson<T>(file: string, fallback: T): T {
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as T) : fallback;
+}
+
+function logLines(file: string): LogLine[] {
+  return readJsonLines(file)
+    .filter((r) => typeof r.at === "string" && typeof r.message === "string")
+    .map((r) => ({ at: r.at as string, message: r.message as string }));
+}
+
+function lastPerCase(rows: Record<string, unknown>[]): Outcome[] {
+  const byId = new Map<string, Outcome>();
+  for (const row of rows) byId.set(String(row.caseId), row as unknown as Outcome);
+  return [...byId.values()];
+}
+
+function hoursBetween(from: string | null, to: string | null): number {
+  if (from === null || to === null) return 0;
+  const ms = new Date(to).getTime() - new Date(from).getTime();
+  return Number.isFinite(ms) && ms > 0 ? round1(ms / MS_PER_HOUR) : 0;
+}
+
+function restartsOf(lines: LogLine[], nameOf: (caseId: string) => string): Facts["restarts"] {
+  const at = lines.flatMap((l, i) => (l.message.startsWith("process restarted") ? [i] : []));
+  return at.map((start, k) => {
+    const end = at[k + 1] ?? lines.length;
+    const cases = new Set<string>();
+    for (const line of lines.slice(start + 1, end)) {
+      const id = /^case (\S+?)(?: was in flight|: resumed at)/.exec(line.message)?.[1];
+      if (id) cases.add(id);
+    }
+    return { killedAt: start > 0 ? lines[start - 1].at : null, resumedAt: lines[start].at, resumedCases: [...cases].map(nameOf) };
+  });
+}
+
+function uniqueIssues(rounds: Outcome["rounds"]): Issue[] {
+  const seen = new Map<string, Issue>();
+  for (const issue of rounds.flatMap((r) => r.issues)) seen.set(`${issue.rule}|${issue.message}`, issue);
+  return [...seen.values()];
+}
+
+const isFailed = (r: Outcome["rounds"][number]): boolean => r.gate !== "OK";
+
+function sonarOf(all: Outcome[], merged: Outcome[]): Facts["sonar"] {
+  const found = all.reduce((n, o) => n + uniqueIssues(o.rounds).length, 0);
+  const fixed = merged.reduce((n, o) => n + uniqueIssues(o.rounds.filter(isFailed)).length, 0);
+  const rules = new Set(all.flatMap((o) => o.rounds.flatMap((r) => r.issues.map((i) => i.rule))));
+  return { issuesFound: found, issuesFixedByCoder: fixed, rules: [...rules].sort() };
+}
+
+function coderOf(all: Outcome[]): Facts["coder"] {
+  const runs = all.flatMap((o) => o.rounds.map((r) => r.coder));
+  const sum = (pick: (c: (typeof runs)[number]) => number): number => runs.reduce((n, c) => n + pick(c), 0);
+  return {
+    runs: runs.length,
+    ok: runs.filter((c) => c.ok).length,
+    inputTokens: sum((c) => c.inputTokens),
+    outputTokens: sum((c) => c.outputTokens),
+    costUsd: round2(sum((c) => c.costUsd ?? 0)),
+  };
+}
+
+function repeatsOf(entries: SeenEntry[]): Facts["repeats"] {
+  return entries
+    .filter((e) => e.ticks > 1)
+    .map((e) => ({ caseId: e.caseId, ref: refOf(e.ref), firstSeen: e.firstSeen, lastSeen: e.lastSeen, ticks: e.ticks }));
+}
+
+/** A change was wanted but no coder round ever produced a pull request. */
+export const neverCoded = (o: Outcome): boolean => o.verdict !== "ESCALATE" && o.rounds.length === 0;
+
+/** Why a case was handed to a human, in words. */
+export function escalationReason(o: Outcome): string {
+  if (o.verdict === "ESCALATE") return o.rationale || "the investigator could not decide";
+  if (neverCoded(o)) return "the coding step ended without a pull request";
+  const last = o.rounds.at(-1);
+  if (last && isFailed(last)) return `the quality gate did not pass after ${o.rounds.length} round${o.rounds.length === 1 ? "" : "s"}`;
+  return o.rationale || "the case could not be finished";
+}
+
+function gateFailures(all: Outcome[]): string[] {
+  return all.flatMap((o) =>
+    o.rounds.filter(isFailed).map((r) => {
+      const rules = [...new Set(r.issues.map((i) => i.rule))].join(", ") || `gate ${r.gate}`;
+      return `${o.pr ? `PR #${o.pr.number} ` : ""}round ${r.round}: ${rules}`;
+    }),
+  );
+}
+
+function wentWrongOf(f: Pick<Facts, "cases" | "restarts" | "budget">, all: Outcome[]): string[] {
+  const unhealthy = all.filter((o) => o.verify !== null && (!o.verify.healthy || !o.verify.converged));
+  const left = f.budget.capUsd - f.budget.spentUsd;
+  const budgetHit = f.budget.capUsd > 0 && (left <= 0 || (left < CODER_ESTIMATE_USD && f.cases.escalated.some(neverCoded)));
+  return [
+    ...f.cases.escalated.map((o) => `${refOf(o.ref)} escalated: ${escalationReason(o)}`),
+    ...unhealthy.map((o) => `${refOf(o.ref)}: verify was not healthy (${o.verify?.detail ?? "no detail"})`),
+    ...gateFailures(all),
+    ...f.restarts.map((r) => `process restarted at ${hhmm(r.resumedAt)}${r.killedAt ? ` (it stopped at ${hhmm(r.killedAt)})` : ""}`),
+    ...(budgetHit ? [`Night budget exhausted: $${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)} spent.`] : []),
+  ];
+}
+
+/** Everything the morning report says, read only from `runs/<night>/`. */
+export function nightFacts(runsDir: string, night: string): Facts {
+  const dir = path.join(runsDir, night);
+  const lines = logLines(path.join(dir, `night-${night}.jsonl`));
+  const all = lastPerCase(readJsonLines(path.join(dir, "outcomes.jsonl")));
+  const startedAt = lines.find((l) => /^night shift .* started/.test(l.message))?.at ?? lines[0]?.at ?? null;
+  const endedAt = lines.findLast((l) => l.message === "shift over")?.at ?? null;
+  const budgetFile = readJson<{ capUsd?: number; spentUsd?: number }>(path.join(dir, "budget.json"), {});
+  const budget = { capUsd: round2(budgetFile.capUsd ?? 0), spentUsd: round2(budgetFile.spentUsd ?? 0) };
+  const pick = (action: Outcome["finalAction"]): Outcome[] => all.filter((o) => o.finalAction === action);
+  const cases = { merged: pick("merged"), reverted: pick("reverted"), ignored: pick("ignored"), escalated: pick("escalated") };
+  const names = new Map(all.map((o) => [o.caseId, o.ref.name]));
+  const restarts = restartsOf(lines, (id) => names.get(id) ?? id);
+  const seen = readJson<SeenEntry[]>(path.join(dir, "seen.json"), []);
+  return {
+    night,
+    startedAt,
+    endedAt,
+    hoursRun: hoursBetween(startedAt, endedAt ?? lines.at(-1)?.at ?? null),
+    ticks: lines.filter((l) => l.message.startsWith("tick:")).length,
+    cases,
+    repeats: repeatsOf(seen),
+    restarts,
+    sonar: sonarOf(all, cases.merged),
+    coder: coderOf(all),
+    budget,
+    wentWrong: wentWrongOf({ cases, restarts, budget }, all),
+  };
+}

@@ -1,0 +1,16 @@
+{"at":"2026-12-20T22:00:00","role":"system","message":"night shift 2026-12-20 started, until 07:00"}
+{"at":"2026-12-20T22:00:05","role":"watchman","message":"tick: 4 open, 4 new, 0 resolved @ a1b2c3d"}
+{"at":"2026-12-20T22:20:10","role":"investigator","message":"cartservice: KEEP_CLEAN — raise cartservice memory limit to 160Mi","caseId":"cart1"}
+{"at":"2026-12-20T22:40:00","role":"surgeon","message":"case cart1 round 1: raise memory limit → PR #41 @ 1111111","caseId":"cart1"}
+{"at":"2026-12-20T23:00:05","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ a1b2c3d"}
+{"at":"2026-12-20T23:15:00","role":"gatekeeper","message":"PR #41 @ 1111111: SonarQube gate ERROR (1 issue: kubernetes:S6864)"}
+{"at":"2026-12-21T00:12:00","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ a1b2c3d"}
+{"at":"2026-12-21T01:00:05","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ a1b2c3d"}
+{"at":"2026-12-21T03:12:44","role":"gatekeeper","message":"PR #41 @ 2222222: waiting for SonarQube analysis"}
+{"at":"2026-12-21T03:13:02","role":"system","message":"process restarted; picking up"}
+{"at":"2026-12-21T03:13:02","role":"system","message":"case cart1 was in flight; resuming it first"}
+{"at":"2026-12-21T03:13:03","role":"system","message":"case cart1: resumed at gate_2 (4 finished steps replayed)"}
+{"at":"2026-12-21T03:20:05","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ a1b2c3d"}
+{"at":"2026-12-21T03:40:00","role":"gatekeeper","message":"merged PR #41 → 9f8e7d6"}
+{"at":"2026-12-21T05:00:05","role":"watchman","message":"tick: 3 open, 0 new, 1 resolved @ 9f8e7d6"}
+{"at":"2026-12-21T06:54:00","role":"system","message":"shift over"}

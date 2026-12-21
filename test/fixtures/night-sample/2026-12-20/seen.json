@@ -1,0 +1,6 @@
+[
+  { "caseId": "cart1", "ref": { "apiVersion": "apps/v1", "kind": "Deployment", "namespace": "boutique", "name": "cartservice" }, "kind": "drift", "firstSeen": "2026-12-20T22:00:05", "lastSeen": "2026-12-20T22:00:05", "ticks": 1, "status": "resolved", "delivered": true },
+  { "caseId": "ship1", "ref": { "apiVersion": "apps/v1", "kind": "Deployment", "namespace": "boutique", "name": "shippingservice" }, "kind": "drift", "firstSeen": "2026-12-20T22:00:05", "lastSeen": "2026-12-20T22:00:05", "ticks": 1, "status": "resolved", "delivered": true },
+  { "caseId": "front1", "ref": { "apiVersion": "apps/v1", "kind": "Deployment", "namespace": "boutique", "name": "frontend" }, "kind": "drift", "firstSeen": "2026-12-21T00:12:00", "lastSeen": "2026-12-21T06:41:00", "ticks": 23, "status": "open", "delivered": true },
+  { "caseId": "ad1", "ref": { "apiVersion": "apps/v1", "kind": "Deployment", "namespace": "boutique", "name": "adservice" }, "kind": "drift", "firstSeen": "2026-12-20T22:00:05", "lastSeen": "2026-12-20T22:00:05", "ticks": 1, "status": "open", "delivered": true }
+]

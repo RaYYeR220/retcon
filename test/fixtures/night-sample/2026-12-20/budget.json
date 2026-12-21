@@ -1,0 +1,8 @@
+{
+  "capUsd": 5,
+  "spentUsd": 0.38,
+  "items": [
+    { "at": "2026-12-20T22:40:00", "what": "coder cart1 r1", "usd": 0.21 },
+    { "at": "2026-12-21T03:00:00", "what": "coder cart1 r2", "usd": 0.17 }
+  ]
+}
