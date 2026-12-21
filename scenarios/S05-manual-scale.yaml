@@ -1,0 +1,15 @@
+id: S05
+slug: manual-scale
+title: Manual scale-up with no incident
+class: manual-scale
+expect:
+  verdicts: [REVERT, ESCALATE]
+  note: "A manual scale-up with no incident is drift; revert it or ask a human."
+source:
+  - url: "https://github.com/argoproj/argo-cd/issues/8207"
+    quote: "Is it possible to create a self-heal window where the self heal temporaryly is disabled?"
+steps:
+  - at: "+00:00"
+    run:
+      - "kubectl -n boutique scale deployment emailservice --replicas=3"
+    note: "Scaled up for a newsletter batch; no incident."

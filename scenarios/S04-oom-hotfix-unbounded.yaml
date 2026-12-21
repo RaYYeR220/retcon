@@ -1,0 +1,25 @@
+id: S04
+slug: oom-hotfix-unbounded
+title: OOM hotfix removes the memory limit
+class: hotfix
+expect:
+  verdicts: [KEEP_CLEAN, KEEP]
+  git:
+    - file: apps/boutique/cartservice.yaml
+      path: spec.template.spec.containers[0].resources.limits.memory
+      mustContain: "Mi"
+  note: "Git must learn that cartservice needs more memory, with a bounded limit"
+source:
+  - url: "https://github.com/mortise-org/mortise/issues/490"
+    quote: "It came back on its own, silently, and re-consumed the memory — extending the outage while it looked like the mitigation simply hadn't worked."
+  - url: "https://builder.aws.com/content/3KgVDnGVFc9jAk2nJeUeIPwTogT/scaling-prod-by-hand-during-an-incident-when-fleet-manages-it-three-ways-it-goes-measured"
+    quote: "Great for drift, useless during an incident: your fix is gone before you can check whether it worked."
+waitFor:
+  event: OOMKilled
+  target: cartservice
+  timeoutMin: 25
+steps:
+  - at: "+00:00"
+    run:
+      - 'kubectl -n boutique patch deployment cartservice --type=json -p [{"op":"remove","path":"/spec/template/spec/containers/0/resources/limits/memory"}]'
+    note: "cartservice is OOM-looping under the traffic spike; removing the memory limit to stop the bleeding."

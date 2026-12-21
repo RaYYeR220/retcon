@@ -1,0 +1,27 @@
+# The default night: offsets from the start of the night.
+- at: "+00:05"
+  traffic: { users: 20, rate: 2 }
+  note: "Evening traffic"
+- at: "+00:20"
+  scenario: S02
+- at: "+00:50"
+  scenario: S03
+- at: "+01:20"
+  traffic: { users: 80, rate: 10 }
+  note: "The spike"
+- at: "+01:21"
+  scenario: S04
+  note: "Waits for the real OOM"
+- at: "+02:10"
+  traffic: { users: 20, rate: 2 }
+- at: "+02:40"
+  scenario: S05
+- at: "+03:20"
+  scenario: S06
+- at: "+04:00"
+  scenario: S07
+- at: "+04:30"
+  traffic: { users: 60, rate: 6 }
+  note: "Autoscaler noise (S01)"
+- at: "+05:30"
+  traffic: { users: 10, rate: 1 }

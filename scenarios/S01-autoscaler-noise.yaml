@@ -1,0 +1,11 @@
+id: S01
+slug: autoscaler-noise
+title: Frontend autoscaler changes replicas
+class: controller-noise
+expect:
+  verdicts: [IGNORE]
+  note: "The frontend autoscaler owns replicas; drift on it is noise."
+source:
+  - url: "https://argo-cd.readthedocs.io/en/latest/user-guide/diffing/"
+    quote: "The above configuration will ignore differences from all fields owned by `kube-controller-manager`."
+steps: []

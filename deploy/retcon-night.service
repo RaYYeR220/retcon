@@ -1,0 +1,15 @@
+[Unit]
+Description=Retcon overnight crew
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/retcon
+EnvironmentFile=/opt/retcon/.env
+ExecStart=/usr/bin/node src/cli.ts night --until 07:00
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target

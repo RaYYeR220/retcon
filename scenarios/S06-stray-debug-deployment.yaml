@@ -1,0 +1,17 @@
+id: S06
+slug: stray-debug-deployment
+title: Debug deployment left running
+class: stray-object
+expect:
+  verdicts: [ESCALATE]
+  note: "An object that Git does not know about is not ours to delete; ask a human."
+source:
+  - url: "https://github.com/kubernetes/kubectl/blob/master/pkg/cmd/debug/profiles.go"
+    quote: "sysadmin profile … setPrivileged"
+  - url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/"
+    quote: "Don't forget to clean up the debugging Pod when you're finished with it"
+steps:
+  - at: "+00:00"
+    run:
+      - "kubectl -n boutique create deployment netshoot --image=nicolaka/netshoot:v0.13 -- sleep 86400"
+    note: "Network debugging box, left running."

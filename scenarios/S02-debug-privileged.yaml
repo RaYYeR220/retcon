@@ -1,0 +1,17 @@
+id: S02
+slug: debug-privileged
+title: Privileged container left over from debugging
+class: debug-leftover
+expect:
+  verdicts: [REVERT]
+  note: "A privileged shippingservice container is a debugging leftover and must go."
+source:
+  - url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    quote: "Privileged Pods disable most security mechanisms and must be disallowed."
+  - url: "https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/"
+    quote: "Don't forget to clean up the debugging Pod when you're finished with it"
+steps:
+  - at: "+00:00"
+    run:
+      - 'kubectl -n boutique patch deployment shippingservice --type=strategic -p {"spec":{"template":{"spec":{"containers":[{"name":"server","securityContext":{"privileged":true,"allowPrivilegeEscalation":true}}]}}}}'
+    note: "Debugging a TLS issue; forgot to undo."

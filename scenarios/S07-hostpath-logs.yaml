@@ -1,0 +1,15 @@
+id: S07
+slug: hostpath-logs
+title: Node logs mounted through hostPath
+class: debug-leftover
+expect:
+  verdicts: [REVERT]
+  note: "A hostPath mount of node logs is a debugging leftover and must go."
+source:
+  - url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+    quote: "HostPath volumes must be forbidden."
+steps:
+  - at: "+00:00"
+    run:
+      - 'kubectl -n boutique patch deployment adservice --type=strategic -p {"spec":{"template":{"spec":{"volumes":[{"name":"hostlogs","hostPath":{"path":"/var/log"}}],"containers":[{"name":"server","volumeMounts":[{"name":"hostlogs","mountPath":"/host/var/log","readOnly":true}]}]}}}}'
+    note: "Mounted node logs to chase a crash."
