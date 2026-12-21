@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { parseAllDocuments } from "yaml";
 import type { Exec, ExecResult } from "../ports/exec.ts";
 import type { Check, GitHostPort, Pr } from "../ports/githost.ts";
@@ -22,7 +23,8 @@ const FAILED_STATES = new Set(["FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ST
 const STABLE_STATES = new Set(["SUCCESS", "NEUTRAL", "SKIPPED"]);
 const PR_STATES = new Set(["OPEN", "MERGED", "CLOSED"]);
 
-export function githubHost(exec: Exec, opts: Opts): GitHostPort {
+export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
+  const opts: Opts = { ...rawOpts, dir: resolve(rawOpts.dir), worktreesDir: resolve(rawOpts.worktreesDir) };
   async function run(cmd: string, args: string[], cwd?: string, input?: string): Promise<string> {
     const res = await exec(cmd, args, { cwd, input });
     if (res.code !== 0) throw new GitHostError(`${cmd} ${args.join(" ")}`, res.stderr, res.code);
@@ -56,6 +58,7 @@ export function githubHost(exec: Exec, opts: Opts): GitHostPort {
       if (existsSync(wt)) {
         await refreshWorktree(wt, branch);
       } else {
+        await mkdir(opts.worktreesDir, { recursive: true });
         await git(opts.dir, "worktree", "add", "-B", branch, wt, base);
       }
       return wt;

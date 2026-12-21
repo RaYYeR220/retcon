@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GitHostError, githubHost } from "../../src/adapters/github.ts";
 import { fakeExec, ok } from "./fake-exec.ts";
@@ -37,6 +37,16 @@ describe("githubHost", () => {
     const dir = await githubHost(exec, baseOpts).worktree("retcon/fix-1", "abc");
     expect(dir).toBe(join(tmp, "wts", "retcon-fix-1"));
     expect(calls[0].args).toEqual(["-C", baseOpts.dir, "worktree", "add", "-B", "retcon/fix-1", dir, "abc"]);
+  });
+
+  it("worktree resolves relative dir/worktreesDir to absolute paths", async () => {
+    const rel = { ...baseOpts, dir: ".retcon/fleet", worktreesDir: join(".retcon", `wts-test-${process.pid}`) };
+    const expected = join(resolve(rel.worktreesDir), "retcon-rel-1");
+    const { exec, calls } = fakeExec();
+    const dir = await githubHost(exec, rel).worktree("retcon/rel-1", "abc");
+    rmSync(resolve(rel.worktreesDir), { recursive: true, force: true });
+    expect(dir).toBe(expected);
+    expect(calls[0].args).toEqual(["-C", resolve(".retcon/fleet"), "worktree", "add", "-B", "retcon/rel-1", expected, "abc"]);
   });
 
   it("worktree reuses an existing dir and resets to the remote branch when it exists", async () => {
