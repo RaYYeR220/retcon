@@ -17,7 +17,7 @@ export type GateResult = {
   conditions?: GateCondition[];
 };
 
-export const REQUIRED_CHECKS = ["SonarCloud Code Analysis", "validate"];
+export const REQUIRED_CHECKS = ["sonar", "validate"];
 
 export class GateNotPassed extends Error {
   constructor(message: string) {

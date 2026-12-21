@@ -72,6 +72,17 @@ export class CaseMailbox {
     });
   }
 
+  /** Deliveries that were claimed and not yet acknowledged. */
+  async inFlight(sessionId: string): Promise<string[]> {
+    const claimed = await this.store.listDeliveries({ sessionId, statuses: ["claimed"] });
+    return claimed.map((d) => d.threadId ?? d.id);
+  }
+
+  async caseById(sessionId: string, caseId: string): Promise<DriftCase | null> {
+    const found = await this.store.listDeliveries({ sessionId, threadId: caseId, includeExpired: true });
+    return found.length > 0 ? (JSON.parse(found[0].message.content as string) as DriftCase) : null;
+  }
+
   async pending(sessionId: string): Promise<number> {
     const open = await this.store.listDeliveries({ sessionId, statuses: ["queued", "claimed"] });
     return open.length;

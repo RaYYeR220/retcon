@@ -10,11 +10,15 @@ function usage(): string {
   return lines.join("\n");
 }
 
-function main(argv: string[]): number {
+async function main(argv: string[]): Promise<number> {
   const [command] = argv;
   if (command === undefined || command === "--help" || command === "-h") {
     console.log(usage());
     return 0;
+  }
+  if (command === "oncall") {
+    const { oncallCommand } = await import("./oncall/cli.ts");
+    return oncallCommand(argv.slice(1));
   }
   if ((COMMANDS as readonly string[]).includes(command)) {
     console.log(`${command}: not implemented yet`);
@@ -24,4 +28,4 @@ function main(argv: string[]): number {
   return 2;
 }
 
-process.exitCode = main(process.argv.slice(2));
+process.exitCode = await main(process.argv.slice(2));

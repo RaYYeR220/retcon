@@ -18,9 +18,9 @@ const issues: SonarIssue[] = [
   { key: "1", rule: "kubernetes:S6596", severity: "MAJOR", message: "Use a specific version tag", component: "proj:apps/x.yaml", line: 31 },
   { key: "2", rule: "kubernetes:S6864", severity: "MINOR", message: "Specify a memory limit", component: "proj:apps/x.yaml", line: 40 },
 ];
-const okChecks: Check[] = [{ name: "SonarCloud Code Analysis", state: "SUCCESS" }, { name: "validate", state: "SUCCESS" }];
+const okChecks: Check[] = [{ name: "sonar", state: "SUCCESS" }, { name: "validate", state: "SUCCESS" }];
 const checksWith = (validate: Check["state"], sonar: Check["state"] = "SUCCESS"): Check[] => [
-  { name: "SonarCloud Code Analysis", state: sonar },
+  { name: "sonar", state: sonar },
   { name: "validate", state: validate },
 ];
 const analysis = (commitSha: string, gate: PrAnalysis["gate"]): PrAnalysis => ({ commitSha, analysisDate: "d", gate });
@@ -115,7 +115,7 @@ describe("awaitGate", () => {
   });
 
   it("requires both checks by name", () => {
-    expect(REQUIRED_CHECKS).toEqual(["SonarCloud Code Analysis", "validate"]);
+    expect(REQUIRED_CHECKS).toEqual(["sonar", "validate"]);
   });
 
   it("describes an issue that has no line by its file alone", () => {
