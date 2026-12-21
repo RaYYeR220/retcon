@@ -75,8 +75,14 @@ describe("githubHost", () => {
 
   it("findPr maps headRefOid to headSha", async () => {
     const { exec, calls } = fakeExec(() => ok([prJson]));
-    expect(await githubHost(exec, baseOpts).findPr("retcon/x")).toEqual({ number: 7, url: prJson.url, headSha: "abc123", state: "OPEN", branch: "retcon/x" });
-    expect(calls[0].args).toEqual(["pr", "list", "-R", "acme/fleet", "--head", "retcon/x", "--state", "all", "--json", "number,url,headRefOid,state,headRefName", "--limit", "1"]);
+    expect(await githubHost(exec, baseOpts).findPr("retcon/x")).toEqual({ number: 7, url: prJson.url, headSha: "abc123", state: "OPEN", branch: "retcon/x", mergeSha: null });
+    expect(calls[0].args).toEqual(["pr", "list", "-R", "acme/fleet", "--head", "retcon/x", "--state", "all", "--json", "number,url,headRefOid,state,headRefName,mergeCommit", "--limit", "1"]);
+  });
+
+  it("findPr fills mergeSha from mergeCommit.oid", async () => {
+    const merged = { ...prJson, state: "MERGED", mergeCommit: { oid: "m3rg3d" } };
+    const pr = await githubHost(fakeExec(() => ok([merged])).exec, baseOpts).findPr("retcon/x");
+    expect(pr).toMatchObject({ state: "MERGED", mergeSha: "m3rg3d" });
   });
 
   it("findPr returns null with no PR and treats unknown states as CLOSED", async () => {

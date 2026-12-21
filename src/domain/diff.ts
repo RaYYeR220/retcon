@@ -34,7 +34,7 @@ export function flatten(obj: unknown, prefix = ""): Map<string, unknown> {
   return out;
 }
 
-function valuesEqual(path: string, desired: unknown, live: unknown): boolean {
+export function valuesEqual(path: string, desired: unknown, live: unknown): boolean {
   return path.includes(".resources.") ? quantityEquals(desired, live) : isDeepStrictEqual(desired, live);
 }
 

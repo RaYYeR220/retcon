@@ -17,7 +17,7 @@ export class GitHostError extends Error {
 
 type Opts = { repo: string; dir: string; path: string; branch: string; worktreesDir: string };
 
-const PR_FIELDS = "number,url,headRefOid,state,headRefName";
+const PR_FIELDS = "number,url,headRefOid,state,headRefName,mergeCommit";
 const FAILED_STATES = new Set(["FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED"]);
 const STABLE_STATES = new Set(["SUCCESS", "NEUTRAL", "SKIPPED"]);
 const PR_STATES = new Set(["OPEN", "MERGED", "CLOSED"]);
@@ -107,6 +107,7 @@ function toPr(raw: Record<string, any>): Pr {
     headSha: String(raw.headRefOid),
     state: PR_STATES.has(state) ? (state as Pr["state"]) : "CLOSED",
     branch: String(raw.headRefName),
+    mergeSha: raw.mergeCommit?.oid ? String(raw.mergeCommit.oid) : null,
   };
 }
 

@@ -1,4 +1,4 @@
-export type Pr = { number: number; url: string; headSha: string; state: "OPEN" | "MERGED" | "CLOSED"; branch: string };
+export type Pr = { number: number; url: string; headSha: string; state: "OPEN" | "MERGED" | "CLOSED"; branch: string; mergeSha: string | null };
 export type Check = { name: string; state: "SUCCESS" | "FAILURE" | "PENDING" | "NEUTRAL" | "SKIPPED" };
 
 export interface GitHostPort {
