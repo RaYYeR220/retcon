@@ -12,8 +12,8 @@ const POD_FLAG = new RegExp(`^${POD}\\.(hostNetwork|hostPID|hostIPC)$`);
 const CONTEXT_FLAG = new RegExp(`^${POD}\\.${CONTAINER}securityContext\\.(privileged|allowPrivilegeEscalation)$`);
 const CAPABILITIES_ADD = new RegExp(`^${POD}\\.${CONTAINER}securityContext\\.capabilities\\.add$`);
 const HOST_PATH = new RegExp(`^${POD}\\.volumes\\[(?:name=)?([^\\]]+)\\]\\.hostPath\\.`);
-const ENV_VALUE = /\.env\[name=([^\]]+)\]\.value$/;
-const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|CREDENTIALS?)/i;
+export const ENV_VALUE = /\.env\[name=([^\]]+)\]\.value$/;
+export const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY|CREDENTIALS?)/i;
 const ALLOWED_CAPABILITIES = ["NET_BIND_SERVICE"];
 const CONTROLLER = "kube-controller-manager";
 
