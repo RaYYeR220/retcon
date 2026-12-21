@@ -134,17 +134,18 @@ export function reportDeps(cfg: RetconConfig, night: string, publish: boolean, e
 }
 
 /** A clock that only moves when somebody sleeps, so that a night replays as fast as the code runs. */
-export function virtualClock(start: Date): ClockPort {
+export function virtualClock(start: Date, pace?: number): ClockPort {
   let t = start.getTime();
   return {
     now: () => new Date(t),
     sleep: async (ms: number) => {
       t += Math.max(0, ms);
+      if (pace !== undefined && pace > 0 && ms > 0) await new Promise<void>((resolve) => setTimeout(resolve, ms / pace));
     },
   };
 }
 
-export type ReplayOptions = { speed: number; /** Where the durability files go; default `<runs>/replay-<night>`, which is wiped first. */ dir?: string };
+export type ReplayOptions = { speed: number; /** Also wait `ms / pace` of real time for every virtual sleep, so a person can watch the night; default: no waiting. */ pace?: number; /** Where the durability files go; default `<runs>/replay-<night>`, which is wiped first. */ dir?: string };
 
 /** The moment the recording starts and ends, as a pair of dates. */
 export function recordedWindow(records: CallRecord[]): { start: Date; end: Date } {
@@ -159,7 +160,7 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
   const records = loadRecords(callsFile);
   const dir = opts.dir ?? path.join(cfg.runsDir, `replay-${night}`);
   if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
-  const clock = virtualClock(recordedWindow(records).start);
+  const clock = virtualClock(recordedWindow(records).start, opts.pace);
   const replayOpts = { delay: (ms: number) => clock.sleep(ms), speed: opts.speed };
   const port = <T extends object>(name: string): T => replaying<T>(name, records, replayOpts);
   const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder") };

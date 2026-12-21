@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retcon</title>
+<style>
+  :root { --bg: #f7f5f0; --ink: #16161a; --accent: #3b5bdb; --danger: #c92a2a; --line: rgba(0, 0, 0, .1); --muted: rgba(22, 22, 26, .6); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 56px 28px 72px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 650; letter-spacing: -.01em; }
+  .lede { margin: 0; color: var(--muted); }
+  .controls { margin: 40px 0 44px; }
+  button { font: inherit; font-size: 18px; font-weight: 600; padding: 16px 32px; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  button.plug { background: transparent; color: var(--danger); border-color: var(--danger); }
+  button:disabled { opacity: .45; cursor: default; }
+  .hint { margin: 12px 0 0; color: var(--muted); font-size: 14px; max-width: 560px; }
+  .cols { display: grid; grid-template-columns: 60fr 40fr; gap: 32px; align-items: start; }
+  h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  section { margin-bottom: 36px; }
+  #log { height: 560px; overflow-y: auto; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  #log .system { background: rgba(0, 0, 0, .05); }
+  #log .restart { color: var(--accent); font-weight: 600; }
+  .case { padding: 12px 0; border-top: 1px solid var(--line); }
+  .case:first-of-type { border-top: 0; padding-top: 0; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ref { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip { font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .chip.final { border-color: var(--accent); color: var(--accent); }
+  .dots { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line); }
+  .dot.done { background: var(--accent); border-color: var(--accent); }
+  .dot.running { border-color: var(--accent); animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(59, 91, 219, .18); } }
+  .muted { color: var(--muted); font-size: 14px; }
+  .effect { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
+  .dup { margin-top: 10px; font-weight: 600; }
+  .dup.bad { color: var(--danger); }
+  .restart-row { font-size: 14px; padding: 4px 0; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } main { padding: 32px 18px; } #log { height: 340px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Retcon</h1>
+  <p class="lede">A recorded night of config drift, replayed. The kill and the restart are real.</p>
+  <div class="controls">
+    <button id="go" type="button">Start the night</button>
+    <p class="hint">Kills the crew process with SIGKILL. It restarts in 2 seconds and carries on from its last checkpoint.</p>
+  </div>
+  <div class="cols">
+    <section>
+      <h2>Night log</h2>
+      <pre id="log"></pre>
+    </section>
+    <div>
+      <section><h2>Cases</h2><div id="cases" class="muted">No cases yet.</div></section>
+      <section><h2>Effects</h2><div id="effects" class="muted">Nothing has touched the outside world yet.</div><div id="dup" class="dup">Repeated external effects: 0</div></section>
+      <section><h2>Restarts</h2><div id="restarts" class="muted">The process has not been killed.</div></section>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var go = document.getElementById("go");
+  var last = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function post(url) {
+    return fetch(url, { method: "POST" }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+
+  go.addEventListener("click", function () {
+    var running = last && last.running;
+    go.disabled = true;
+    post(running ? "/api/plug" : "/api/night/start").then(poll);
+  });
+
+  function renderButton(s) {
+    go.disabled = false;
+    if (s.running) { go.textContent = "Pull the plug"; go.className = "plug"; }
+    else { go.textContent = s.finished ? "Replay the night" : "Start the night"; go.className = ""; }
+  }
+
+  function renderLog(lines) {
+    var box = document.getElementById("log");
+    var stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+    box.textContent = "";
+    lines.forEach(function (line) {
+      var cls = /process restarted/.test(line) ? "restart" : /^\S+\s+system\b/.test(line) ? "system" : "";
+      box.appendChild(el("div", cls, line));
+    });
+    if (stick) box.scrollTop = box.scrollHeight;
+  }
+
+  function renderCases(cases) {
+    var box = document.getElementById("cases");
+    var ids = Object.keys(cases);
+    if (!ids.length) return;
+    box.textContent = "";
+    box.className = "";
+    ids.forEach(function (id) {
+      var c = cases[id];
+      var row = el("div", "case");
+      var head = el("div", "row");
+      head.appendChild(el("span", "ref", c.ref || id));
+      var chips = el("span");
+      if (c.verdict) chips.appendChild(el("span", "chip", c.verdict));
+      if (c.finalAction) chips.appendChild(el("span", "chip final", c.finalAction));
+      head.appendChild(chips);
+      row.appendChild(head);
+      var dots = el("div", "dots");
+      c.nodes.forEach(function (n) {
+        var d = el("span", "dot " + n.status);
+        d.title = n.id + " · " + n.status;
+        dots.appendChild(d);
+      });
+      row.appendChild(dots);
+      box.appendChild(row);
+    });
+  }
+
+  var LABELS = { "merge-pr": "merge", "close-pr": "PR closed", codify: "PR opened", revert: "revert", outcome: "outcome recorded", tick: "watch tick", "argo-sync": "Argo sync", issue: "report issue", discord: "report posted" };
+
+  function renderEffects(s) {
+    var box = document.getElementById("effects");
+    var kinds = {};
+    s.effects.forEach(function (e) { var k = LABELS[e.kind] || e.kind; kinds[k] = (kinds[k] || 0) + e.count; });
+    var names = Object.keys(kinds);
+    if (names.length) {
+      box.textContent = "";
+      box.className = "";
+      names.forEach(function (k) {
+        var row = el("div", "effect");
+        row.appendChild(el("span", "", k));
+        row.appendChild(el("span", "", "×" + kinds[k]));
+        box.appendChild(row);
+      });
+    }
+    var dup = document.getElementById("dup");
+    dup.textContent = "Repeated external effects: " + s.duplicates.length;
+    dup.className = s.duplicates.length ? "dup bad" : "dup";
+  }
+
+  function killedTimes(events) {
+    var out = [];
+    events.forEach(function (e) {
+      if (e.kind === "killed") out.push({ killed: e.at, back: null });
+      if (e.kind === "restarted" && out.length) { var o = out.filter(function (x) { return !x.back; }).pop(); if (o) o.back = e.at; }
+    });
+    return out;
+  }
+
+  function clock(iso) { return iso ? new Date(iso).toTimeString().slice(0, 8) : "…"; }
+
+  function renderRestarts(s) {
+    var box = document.getElementById("restarts");
+    var kills = killedTimes(s.events);
+    if (!kills.length) return;
+    box.textContent = "";
+    box.className = "";
+    kills.forEach(function (k, i) {
+      var resumed = s.restarts[i] ? s.restarts[i].resumed : [];
+      var text = "killed " + clock(k.killed) + " · back " + clock(k.back) + (resumed.length ? " · resumed " + resumed.join(", ") : "");
+      box.appendChild(el("div", "restart-row", text));
+    });
+  }
+
+  function render(s) {
+    last = s;
+    renderButton(s);
+    renderLog(s.log);
+    renderCases(s.cases);
+    renderEffects(s);
+    renderRestarts(s);
+  }
+
+  function poll() {
+    return fetch("/api/state").then(function (r) { return r.json(); }).then(render).catch(function () {});
+  }
+
+  poll();
+  setInterval(poll, 700);
+})();
+</script>
+</body>
+</html>

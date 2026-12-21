@@ -1,0 +1,104 @@
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { runCase } from "../../src/crew/case-workflow.ts";
+import { demoState, effectsOf, journalCounts, restartsOf } from "../../src/demo/state.ts";
+import { fakeClock, tmpDir } from "../crew/fakes.ts";
+import { driftCase, finding, makeRig } from "../support/rig.ts";
+
+const SAMPLE = join(import.meta.dirname, "..", "fixtures", "night-sample");
+const NIGHT = "2026-12-20";
+
+describe("demoState on the sample night", () => {
+  it("reports no repeated effects, in first-seen order", async () => {
+    const state = await demoState(SAMPLE, NIGHT);
+    expect(state.duplicates).toEqual([]);
+    expect(state.effects.map((e) => e.key)).toEqual(["revert:ship1", "codify:cart1:r1", "codify:cart1:r2", "merge:cart1"]);
+    expect(state.effects.every((e) => e.count === 1)).toBe(true);
+  });
+
+  it("lists the restart and the case it resumed", async () => {
+    const state = await demoState(SAMPLE, NIGHT);
+    expect(state.restarts).toEqual([{ at: "03:13:02", resumed: ["cart1"] }]);
+    expect(state.finished).toBe(true);
+    expect(state.log.at(-1)).toContain("shift over");
+  });
+
+  it("builds the cases from the outcomes", async () => {
+    const { cases } = await demoState(SAMPLE, NIGHT);
+    expect(cases.cart1).toMatchObject({ ref: "Deployment/cartservice", verdict: "KEEP_CLEAN", finalAction: "merged" });
+    expect(cases.ship1).toMatchObject({ verdict: "REVERT", finalAction: "reverted" });
+    expect(cases.cart1?.nodes.map((n) => n.id)).toEqual(["investigate", "codify_1", "gate_1", "merge", "verify_merge", "record"]);
+    expect(cases.cart1?.nodes.every((n) => n.status === "done")).toBe(true);
+  });
+
+  it("counts the journal by status", async () => {
+    expect((await demoState(SAMPLE, NIGHT)).journal).toEqual({ succeeded: 2, started: 1, failed: 0 });
+  });
+
+  it("is empty for a night that has not started", async () => {
+    const state = await demoState(tmpDir("retcon-state-"), NIGHT);
+    expect(state).toMatchObject({ log: [], cases: {}, effects: [], duplicates: [], restarts: [], finished: false });
+  });
+});
+
+describe("demoState reading Omega checkpoints", () => {
+  it("shows a case killed after investigating: investigate done, the next step running", async () => {
+    const root = tmpDir("retcon-state-run-");
+    const dir = join(root, "n1");
+    mkdirSync(dir);
+    const deps = await makeRig({ dir, night: "n1", clock: fakeClock(), investigateFn: async () => finding("KEEP") });
+    deps.coder = { run: () => Promise.reject(new Error("killed")) };
+    process.env.OMEGA_TOOL_JOURNAL_DIR = join(dir, "journal");
+    try {
+      await runCase(driftCase("c1"), deps, deps.store).catch(() => undefined);
+    } finally {
+      deps.store.close();
+    }
+    const state = await demoState(root, "n1");
+    const nodes = state.cases.c1?.nodes ?? [];
+    expect(nodes[0]).toEqual({ id: "investigate", status: "done" });
+    expect(state.cases.c1?.verdict).toBe("KEEP");
+    expect(nodes.find((n) => n.id === "codify_1")?.status).not.toBe("done");
+  });
+
+  it("shows every step done once the case has settled", async () => {
+    const root = tmpDir("retcon-state-run-");
+    const dir = join(root, "n2");
+    mkdirSync(dir);
+    const deps = await makeRig({ dir, night: "n2", clock: fakeClock(), investigateFn: async () => finding("KEEP") });
+    process.env.OMEGA_TOOL_JOURNAL_DIR = join(dir, "journal");
+    try {
+      await runCase(driftCase("c2"), deps, deps.store);
+    } finally {
+      deps.store.close();
+    }
+    const state = await demoState(root, "n2");
+    expect(state.cases.c2).toMatchObject({ finalAction: "merged" });
+    expect(state.cases.c2?.nodes.every((n) => n.status === "done")).toBe(true);
+    expect(state.duplicates).toEqual([]);
+    expect(state.journal.succeeded).toBeGreaterThan(0);
+  });
+});
+
+describe("helpers", () => {
+  it("effectsOf counts a key written twice as a duplicate and ignores a torn line", () => {
+    const dir = tmpDir("retcon-effects-");
+    const file = join(dir, "effects.jsonl");
+    writeFileSync(file, `{"key":"a","kind":"merge-pr","at":"1"}\n{"key":"a","kind":"merge-pr","at":"2"}\n{"key":"b","kind":"revert","at":"3"}\n{"key":`);
+    expect(effectsOf(file)).toEqual({ effects: [{ key: "a", kind: "merge-pr", count: 2 }, { key: "b", kind: "revert", count: 1 }], duplicates: ["a"] });
+  });
+
+  it("journalCounts takes each record's latest status", () => {
+    const dir = tmpDir("retcon-journal-");
+    writeFileSync(join(dir, "j.json"), '{"recordId":"x","status":"started"}\n{"recordId":"x","status":"failed"}\n{"recordId":"y","status":"started"}\n');
+    appendFileSync(join(dir, "j.json"), "not json\n");
+    expect(journalCounts(dir)).toEqual({ succeeded: 0, started: 1, failed: 1 });
+    expect(journalCounts(join(dir, "missing"))).toEqual({ succeeded: 0, started: 0, failed: 0 });
+  });
+
+  it("restartsOf collects the cases each new process picked up", () => {
+    const lines = ["01:00:00  system  night shift n started", "01:05:00  system       process restarted; picking up", "01:05:00  system       case a1 was in flight; resuming it first", "01:05:01  system       case a1: resumed at gate_2 (3 finished steps replayed)", "01:05:02  system       case b2: resumed at codify_1 (0 finished steps replayed)", "02:00:00  system       process restarted; picking up"];
+    expect(restartsOf(lines)).toEqual([{ at: "01:05:00", resumed: ["a1", "b2"] }, { at: "02:00:00", resumed: [] }]);
+  });
+});

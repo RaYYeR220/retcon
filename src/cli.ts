@@ -13,16 +13,17 @@ import { nightId } from "./durability/runlog.ts";
 import { endOfNight } from "./crew/editor.ts";
 import { liveDeps, recordedWindow, replayDeps, reportDeps } from "./wiring.ts";
 import { loadRecords } from "./adapters/record.ts";
+import { latestFixtures, serveDemo } from "./demo/server.ts";
 
 const COMMANDS: Record<string, string> = {
   night: "run a live night shift [--until HH:MM] [--config path] [--runs-dir dir] [--night id]",
   tick: "run one watch tick and print the cases [--config path]",
   case: "run one delivered case to the end: case <caseId> [--config path]",
-  replay: "replay a recorded night: replay <callsFile> [--speed 600] [--runs-dir dir] [--night id]",
+  replay: "replay a recorded night: replay <callsFile> [--speed 600] [--pace n] [--runs-dir dir] [--night id]",
   report: "write the end-of-night report [--night id] [--no-publish]",
   status: "print the night's summary [--night id] [--runs-dir dir]",
   oncall: "play the on-call engineer that makes drift",
-  demo: "not implemented yet",
+  demo: "serve the judge demo: pull the plug on a replayed night [--port 8080] [--fixtures fixtures/night-<date>]",
 };
 
 function usage(): string {
@@ -36,7 +37,10 @@ const OPTIONS = {
   config: { type: "string" },
   night: { type: "string" },
   speed: { type: "string" },
+  pace: { type: "string" },
   "runs-dir": { type: "string" },
+  port: { type: "string" },
+  fixtures: { type: "string" },
   "no-publish": { type: "boolean" },
 } as const;
 
@@ -129,7 +133,8 @@ async function replayCommand(argv: string[]): Promise<number> {
   const night = values.night ?? nightId(window.start);
   const speed = Number(values.speed ?? 600);
   const dir = values["runs-dir"];
-  const deps = await replayDeps(cfg, callsFile, night, { speed, ...(dir === undefined ? {} : { dir }) });
+  const pace = values.pace === undefined ? undefined : Number(values.pace);
+  const deps = await replayDeps(cfg, callsFile, night, { speed, ...(pace === undefined ? {} : { pace }), ...(dir === undefined ? {} : { dir }) });
   try {
     const until = new Date(window.end.getTime() + cfg.tickSeconds * 1000);
     const done = await runNight({ until, tickSeconds: cfg.tickSeconds, leaseMs: 30 * 60_000, night }, deps);
@@ -159,6 +164,23 @@ async function reportCommand(argv: string[]): Promise<number> {
   return report(config(values), values.night ?? nightId(new Date()), values["no-publish"] !== true);
 }
 
+async function demoCommand(argv: string[]): Promise<number> {
+  const { values } = parse(argv);
+  const repoRoot = path.resolve(import.meta.dirname, "..");
+  const port = Number(values.port ?? process.env.PORT ?? 8080);
+  const fixtures = values.fixtures ?? latestFixtures(repoRoot);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    console.error(`demo: expected a port, got "${values.port}"`);
+    return 2;
+  }
+  if (!fixtures || !existsSync(path.join(fixtures, "calls.jsonl"))) {
+    console.error("demo: no recorded night found; pass --fixtures fixtures/night-<date>");
+    return 2;
+  }
+  await serveDemo(port, { fixtures, repoRoot }); // the listening server keeps the process alive
+  return 0;
+}
+
 const HANDLERS: Record<string, (argv: string[]) => Promise<number>> = {
   night: nightCommand,
   tick: tickCommand,
@@ -167,10 +189,7 @@ const HANDLERS: Record<string, (argv: string[]) => Promise<number>> = {
   report: reportCommand,
   status: statusCommand,
   oncall: async (argv) => (await import("./oncall/cli.ts")).oncallCommand(argv),
-  demo: async () => {
-    console.log("demo: not implemented yet");
-    return 0;
-  },
+  demo: demoCommand,
 };
 
 async function main(argv: string[]): Promise<number> {

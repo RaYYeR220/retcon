@@ -1,0 +1,4 @@
+{"key":"codify:cart1:r1","kind":"codify","at":"2026-12-20T22:40:00.000Z","value":{"status":"pr-ready"},"via":"ran"}
+{"key":"codify:cart1:r2","kind":"codify","at":"2026-12-21T03:12:00.000Z","value":{"status":"pr-ready"},"via":"ran"}
+{"key":"merge:cart1","kind":"merge-pr","at":"2026-12-21T03:40:00.000Z","value":"9f8e7d6c0aa","via":"ran"}
+{"key":"revert:ship1","kind":"revert","at":"2026-12-20T22:30:00.000Z","value":2,"via":"ran"}
