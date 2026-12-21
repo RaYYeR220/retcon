@@ -49,6 +49,7 @@ function fakeCluster(): ClusterPort {
     hpaTargets: unused,
     argoStatus: unused,
     argoRefresh: unused,
+    argoSync: async () => undefined,
   };
 }
 

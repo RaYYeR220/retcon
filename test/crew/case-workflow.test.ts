@@ -66,6 +66,7 @@ function setup(verdict: Finding["verdict"], gates: ("OK" | "ERROR")[]) {
     apply: async () => undefined,
     pods: async () => [],
     argoRefresh: async () => undefined,
+    argoSync: async () => undefined,
     argoStatus: async () => ({ revision: "mergesha", sync: "Synced", health: "Healthy" }),
   };
   const deps = {

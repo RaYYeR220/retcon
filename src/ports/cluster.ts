@@ -21,4 +21,6 @@ export interface ClusterPort {
   hpaTargets(namespace: string): Promise<ResourceRef[]>;
   argoStatus(namespace: string, app: string): Promise<ArgoStatus>;
   argoRefresh(namespace: string, app: string): Promise<void>;
+  /** Sync exactly these resources of the Application at `revision`, and nothing else. */
+  argoSync(namespace: string, app: string, revision: string, resources: ResourceRef[]): Promise<void>;
 }

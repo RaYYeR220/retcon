@@ -202,7 +202,7 @@ function mergeTool(c: DriftCase, deps: CrewDeps): ToolDefinition {
 }
 
 function verifyDeps(deps: CrewDeps) {
-  return { cluster: deps.cluster, githost: deps.githost, clock: deps.clock, log: deps.log, argo: deps.argo, hpaTargets: deps.hpaTargets };
+  return { cluster: deps.cluster, githost: deps.githost, clock: deps.clock, log: deps.log, argo: deps.argo, hpaTargets: deps.hpaTargets, ledger: deps.ledger };
 }
 
 function terminalTools(c: DriftCase, deps: CrewDeps): ToolDefinition[] {

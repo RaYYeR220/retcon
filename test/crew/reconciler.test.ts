@@ -105,10 +105,11 @@ function fakeCase(changes: FieldChange[], kind: DriftCase["kind"] = "drift"): Dr
   return { caseId: "c1", ref: hpa("x"), changes, kind, gitSha: SHA, firstSeen: NOW, lastSeen: NOW };
 }
 
-type FakeCluster = { cluster: ClusterPort; patches: { ref: ResourceRef; ops: PatchOp[] }[]; applied: Record<string, any>[]; refreshes: number };
+type SyncCall = { namespace: string; app: string; revision: string; resources: ResourceRef[] };
+type FakeCluster = { cluster: ClusterPort; patches: { ref: ResourceRef; ops: PatchOp[] }[]; applied: Record<string, any>[]; refreshes: number; syncs: SyncCall[] };
 
 function fakeCluster(opts: { live?: Record<string, any> | null; revisions?: string[]; pods?: PodStatus[][] } = {}): FakeCluster {
-  const out: FakeCluster = { patches: [], applied: [], refreshes: 0, cluster: undefined as unknown as ClusterPort };
+  const out: FakeCluster = { patches: [], applied: [], refreshes: 0, syncs: [], cluster: undefined as unknown as ClusterPort };
   let status = 0;
   let podCall = 0;
   out.cluster = {
@@ -116,6 +117,7 @@ function fakeCluster(opts: { live?: Record<string, any> | null; revisions?: stri
     patch: async (ref: ResourceRef, ops: PatchOp[]) => void out.patches.push({ ref, ops }),
     apply: async (obj: Record<string, any>) => void out.applied.push(obj),
     argoRefresh: async () => void out.refreshes++,
+    argoSync: async (namespace: string, app: string, revision: string, resources: ResourceRef[]) => void out.syncs.push({ namespace, app, revision, resources }),
     argoStatus: async (): Promise<ArgoStatus> => {
       const revs = opts.revisions ?? [];
       return { revision: revs[Math.min(status++, revs.length - 1)] ?? "", sync: "Synced", health: "Healthy" };
@@ -179,6 +181,7 @@ describe("verify", () => {
     const res = await verify(caseFor("cartservice"), { kind: "merge", mergeSha: "merge1" }, { cluster: fake.cluster, githost: githost(desiredAll), clock, log: testLog(dir), argo: { namespace: "argocd", app: "boutique" } }, fast);
     expect(res).toMatchObject({ converged: true, healthy: true, restartsBefore: 1, restartsAfter: 1 });
     expect(fake.refreshes).toBe(1);
+    expect(fake.syncs).toEqual([{ namespace: "argocd", app: "boutique", revision: "merge1", resources: [caseFor("cartservice").ref] }]);
     expect(clock.elapsed()).toBe(2 * 10_000 + 120_000);
     expect(readFileSync(join(dir, "night-test.log"), "utf8")).toContain("verify Deployment/cartservice: converged to Git; healthy; restarts 1 → 1");
   });
@@ -189,6 +192,25 @@ describe("verify", () => {
     const res = await verify(caseFor("cartservice"), { kind: "merge", mergeSha: "merge1" }, { cluster: fake.cluster, githost: githost(desiredAll), clock, log: testLog(tmpDir("retcon-ver-")), argo: { namespace: "argocd", app: "boutique" } }, fast);
     expect(res.converged).toBe(false);
     expect(res.detail).toContain("Argo CD revision");
+    expect(fake.syncs).toHaveLength(1);
+  });
+
+  it("merge: gives up waiting for the revision after 90 s even with a longer sync timeout", async () => {
+    const clock = fakeClock();
+    const fake = fakeCluster({ live: liveFor("cartservice"), revisions: ["old"], pods: [[pod(0)]] });
+    const long = { settleMs: 0, syncTimeoutMs: 600_000, pollMs: 10_000 };
+    await verify(caseFor("cartservice"), { kind: "merge", mergeSha: "merge1" }, { cluster: fake.cluster, githost: githost(desiredAll), clock, log: testLog(tmpDir("retcon-ver-")), argo: { namespace: "argocd", app: "boutique" } }, long);
+    expect(clock.elapsed()).toBe(90_000);
+  });
+
+  it("merge: requests the sync once across verifies when a ledger is supplied", async () => {
+    const dir = tmpDir("retcon-ver-");
+    const file = join(dir, "fx.jsonl");
+    const fake = fakeCluster({ live: liveFor("cartservice"), revisions: ["merge1"], pods: [[pod(0)]] });
+    const run = () => verify(caseFor("cartservice"), { kind: "merge", mergeSha: "merge1" }, { cluster: fake.cluster, githost: githost(desiredAll), clock: fakeClock(), log: testLog(dir), argo: { namespace: "argocd", app: "boutique" }, ledger: new EffectsLedger(file) }, fast);
+    await run();
+    await run();
+    expect(fake.syncs).toHaveLength(1);
   });
 
   it("revert: reports live values that still differ from Git and unhealthy pods", async () => {
@@ -198,6 +220,7 @@ describe("verify", () => {
     expect(res).toMatchObject({ converged: false, healthy: false, restartsBefore: 0, restartsAfter: 2 });
     expect(res.detail).toContain("spec.template.spec.containers[name=server].resources.limits.memory");
     expect(fake.refreshes).toBe(0);
+    expect(fake.syncs).toEqual([]);
   });
 
   it("revert: converges when added fields are gone and HPA-owned replicas are ignored", async () => {

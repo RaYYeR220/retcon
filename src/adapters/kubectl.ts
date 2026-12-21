@@ -92,7 +92,20 @@ export function kubectlCluster(exec: Exec, opts: { context?: string; bin?: strin
     async argoRefresh(namespace, app) {
       await raw(["annotate", "application", app, "-n", namespace, "argocd.argoproj.io/refresh=normal", "--overwrite"]);
     },
+    async argoSync(namespace, app, revision, resources) {
+      await raw(["-n", namespace, "patch", "application", app, "--type", "merge", "-p", syncPatch(revision, resources)]);
+    },
   };
+}
+
+function syncPatch(revision: string, resources: ResourceRef[]): string {
+  const targets = resources.map((r) => ({ group: groupOf(r.apiVersion), kind: r.kind, name: r.name, namespace: r.namespace }));
+  return JSON.stringify({ operation: { initiatedBy: { username: "retcon" }, sync: { revision, resources: targets } } });
+}
+
+function groupOf(apiVersion: string): string {
+  const slash = apiVersion.indexOf("/");
+  return slash === -1 ? "" : apiVersion.slice(0, slash);
 }
 
 function isNotFound(res: ExecResult): boolean {

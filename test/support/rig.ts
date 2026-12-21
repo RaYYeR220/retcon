@@ -69,6 +69,7 @@ export async function makeRig(o: RigOptions): Promise<NightDeps> {
     hpaTargets: async () => [],
     argoStatus: async () => ({ revision: "mergesha", sync: "Synced", health: "Healthy" }),
     argoRefresh: async () => undefined,
+    argoSync: async () => undefined,
   };
   return {
     cluster,

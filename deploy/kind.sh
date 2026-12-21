@@ -35,6 +35,9 @@ kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=300s
 
 log "boutique Application"
 kubectl apply -f "${BOUTIQUE_APP}"
+# The Application has no automated sync, so trigger one full initial sync (no `resources` = everything).
+kubectl -n argocd patch application boutique --type merge \
+  -p '{"operation":{"initiatedBy":{"username":"retcon"},"sync":{"revision":"HEAD"}}}'
 deadline=$((SECONDS + SYNC_TIMEOUT_S))
 while true; do
   state="$(kubectl get application boutique -n argocd -o jsonpath='{.status.sync.status}/{.status.health.status}' 2>/dev/null || true)"

@@ -60,7 +60,11 @@ type VerifyDeps = {
   argo: { namespace: string; app: string };
   /** Replicas on these targets belong to the autoscaler, so they are not compared. */
   hpaTargets?: ResourceRef[];
+  /** When present, the targeted Argo CD sync is recorded under `sync:<caseId>` and runs once. */
+  ledger?: EffectsLedger;
 };
+
+const REVISION_WAIT_MS = 90_000;
 
 async function awaitRevision(mergeSha: string, deps: VerifyDeps, opts: VerifyOpts): Promise<boolean> {
   const { namespace, app } = deps.argo;
@@ -68,9 +72,19 @@ async function awaitRevision(mergeSha: string, deps: VerifyDeps, opts: VerifyOpt
   const started = deps.clock.now().getTime();
   for (;;) {
     if ((await deps.cluster.argoStatus(namespace, app)).revision === mergeSha) return true;
-    if (deps.clock.now().getTime() - started >= opts.syncTimeoutMs) return false;
+    if (deps.clock.now().getTime() - started >= Math.min(opts.syncTimeoutMs, REVISION_WAIT_MS)) return false;
     await deps.clock.sleep(opts.pollMs);
   }
+}
+
+async function syncCase(c: DriftCase, mergeSha: string, deps: VerifyDeps): Promise<void> {
+  const { namespace, app } = deps.argo;
+  const run = async (): Promise<boolean> => {
+    await deps.cluster.argoSync(namespace, app, mergeSha, [c.ref]);
+    return true;
+  };
+  if (deps.ledger) await deps.ledger.once(`sync:${c.caseId}`, "argo-sync", run);
+  else await run();
 }
 
 function flattenSpec(obj: Obj): Map<string, unknown> {
@@ -103,13 +117,19 @@ function summarize(converged: boolean, healthy: boolean, before: number, after: 
   return `${state}; ${healthy ? "healthy" : "unhealthy"}; restarts ${before} → ${after}`;
 }
 
+async function awaitAndSync(c: DriftCase, mergeSha: string, deps: VerifyDeps, opts: VerifyOpts): Promise<boolean> {
+  const reached = await awaitRevision(mergeSha, deps, opts);
+  await syncCase(c, mergeSha, deps);
+  return reached;
+}
+
 export async function verify(
   c: DriftCase,
   expect: { kind: "revert" } | { kind: "merge"; mergeSha: string },
   deps: VerifyDeps,
   opts: VerifyOpts = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 },
 ): Promise<VerifyResult> {
-  const synced = expect.kind === "merge" ? await awaitRevision(expect.mergeSha, deps, opts) : true;
+  const synced = expect.kind === "merge" ? await awaitAndSync(c, expect.mergeSha, deps, opts) : true;
   const sha = expect.kind === "merge" ? expect.mergeSha : c.gitSha;
   const mismatches = synced ? await matchesGit(c, sha, deps) : [];
   const before = await deps.cluster.pods(c.ref);

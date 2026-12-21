@@ -125,4 +125,23 @@ describe("kubectlCluster", () => {
     await kubectlCluster(exec).argoRefresh("argocd", "app");
     expect(calls[0].args).toEqual(["annotate", "application", "app", "-n", "argocd", "argocd.argoproj.io/refresh=normal", "--overwrite"]);
   });
+
+  it("argoSync patches the application with a sync operation limited to the given resources", async () => {
+    const { exec, calls } = fakeExec();
+    await kubectlCluster(exec).argoSync("argocd", "boutique", "abc123", [ref]);
+    expect(calls[0].cmd).toBe("kubectl");
+    expect(calls[0].args).toEqual(["-n", "argocd", "patch", "application", "boutique", "--type", "merge", "-p", calls[0].args[8]]);
+    expect(JSON.parse(calls[0].args[8])).toEqual({
+      operation: { initiatedBy: { username: "retcon" }, sync: { revision: "abc123", resources: [{ group: "apps", kind: "Deployment", name: "adservice", namespace: "boutique" }] } },
+    });
+    expect(calls[0].args[8]).toBe('{"operation":{"initiatedBy":{"username":"retcon"},"sync":{"revision":"abc123","resources":[{"group":"apps","kind":"Deployment","name":"adservice","namespace":"boutique"}]}}}');
+  });
+
+  it("argoSync uses an empty group for core resources and honours --context", async () => {
+    const { exec, calls } = fakeExec();
+    const core: ResourceRef = { apiVersion: "v1", kind: "ConfigMap", namespace: "boutique", name: "cfg" };
+    await kubectlCluster(exec, { context: "kind-demo" }).argoSync("argocd", "boutique", "abc123", [core]);
+    expect(calls[0].args.slice(0, 2)).toEqual(["--context", "kind-demo"]);
+    expect(JSON.parse(calls[0].args[10]).operation.sync.resources).toEqual([{ group: "", kind: "ConfigMap", name: "cfg", namespace: "boutique" }]);
+  });
 });
