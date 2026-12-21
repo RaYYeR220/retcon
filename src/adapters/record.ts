@@ -38,12 +38,17 @@ function slashes(s: string): string {
   return s.replace(/\\/g, "/");
 }
 
+function hashString(s: string): string {
+  return `sha256:${createHash("sha256").update(s).digest("hex").slice(0, 16)}`;
+}
+
 function normaliseString(s: string): string {
+  // Length check first: oversized strings never reach the (backtracking) path regexes.
+  if (s.length > MAX_STRING) return hashString(s);
   const out = s
     .replace(TMP_RE, (_m, tail: string | undefined) => `<tmp>/${slashes(tail ?? "")}`)
     .replace(RUNS_RE, (_m, marker: string, tail: string) => `<${marker.replace(".", "")}>/${slashes(tail)}`);
-  if (out.length <= MAX_STRING) return out;
-  return `sha256:${createHash("sha256").update(out).digest("hex").slice(0, 16)}`;
+  return out.length <= MAX_STRING ? out : hashString(out);
 }
 
 function stable(value: unknown, stack: object[]): unknown {

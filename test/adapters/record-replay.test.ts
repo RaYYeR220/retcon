@@ -152,7 +152,13 @@ describe("argsKey", () => {
   it("handles a 50,000-character adversarial string quickly", () => {
     const started = Date.now();
     const nasty = `${"/\\".repeat(25_000)}x`;
-    argsKey([nasty, "/runs/".repeat(8000)]);
+    argsKey([nasty, "/runs/".repeat(8000), "=/a".repeat(16_000)]);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it("stays fast on 200,000-character adversarial strings", () => {
+    const started = Date.now();
+    argsKey([`${"/\\".repeat(100_000)}x`, "/runs/".repeat(33_000), "=/a".repeat(66_000), " C:/a".repeat(40_000)]);
     expect(Date.now() - started).toBeLessThan(1000);
   });
 
