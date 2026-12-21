@@ -8,6 +8,7 @@ import { evidenceTools } from "../../src/crew/evidence-tools.ts";
 import { investigate } from "../../src/crew/investigator.ts";
 import type { InvestigatorDeps } from "../../src/crew/investigator.ts";
 import { nightModel, PRICE_TABLE, priceTableFor } from "../../src/crew/model.ts";
+import { HealthLog } from "../../src/crew/health.ts";
 import { SeenStore } from "../../src/crew/seen.ts";
 import { buildCases } from "../../src/domain/cases.ts";
 import type { DriftCase } from "../../src/domain/types.ts";
@@ -28,6 +29,11 @@ const POD: PodStatus = {
   startedAt: "2026-12-21T02:13:00Z",
 };
 
+const ROLLOUTS = [
+  { name: "cartservice-new", createdAt: "2026-12-21T02:30:00Z", revision: "4", resources: { requests: { memory: "64Mi" } }, image: "cart:v1" },
+  { name: "cartservice-old", createdAt: "2026-12-20T09:00:00Z", revision: "3", resources: { limits: { memory: "128Mi" } }, image: "cart:v1" },
+];
+
 const manyEvents = Array.from({ length: 40 }, (_, i) => ({
   lastTimestamp: `2026-12-21T02:${String(i).padStart(2, "0")}:00Z`,
   type: "Warning",
@@ -44,6 +50,7 @@ function fakeCluster(): ClusterPort {
     get: unused,
     events: async () => manyEvents,
     pods: async () => [POD],
+    rollouts: async () => ROLLOUTS,
     patch: unused,
     apply: unused,
     hpaTargets: unused,
@@ -55,10 +62,12 @@ function fakeCluster(): ClusterPort {
 
 let dir: string;
 let seen: SeenStore;
+let health: HealthLog;
 
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), "retcon-inv-"));
   seen = new SeenStore(path.join(dir, "seen.json"));
+  health = new HealthLog(path.join(dir, "health.jsonl"), () => new Date("2026-12-21T03:00:00Z"));
 });
 
 afterEach(() => {
@@ -69,7 +78,7 @@ const logText = (): string => readFileSync(path.join(dir, "logs", `night-${NIGHT
 
 function depsWith(model: InvestigatorDeps["model"], extra: Partial<InvestigatorDeps> = {}): InvestigatorDeps {
   const log = new RunLog(path.join(dir, "logs"), NIGHT, { now: () => new Date("2026-12-21T03:00:00Z") });
-  return { cluster: fakeCluster(), seen, model, hpaTargets: [], log, ...extra };
+  return { cluster: fakeCluster(), seen, health, model, hpaTargets: [], log, ...extra };
 }
 
 const answer = (o: Record<string, unknown>): string =>
@@ -95,6 +104,27 @@ describe("investigate", () => {
     expect(JSON.stringify(model.requests[0].messages)).toContain("spec.template.spec.containers[name=server].resources.limits.memory");
     expect(JSON.stringify(model.requests[1].messages)).toContain("OOMKilled");
     expect(logText()).toContain("investigator  cartservice: KEEP — raise cartservice memory limit to 160Mi");
+  });
+
+  it("keeps the intent of a removed memory limit when health history shows OOM kills only before the rollout", async () => {
+    const base = caseFor("cartservice");
+    const removed = { ...base, changes: [{ ...base.changes[0], change: "removed" as const, desired: "128Mi", live: undefined, manager: null, operation: null, subresource: null, time: null }] };
+    const oomAt = (finishedAt: string, pod: string, restarts: number) => health.record({ at: finishedAt, ref: base.ref, pod, restarts, lastTermination: { reason: "OOMKilled", finishedAt }, ready: false });
+    oomAt("2026-12-21T02:10:00Z", "cartservice-old-a", 1);
+    oomAt("2026-12-21T02:25:00Z", "cartservice-old-a", 2);
+    health.record({ at: "2026-12-21T02:45:00Z", ref: base.ref, pod: "cartservice-new-b", restarts: 0, lastTermination: null, ready: true });
+    const model = scriptedModel({
+      turns: [
+        { toolCalls: [{ id: "h1", name: "get_health_history", arguments: {} }, { id: "r1", name: "get_rollout_history", arguments: {} }] },
+        answer({ verdict: "KEEP_CLEAN", intent: "a bounded limit above the old one", evidenceRefs: ["health:OOMKilled cartservice-old-a 02:25", "rollout:cartservice-new 02:30"] }),
+      ],
+    });
+    const f = await investigate(removed, depsWith(model));
+    expect(f).toMatchObject({ verdict: "KEEP_CLEAN", by: "agent", evidenceRefs: ["health:OOMKilled cartservice-old-a 02:25", "rollout:cartservice-new 02:30"] });
+    const toolOutput = JSON.stringify(model.requests[1].messages);
+    expect(toolOutput).toContain("cartservice-old-a");
+    expect(toolOutput).toContain("cartservice-new");
+    expect(toolOutput).toContain("2026-12-21T02:30:00Z");
   });
 
   it("turns a KEEP or KEEP_CLEAN without evidence into ESCALATE", async () => {
@@ -147,7 +177,7 @@ describe("investigate", () => {
 
 describe("evidence tools", () => {
   const run = async (name: string, c: DriftCase, store = seen): Promise<any> => {
-    const t = evidenceTools(fakeCluster(), store, c).find((x) => x.name === name)!;
+    const t = evidenceTools(fakeCluster(), store, c, health).find((x) => x.name === name)!;
     return t.execute({}, {} as never);
   };
 
@@ -180,6 +210,16 @@ describe("evidence tools", () => {
     expect(await run("get_pod_status", c)).toEqual([{ name: "cartservice-abc", ready: true, restarts: 6, lastTermination: POD.lastTermination, startedAt: POD.startedAt, imageIDs: ["sha256:aa"] }]);
     expect(await run("get_change_owner", c)).toEqual(c.changes.map((x) => ({ path: x.path, manager: x.manager, operation: x.operation, time: x.time })));
     expect(await run("get_live_vs_git", c)).toEqual([{ path: c.changes[0].path, git: "128Mi", live: "160Mi" }]);
+  });
+
+  it("reports the health summary with the last 20 observations and up to 5 rollouts", async () => {
+    const c = caseFor("cartservice");
+    for (let i = 0; i < 25; i++) health.record({ at: `2026-12-21T02:${String(i).padStart(2, "0")}:00Z`, ref: c.ref, pod: `p${i}`, restarts: i, lastTermination: null, ready: true });
+    const h = await run("get_health_history", c);
+    expect(h.observations).toHaveLength(20);
+    expect(h.observations.at(-1).pod).toBe("p24");
+    expect(h).toMatchObject({ terminations: [], lastRestartAt: null, currentRestarts: 24 });
+    expect(await run("get_rollout_history", c)).toEqual(ROLLOUTS);
   });
 
   it("lists past cases for the same resource only", async () => {

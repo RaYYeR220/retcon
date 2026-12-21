@@ -77,6 +77,34 @@ describe("kubectlCluster", () => {
     expect(status.imageIDs[1]).toBe("img2");
   });
 
+  it("rollouts lists the ReplicaSets newest first with resources, image and revision", async () => {
+    const rs = (name: string, createdAt: string, revision: string | undefined, container: unknown) => ({
+      metadata: { name, creationTimestamp: createdAt, ...(revision ? { annotations: { "deployment.kubernetes.io/revision": revision } } : {}) },
+      spec: { template: { spec: { containers: container ? [container] : [] } } },
+    });
+    const list = {
+      items: [
+        rs("adservice-old", "2026-12-20T09:00:00Z", "3", { image: "ad:v1", resources: { limits: { memory: "128Mi" } } }),
+        rs("adservice-new", "2026-12-21T02:30:00Z", "4", { image: "ad:v1", resources: {} }),
+        rs("adservice-bare", "2026-12-19T09:00:00Z", undefined, null),
+      ],
+    };
+    const { exec, calls } = fakeExec((c) => (c.args[1] === "Deployment/adservice" ? ok(deploy) : ok(list)));
+    const out = await kubectlCluster(exec).rollouts(ref);
+    expect(calls[1].args).toEqual(["get", "rs", "-n", "boutique", "-l", "app=adservice,tier=x", "-o", "json"]);
+    expect(out.map((r) => r.name)).toEqual(["adservice-new", "adservice-old", "adservice-bare"]);
+    expect(out[0]).toEqual({ name: "adservice-new", createdAt: "2026-12-21T02:30:00Z", revision: "4", resources: {}, image: "ad:v1" });
+    expect(out[1].resources).toEqual({ limits: { memory: "128Mi" } });
+    expect(out[2]).toEqual({ name: "adservice-bare", createdAt: "2026-12-19T09:00:00Z", revision: null, resources: null, image: null });
+  });
+
+  it("rollouts returns [] for a missing deployment or a list without items", async () => {
+    const missing = fakeExec(() => ({ code: 1, stderr: "NotFound" }));
+    expect(await kubectlCluster(missing.exec).rollouts(ref)).toEqual([]);
+    const empty = fakeExec((c) => (c.args[1] === "Deployment/adservice" ? ok(deploy) : ok({})));
+    expect(await kubectlCluster(empty.exec).rollouts(ref)).toEqual([]);
+  });
+
   it("pods reports a healthy pod with start time and no termination", async () => {
     const list = {
       items: [{ metadata: { name: "p" }, status: { containerStatuses: [{ ready: true, restartCount: 0, imageID: "i", lastState: {}, state: { running: { startedAt: "2026-12-21T09:27:03Z" } } }] } }, { metadata: {} }],

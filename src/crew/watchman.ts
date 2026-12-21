@@ -29,9 +29,10 @@ function dueForReminder(before: SeenEntry, after: SeenEntry): boolean {
 }
 
 function announce(d: WatchDeps, c: DriftCase, deliveryId: string): void {
-  const manager = c.changes[0]?.manager ?? "unknown";
+  const manager = c.changes[0]?.manager;
+  const by = manager ? `by ${manager}` : "by unknown (a removal leaves no field owner)";
   const what = `${c.ref.kind}/${c.ref.name}`;
-  d.log.line("watchman", `drift on ${what}: ${c.changes.length} field(s) by ${manager} → case ${c.caseId}`, { caseId: c.caseId, deliveryId });
+  d.log.line("watchman", `drift on ${what}: ${c.changes.length} field(s) ${by} → case ${c.caseId}`, { caseId: c.caseId, deliveryId });
 }
 
 async function handleCase(d: WatchDeps, c: DriftCase, now: string, out: WatchResult): Promise<void> {

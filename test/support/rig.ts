@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { SqliteWorkflowRunStore } from "@future-agi/omega-core";
+import { HealthLog } from "../../src/crew/health.ts";
 import { CaseMailbox } from "../../src/crew/mailbox.ts";
 import type { NightDeps } from "../../src/crew/night.ts";
 import type { Finding } from "../../src/crew/investigator.ts";
@@ -64,6 +65,7 @@ export async function makeRig(o: RigOptions): Promise<NightDeps> {
     get: async () => ({ spec: {} }),
     events: async () => [],
     pods: async () => [],
+    rollouts: async () => [],
     patch: async () => undefined,
     apply: async () => undefined,
     hpaTargets: async () => [],
@@ -81,6 +83,7 @@ export async function makeRig(o: RigOptions): Promise<NightDeps> {
     ledger: new EffectsLedger(join(dir, "effects.jsonl")),
     budget: new NightBudget(join(dir, "budget.json"), 8, clock),
     seen: new SeenStore(join(dir, "seen.json")),
+    health: new HealthLog(join(dir, "health.jsonl"), () => clock.now()),
     investigateFn: o.investigateFn,
     hpaTargets: [],
     fleetPath: "apps/boutique",

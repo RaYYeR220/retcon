@@ -3,11 +3,15 @@ import type { JsonValue } from "@future-agi/omega-core";
 import { ENV_VALUE, SECRET_NAME } from "../domain/policy.ts";
 import type { DriftCase, FieldChange, ResourceRef } from "../domain/types.ts";
 import type { ClusterPort } from "../ports/cluster.ts";
+import type { HealthLog } from "./health.ts";
 import type { SeenStore } from "./seen.ts";
 
 export const REDACTED = "<redacted>";
 const MAX_EVENTS = 30;
 const MAX_MESSAGE = 200;
+const HEALTH_WINDOW_MS = 3 * 3_600_000;
+const MAX_OBSERVATIONS = 20;
+const MAX_ROLLOUTS = 5;
 
 export type ChangeView = { path: string; git: JsonValue; live: JsonValue; manager: string | null; operation: string | null; time: string | null };
 
@@ -75,7 +79,7 @@ const sameRef = (a: ResourceRef, b: ResourceRef): boolean =>
   a.apiVersion === b.apiVersion && a.kind === b.kind && a.namespace === b.namespace && a.name === b.name;
 
 /** Read-only evidence tools bound to one case. Every result is plain JSON with secret values redacted. */
-export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCase) {
+export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCase, health: HealthLog) {
   const secrets = literalSecrets(c);
   return [
     tool({
@@ -96,6 +100,18 @@ export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCas
         const sorted = [...events].sort((a, b) => eventTime(a).localeCompare(eventTime(b)));
         return sorted.slice(-MAX_EVENTS).map((e) => eventView(e, secrets));
       },
+    }),
+    tool({
+      name: "get_health_history",
+      description: "The crew's own health record of the workload over the last 3 hours, kept even after old pods are gone: every pod termination seen (reason, time, pod), the last restart time, the current restart count, and the last 20 observations.",
+      annotations: { readOnly: true },
+      execute: () => plain({ ...health.summary(c.ref, HEALTH_WINDOW_MS), observations: health.history(c.ref, HEALTH_WINDOW_MS).slice(-MAX_OBSERVATIONS).map(({ at, pod, restarts, lastTermination, ready }) => ({ at, pod, restarts, lastTermination, ready })) }),
+    }),
+    tool({
+      name: "get_rollout_history",
+      description: "The workload's ReplicaSets, newest first (up to 5): when each template version was created, its revision, container resources and image. The newest createdAt is when the live template last changed.",
+      annotations: { readOnly: true },
+      execute: async () => plain((await cluster.rollouts(c.ref)).slice(0, MAX_ROLLOUTS)),
     }),
     tool({
       name: "get_change_owner",

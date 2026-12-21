@@ -8,6 +8,7 @@ export type PodStatus = {
   imageIDs: string[];
   startedAt: string | null;
 };
+export type Rollout = { name: string; createdAt: string; revision: string | null; resources: unknown; image: string | null };
 export type ArgoStatus = { revision: string; sync: string; health: string };
 export type PatchOp = { op: "replace" | "add" | "remove"; path: string; value?: unknown };
 
@@ -16,6 +17,8 @@ export interface ClusterPort {
   get(ref: ResourceRef): Promise<Record<string, any> | null>;
   events(ref: ResourceRef): Promise<Record<string, any>[]>;
   pods(ref: ResourceRef): Promise<PodStatus[]>;
+  /** The Deployment's ReplicaSets, newest first: each template version with its container resources and image. */
+  rollouts(ref: ResourceRef): Promise<Rollout[]>;
   patch(ref: ResourceRef, ops: PatchOp[]): Promise<void>;
   apply(obj: Record<string, any>): Promise<void>;
   hpaTargets(namespace: string): Promise<ResourceRef[]>;

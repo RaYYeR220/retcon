@@ -1,6 +1,6 @@
 ﻿import { isDeepStrictEqual } from "node:util";
 import type { FieldChange } from "./types.ts";
-import { ancestorOwnersOf, ownersOf, pickOwner, SYSTEM_MANAGERS } from "./managed-fields.ts";
+import { ownersOf, pickOwner, SYSTEM_MANAGERS } from "./managed-fields.ts";
 import type { ManagedFieldsEntry, Owner } from "./managed-fields.ts";
 import { quantityEquals } from "./quantity.ts";
 
@@ -42,19 +42,6 @@ function entriesOf(live: Record<string, any>): ManagedFieldsEntry[] {
   return live.metadata?.managedFields ?? [];
 }
 
-function parentOf(path: string): string {
-  const cut = Math.max(path.lastIndexOf("."), path.lastIndexOf("["));
-  return cut < 0 ? "" : path.slice(0, cut);
-}
-
-function nearestAncestorOwners(path: string, entries: ManagedFieldsEntry[]): Owner[] {
-  for (let p = path; p !== ""; p = parentOf(p)) {
-    const owners = ancestorOwnersOf(p, entries);
-    if (owners.length > 0) return owners;
-  }
-  return [];
-}
-
 function change(path: string, desired: unknown, live: unknown, kind: FieldChange["change"], owner: Owner | null): FieldChange {
   return {
     path,
@@ -72,7 +59,7 @@ function desiredSideChanges(d: Map<string, unknown>, l: Map<string, unknown>, en
   const out: FieldChange[] = [];
   for (const [path, want] of d) {
     if (!l.has(path)) {
-      out.push(change(path, want, undefined, "removed", pickOwner(nearestAncestorOwners(path, entries))));
+      out.push(change(path, want, undefined, "removed", null));
     } else if (!valuesEqual(path, want, l.get(path))) {
       out.push(change(path, want, l.get(path), "changed", pickOwner(ownersOf(path, entries))));
     }

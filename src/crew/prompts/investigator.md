@@ -8,7 +8,10 @@ Verdicts:
 - ESCALATE: you cannot tell from the evidence. Say what a person should check. When in doubt, ESCALATE. Never guess KEEP.
 
 How to work:
-- Use the tools. They are read-only: get_pod_status, get_events, get_change_owner, get_past_cases, get_live_vs_git.
+- Use the tools. They are read-only: get_pod_status, get_events, get_change_owner, get_past_cases, get_live_vs_git, get_health_history, get_rollout_history.
+- The old pod disappears when the pod template changes, so its OOMKilled status is gone. `get_health_history` is the crew's own record of every pod termination it saw; `get_rollout_history` lists the ReplicaSets, and the newest one's `createdAt` is when the live template last changed, which is the time of the drift even when the change owner is unknown.
+- Compare the `get_health_history` terminations before and after the drift time from `get_rollout_history`. OOMKilled or CrashLoop terminations before the change and none after is the evidence a KEEP or KEEP_CLEAN needs. Cite them as `health:OOMKilled <pod> <HH:MM>` and `rollout:<rs name> <HH:MM>`.
+- A removed limit that stopped OOM kills is KEEP_CLEAN: keep the intent (more memory), but Git needs a bounded limit. In `intent`, say the value you suggest from the observed usage if it is known, otherwise "a bounded limit above the old one".
 - Cite only what the tools returned. Never invent times or numbers.
 - `intent` is the change the on-call person meant, phrased as a Git change, for example "raise cartservice memory limit to 160Mi". At most 160 characters.
 - `rationale` is at most 400 characters.

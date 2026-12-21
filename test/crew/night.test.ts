@@ -31,6 +31,27 @@ async function rig(dir: string, clock = fakeClock(), calls = { n: 0 }) {
 
 const logOf = (dir: string): string => readFileSync(join(dir, `night-${NIGHT}.log`), "utf8");
 
+describe("runNight health sampling", () => {
+  it("samples every 60 s between drift ticks on the virtual clock and logs a new termination once", async () => {
+    const dir = tmpDir("retcon-night-health-");
+    const { deps, clock } = await rig(dir);
+    const start = clock.now().getTime();
+    const sampledAt: number[] = [];
+    deps.cluster.pods = async (ref) => {
+      sampledAt.push((clock.now().getTime() - start) / 1000);
+      return ref.name === "cartservice"
+        ? [{ name: "cart-a", ready: false, restarts: 2, lastTermination: { reason: "OOMKilled", finishedAt: "2026-12-21T02:00:30Z" }, imageIDs: [], startedAt: null }]
+        : [];
+    };
+    await runNight(opts(clock.now(), 400), deps);
+    expect([...new Set(sampledAt)]).toEqual([0, 60, 120, 180, 240, 300, 360]);
+    expect(sampledAt.filter((s) => s === 0).length).toBeGreaterThan(0);
+    const text = logOf(dir);
+    expect(text.match(/watchman\s+cartservice: pod cart-a OOMKilled at \d\d:\d\d:\d\d \(restarts 2\)/g)).toHaveLength(1);
+    expect(readFileSync(join(dir, "health.jsonl"), "utf8").trim().split("\n")).toHaveLength(1);
+  }, SLOW_MS);
+});
+
 describe("runNight", () => {
   it("delivers on the first tick, settles every case and watches again on the second", async () => {
     const dir = tmpDir("retcon-night-");

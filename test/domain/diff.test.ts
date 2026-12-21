@@ -101,13 +101,21 @@ describe("diffResource on real fixtures", () => {
 describe("diffResource on synthetic objects", () => {
   const owned = (manager: string, fieldsV1: Record<string, unknown>) => ({ manager, operation: "Update", time: "2026-01-01T00:00:00Z", fieldsV1 });
 
-  it("reports removed leaves with the nearest owned ancestor as owner", () => {
+  it("reports removed leaves with an unknown owner, never the ancestor's manager", () => {
     const desired = { spec: { a: { b: 1 }, c: 2 } };
     const live = { spec: { c: 2 }, metadata: { managedFields: [owned("m", { "f:spec": { "f:a": { ".": {} } } })] } };
     const changes = diffResource(desired, live);
     expect(changes).toEqual([
-      { path: "spec.a.b", desired: 1, live: undefined, change: "removed", manager: "m", operation: "Update", subresource: null, time: "2026-01-01T00:00:00Z" },
+      { path: "spec.a.b", desired: 1, live: undefined, change: "removed", manager: null, operation: null, subresource: null, time: null },
     ]);
+  });
+
+  it("attributes a removed memory limit to nobody even when argocd owns the ancestor", () => {
+    const limits = (memory?: string) => ({ spec: { template: { spec: { containers: [{ name: "server", resources: { limits: { cpu: "1", ...(memory ? { memory } : {}) } } }] } } } });
+    const live = { ...limits(), metadata: { managedFields: [owned("argocd-controller", { "f:spec": { "f:template": { "f:spec": { "f:containers": { "k:{\"name\":\"server\"}": { "f:resources": { "f:limits": { "f:cpu": {} } } } } } } } })] } };
+    const changes = diffResource(limits("128Mi"), live);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ path: "spec.template.spec.containers[name=server].resources.limits.memory", change: "removed", desired: "128Mi", manager: null, operation: null, subresource: null, time: null });
   });
 
   it("uses null owner for removed leaves nobody owns", () => {

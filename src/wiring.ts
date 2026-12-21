@@ -17,6 +17,7 @@ import type { NightDeps } from "./crew/night.ts";
 import { investigate } from "./crew/investigator.ts";
 import type { Finding } from "./crew/investigator.ts";
 import { nightModel, priceTableFor } from "./crew/model.ts";
+import { HealthLog } from "./crew/health.ts";
 import { SeenStore } from "./crew/seen.ts";
 import type { DriftCase, ResourceRef } from "./domain/types.ts";
 import { NightBudget, omegaLedgerFor } from "./durability/budget.ts";
@@ -38,7 +39,7 @@ const VERIFY = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 }
 export type InvestigatorPort = { investigate(caseId: string): Promise<Finding> };
 
 type Ports = { cluster: ClusterPort; githost: GitHostPort; sonar: SonarPort; coder: CoderPort };
-type InvestigatorContext = { cluster: ClusterPort; seen: SeenStore; hpaTargets: ResourceRef[]; log: RunLog; budget: NightBudget };
+type InvestigatorContext = { cluster: ClusterPort; seen: SeenStore; health: HealthLog; hpaTargets: ResourceRef[]; log: RunLog; budget: NightBudget };
 type Assembly = {
   cfg: RetconConfig;
   night: string;
@@ -59,8 +60,9 @@ async function assemble(a: Assembly): Promise<NightDeps> {
   const log = new RunLog(dir, a.night, clock);
   const seen = new SeenStore(path.join(dir, "seen.json"));
   const budget = new NightBudget(path.join(dir, "budget.json"), cfg.budgetUsdPerNight, clock);
+  const health = new HealthLog(path.join(dir, "health.jsonl"), () => clock.now());
   const hpaTargets = (await Promise.all(cfg.namespaces.map((ns) => ports.cluster.hpaTargets(ns)))).flat();
-  const investigateFn = a.investigator({ cluster: ports.cluster, seen, hpaTargets, log, budget });
+  const investigateFn = a.investigator({ cluster: ports.cluster, seen, health, hpaTargets, log, budget });
   return {
     ...ports,
     clock,
@@ -68,6 +70,7 @@ async function assemble(a: Assembly): Promise<NightDeps> {
     ledger: new EffectsLedger(path.join(dir, "effects.jsonl")),
     budget,
     seen,
+    health,
     investigateFn,
     hpaTargets,
     fleetPath: cfg.fleet.path,
@@ -104,7 +107,7 @@ export async function liveDeps(cfg: RetconConfig, night: string, env: NodeJS.Pro
   const investigator = (ctx: InvestigatorContext) => {
     const ledger = omegaLedgerFor(ctx.budget, priceTableFor(model.id, cfg.models.agent));
     const cases = new Map<string, DriftCase>();
-    const port: InvestigatorPort = { investigate: (caseId) => investigate(cases.get(caseId) as DriftCase, { cluster: ctx.cluster, seen: ctx.seen, model, hpaTargets: ctx.hpaTargets, log: ctx.log, ledger }) };
+    const port: InvestigatorPort = { investigate: (caseId) => investigate(cases.get(caseId) as DriftCase, { cluster: ctx.cluster, seen: ctx.seen, health: ctx.health, model, hpaTargets: ctx.hpaTargets, log: ctx.log, ledger }) };
     const recorded = recording(port, "investigator", sink, systemClock);
     return (c: DriftCase) => {
       cases.set(c.caseId, c);

@@ -71,11 +71,6 @@ function ownersWhere(entries: ManagedFieldsEntry[], match: (leaf: string) => boo
   return entries.filter((e) => leafPaths(e).some(match)).map(toOwner);
 }
 
-/** Entries owning the path itself or one of its ancestors. */
-export function ancestorOwnersOf(path: string, entries: ManagedFieldsEntry[]): Owner[] {
-  return ownersWhere(entries, (leaf) => isPathPrefix(leaf, path));
-}
-
 /** Entries owning the path, an ancestor of it, or a descendant of it. */
 export function ownersOf(path: string, entries: ManagedFieldsEntry[]): Owner[] {
   return ownersWhere(entries, (leaf) => isPathPrefix(leaf, path) || isPathPrefix(path, leaf));

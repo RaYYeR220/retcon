@@ -6,6 +6,7 @@ import type { DriftCase, ResourceRef, Verdict } from "../domain/types.ts";
 import type { RunLog } from "../durability/runlog.ts";
 import type { ClusterPort } from "../ports/cluster.ts";
 import { changeViews, evidenceTools } from "./evidence-tools.ts";
+import type { HealthLog } from "./health.ts";
 import type { SeenStore } from "./seen.ts";
 
 export type Finding = { verdict: Verdict; intent: string; rationale: string; evidenceRefs: string[]; by: "rule" | "agent"; rule?: string };
@@ -13,6 +14,7 @@ export type Finding = { verdict: Verdict; intent: string; rationale: string; evi
 export type InvestigatorDeps = {
   cluster: ClusterPort;
   seen: SeenStore;
+  health: HealthLog;
   model: ModelProvider;
   hpaTargets: ResourceRef[];
   log: RunLog;
@@ -67,7 +69,7 @@ async function ask(c: DriftCase, deps: InvestigatorDeps): Promise<Finding> {
       name: "Investigator",
       instructions: INSTRUCTIONS,
       model: provider.id,
-      tools: evidenceTools(deps.cluster, deps.seen, c),
+      tools: evidenceTools(deps.cluster, deps.seen, c, deps.health),
       output,
     });
     const app = createOmega({ providers: [provider], agents: [investigator] });

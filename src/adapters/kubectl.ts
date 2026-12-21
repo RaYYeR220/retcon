@@ -1,5 +1,5 @@
 import type { ResourceRef } from "../domain/types.ts";
-import type { ArgoStatus, ClusterPort, PatchOp, PodStatus } from "../ports/cluster.ts";
+import type { ArgoStatus, ClusterPort, PatchOp, PodStatus, Rollout } from "../ports/cluster.ts";
 import type { Exec, ExecResult } from "../ports/exec.ts";
 
 type Json = Record<string, any>;
@@ -43,6 +43,12 @@ export function kubectlCluster(exec: Exec, opts: { context?: string; bin?: strin
     return res.code === 0 ? (JSON.parse(res.stdout) as Json) : null;
   }
 
+  async function selectorOf(ref: ResourceRef): Promise<string> {
+    const deploy = await getRef(ref);
+    const labels: Record<string, string> = deploy?.spec?.selector?.matchLabels ?? {};
+    return Object.entries(labels).map(([k, v]) => `${k}=${v}`).join(",");
+  }
+
   return {
     async listLive(namespaces, kinds) {
       const out: Json[] = [];
@@ -60,11 +66,15 @@ export function kubectlCluster(exec: Exec, opts: { context?: string; bin?: strin
       const podEvents = ((all.items as Json[] | undefined) ?? []).filter((e) => String(e.involvedObject?.name ?? "").startsWith(prefix));
       return mergeEvents((own.items as Json[] | undefined) ?? [], podEvents);
     },
+    async rollouts(ref) {
+      const selector = await selectorOf(ref);
+      if (selector === "") return [];
+      const list = await json(["get", "rs", "-n", ref.namespace, "-l", selector, "-o", "json"]);
+      return ((list.items as Json[] | undefined) ?? []).map(toRollout).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
     async pods(ref) {
-      const deploy = await getRef(ref);
-      const labels: Record<string, string> = deploy?.spec?.selector?.matchLabels ?? {};
-      const selector = Object.entries(labels).map(([k, v]) => `${k}=${v}`).join(",");
-      if (!deploy || selector === "") return [];
+      const selector = await selectorOf(ref);
+      if (selector === "") return [];
       const list = await json(["get", "pods", "-n", ref.namespace, "-l", selector, "-o", "json"]);
       return ((list.items as Json[] | undefined) ?? []).map(toPodStatus);
     },
@@ -126,6 +136,17 @@ function mergeEvents(a: Json[], b: Json[]): Json[] {
     out.push(e);
   }
   return out.sort((x, y) => eventTime(x).localeCompare(eventTime(y)));
+}
+
+function toRollout(rs: Json): Rollout {
+  const container: Json | undefined = rs.spec?.template?.spec?.containers?.[0];
+  return {
+    name: String(rs.metadata?.name ?? ""),
+    createdAt: String(rs.metadata?.creationTimestamp ?? ""),
+    revision: rs.metadata?.annotations?.["deployment.kubernetes.io/revision"] ?? null,
+    resources: container?.resources ?? null,
+    image: container?.image ?? null,
+  };
 }
 
 function toPodStatus(pod: Json): PodStatus {
