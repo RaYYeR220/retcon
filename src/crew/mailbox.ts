@@ -78,6 +78,12 @@ export class CaseMailbox {
     return claimed.map((d) => d.threadId ?? d.id);
   }
 
+  /** The delivery that carries a case, whatever its status. */
+  async deliveryOf(sessionId: string, caseId: string): Promise<string | null> {
+    const found = await this.store.listDeliveries({ sessionId, threadId: caseId, includeExpired: true });
+    return found.length > 0 ? found[0].id : null;
+  }
+
   async caseById(sessionId: string, caseId: string): Promise<DriftCase | null> {
     const found = await this.store.listDeliveries({ sessionId, threadId: caseId, includeExpired: true });
     return found.length > 0 ? (JSON.parse(found[0].message.content as string) as DriftCase) : null;

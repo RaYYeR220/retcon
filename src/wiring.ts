@@ -1,0 +1,168 @@
+import { rmSync } from "node:fs";
+import path from "node:path";
+import { FileTraceSink, SqliteWorkflowRunStore } from "@future-agi/omega-core";
+import { systemClock } from "./adapters/clock-system.ts";
+import { nodeExec } from "./adapters/exec-node.ts";
+import { githubHost } from "./adapters/github.ts";
+import { kubectlCluster } from "./adapters/kubectl.ts";
+import { jsonlSink, loadRecords, recording } from "./adapters/record.ts";
+import type { CallRecord } from "./adapters/record.ts";
+import { replaying } from "./adapters/replay.ts";
+import { sonarCloud } from "./adapters/sonarcloud.ts";
+import { tirionCoder } from "./adapters/tirion.ts";
+import type { RetconConfig } from "./config.ts";
+import { endOfNight } from "./crew/editor.ts";
+import { CaseMailbox } from "./crew/mailbox.ts";
+import type { NightDeps } from "./crew/night.ts";
+import { investigate } from "./crew/investigator.ts";
+import type { Finding } from "./crew/investigator.ts";
+import { nightModel, priceTableFor } from "./crew/model.ts";
+import { SeenStore } from "./crew/seen.ts";
+import type { DriftCase, ResourceRef } from "./domain/types.ts";
+import { NightBudget, omegaLedgerFor } from "./durability/budget.ts";
+import { EffectsLedger } from "./durability/effects.ts";
+import { RunLog } from "./durability/runlog.ts";
+import type { ClockPort } from "./ports/clock.ts";
+import type { ClusterPort } from "./ports/cluster.ts";
+import type { CoderPort } from "./ports/coder.ts";
+import type { GitHostPort } from "./ports/githost.ts";
+import type { SonarPort } from "./ports/sonar.ts";
+
+type EndDeps = Parameters<typeof endOfNight>[1];
+
+const WORKTREES_DIR = ".retcon/worktrees";
+const GATE = { timeoutMs: 20 * 60_000, pollMs: 20_000 };
+const VERIFY = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 };
+
+/** The recorded face of the investigator: keyed by case id alone, so a replay never depends on volatile case fields. */
+export type InvestigatorPort = { investigate(caseId: string): Promise<Finding> };
+
+type Ports = { cluster: ClusterPort; githost: GitHostPort; sonar: SonarPort; coder: CoderPort };
+type InvestigatorContext = { cluster: ClusterPort; seen: SeenStore; hpaTargets: ResourceRef[]; log: RunLog; budget: NightBudget };
+type Assembly = {
+  cfg: RetconConfig;
+  night: string;
+  dir: string;
+  clock: ClockPort;
+  ports: Ports;
+  investigator: (ctx: InvestigatorContext) => (c: DriftCase) => Promise<Finding>;
+};
+
+function requireEnv(env: NodeJS.ProcessEnv, name: string, why: string): string {
+  const value = env[name];
+  if (value === undefined || value.trim() === "") throw new Error(`${name} is not set: ${why}`);
+  return value;
+}
+
+async function assemble(a: Assembly): Promise<NightDeps> {
+  const { cfg, dir, clock, ports } = a;
+  const log = new RunLog(dir, a.night, clock);
+  const seen = new SeenStore(path.join(dir, "seen.json"));
+  const budget = new NightBudget(path.join(dir, "budget.json"), cfg.budgetUsdPerNight, clock);
+  const hpaTargets = (await Promise.all(cfg.namespaces.map((ns) => ports.cluster.hpaTargets(ns)))).flat();
+  const investigateFn = a.investigator({ cluster: ports.cluster, seen, hpaTargets, log, budget });
+  return {
+    ...ports,
+    clock,
+    log,
+    ledger: new EffectsLedger(path.join(dir, "effects.jsonl")),
+    budget,
+    seen,
+    investigateFn,
+    hpaTargets,
+    fleetPath: cfg.fleet.path,
+    argo: cfg.argo,
+    gate: GATE,
+    verify: VERIFY,
+    outcomesFile: path.join(dir, "outcomes.jsonl"),
+    trace: new FileTraceSink(path.join(dir, "trace.jsonl")),
+    mailbox: new CaseMailbox(path.join(dir, "mailbox.json"), () => clock.now()),
+    store: await SqliteWorkflowRunStore.open(path.join(dir, "runs.sqlite")),
+    runsDir: dir,
+    namespaces: cfg.namespaces,
+  };
+}
+
+function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string): Ports {
+  const sink = jsonlSink(path.join(dir, "calls.jsonl"));
+  const wrap = <T extends object>(port: T, name: string): T => recording(port, name, sink, systemClock);
+  const cluster = kubectlCluster(nodeExec);
+  const githost = githubHost(nodeExec, { repo: cfg.fleet.repo, dir: cfg.fleet.dir, path: cfg.fleet.path, branch: cfg.fleet.branch, worktreesDir: WORKTREES_DIR });
+  const sonar = sonarCloud({ host: cfg.sonar.host, projectKey: cfg.sonar.projectKey, token: sonarToken });
+  const coder = tirionCoder({ ...cfg.tirion, runsDir: dir, env: { NOUS_API_KEY: apiKey } });
+  return { cluster: wrap(cluster, "cluster"), githost: wrap(githost, "githost"), sonar: wrap(sonar, "sonar"), coder: wrap(coder, "coder") };
+}
+
+/** Everything a live night needs, wired to the real world and recording every call to `runs/<night>/calls.jsonl`. */
+export async function liveDeps(cfg: RetconConfig, night: string, env: NodeJS.ProcessEnv = process.env): Promise<NightDeps> {
+  const apiKey = requireEnv(env, "NOUS_API_KEY", "the investigator model and the coding agent need it");
+  const sonarToken = requireEnv(env, "SONAR_TOKEN", "the SonarQube Cloud API needs it");
+  const dir = path.join(cfg.runsDir, night);
+  const ports = livePorts(cfg, dir, apiKey, sonarToken);
+  const sink = jsonlSink(path.join(dir, "calls.jsonl"));
+  const model = nightModel({ baseUrl: cfg.models.baseUrl, model: cfg.models.agent, apiKey });
+  const investigator = (ctx: InvestigatorContext) => {
+    const ledger = omegaLedgerFor(ctx.budget, priceTableFor(model.id, cfg.models.agent));
+    const cases = new Map<string, DriftCase>();
+    const port: InvestigatorPort = { investigate: (caseId) => investigate(cases.get(caseId) as DriftCase, { cluster: ctx.cluster, seen: ctx.seen, model, hpaTargets: ctx.hpaTargets, log: ctx.log, ledger }) };
+    const recorded = recording(port, "investigator", sink, systemClock);
+    return (c: DriftCase) => {
+      cases.set(c.caseId, c);
+      return recorded.investigate(c.caseId);
+    };
+  };
+  return assemble({ cfg, night, dir, clock: systemClock, ports, investigator });
+}
+
+/** What `endOfNight` needs, wired live: the model only when `NOUS_API_KEY` is set, otherwise the template report. */
+export function reportDeps(cfg: RetconConfig, night: string, publish: boolean, env: NodeJS.ProcessEnv = process.env): EndDeps {
+  const dir = path.join(cfg.runsDir, night);
+  const apiKey = env.NOUS_API_KEY;
+  const githost = githubHost(nodeExec, { repo: cfg.fleet.repo, dir: cfg.fleet.dir, path: cfg.fleet.path, branch: cfg.fleet.branch, worktreesDir: WORKTREES_DIR });
+  return {
+    runsDir: cfg.runsDir,
+    githost,
+    model: apiKey ? nightModel({ baseUrl: cfg.models.baseUrl, model: cfg.models.agent, apiKey, id: "night-editor" }) : null,
+    log: new RunLog(dir, night, systemClock),
+    ledger: new EffectsLedger(path.join(dir, "effects.jsonl")),
+    ...(env.RETCON_DISCORD_WEBHOOK ? { discordWebhook: env.RETCON_DISCORD_WEBHOOK } : {}),
+    publish,
+  };
+}
+
+/** A clock that only moves when somebody sleeps, so that a night replays as fast as the code runs. */
+export function virtualClock(start: Date): ClockPort {
+  let t = start.getTime();
+  return {
+    now: () => new Date(t),
+    sleep: async (ms: number) => {
+      t += Math.max(0, ms);
+    },
+  };
+}
+
+export type ReplayOptions = { speed: number; /** Where the durability files go; default `<runs>/replay-<night>`, which is wiped first. */ dir?: string };
+
+/** The moment the recording starts and ends, as a pair of dates. */
+export function recordedWindow(records: CallRecord[]): { start: Date; end: Date } {
+  const times = records.map((r) => Date.parse(r.at) + r.durationMs).filter((t) => Number.isFinite(t));
+  const starts = records.map((r) => Date.parse(r.at)).filter((t) => Number.isFinite(t));
+  const start = starts.length > 0 ? Math.min(...starts) : Date.now();
+  return { start: new Date(start), end: new Date(times.length > 0 ? Math.max(...times) : start) };
+}
+
+/** The same dependencies, answered from a recorded night; no cluster, GitHub, SonarQube or model is touched. */
+export async function replayDeps(cfg: RetconConfig, callsFile: string, night: string, opts: ReplayOptions): Promise<NightDeps> {
+  const records = loadRecords(callsFile);
+  const dir = opts.dir ?? path.join(cfg.runsDir, `replay-${night}`);
+  if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
+  const clock = virtualClock(recordedWindow(records).start);
+  const replayOpts = { delay: (ms: number) => clock.sleep(ms), speed: opts.speed };
+  const port = <T extends object>(name: string): T => replaying<T>(name, records, replayOpts);
+  const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder") };
+  const investigator = () => {
+    const recorded = port<InvestigatorPort>("investigator");
+    return (c: DriftCase) => recorded.investigate(c.caseId);
+  };
+  return assemble({ cfg, night, dir, clock, ports, investigator });
+}
