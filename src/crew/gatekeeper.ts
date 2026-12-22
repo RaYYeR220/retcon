@@ -1,4 +1,5 @@
 import { buildReconciliationPrompt, makeVerifiedHandoff } from "@future-agi/omega-core";
+import { clip } from "../domain/sonar.ts";
 import type { DriftCase } from "../domain/types.ts";
 import type { EffectsLedger } from "../durability/effects.ts";
 import type { RunLog } from "../durability/runlog.ts";
@@ -15,7 +16,14 @@ export type GateResult = {
   dashboardUrl: string;
   waitedMs: number;
   conditions?: GateCondition[];
+  /** What SonarQube says about the rules the issues broke; absent when none were read. */
+  rules?: RuleNote[];
 };
+
+export type RuleNote = { key: string; name: string; why: string };
+
+const MAX_RULES = 5;
+const WHY_CHARS = 300;
 
 export const REQUIRED_CHECKS = ["sonar", "validate"];
 
@@ -84,11 +92,25 @@ class Narrator {
   }
 }
 
+/** The explanation of each distinct rule among the issues (at most five); a rule SonarQube cannot explain is left out. */
+async function readRules(issues: SonarIssue[], deps: GateDeps): Promise<RuleNote[]> {
+  const keys = [...new Set(issues.map((i) => i.rule))].slice(0, MAX_RULES);
+  const settled = await Promise.allSettled(keys.map((k) => deps.sonar.rule(k)));
+  const rules = settled.flatMap((s) => (s.status === "fulfilled" ? [s.value] : []));
+  if (rules.length > 0) {
+    const sources = [...new Set(rules.map((r) => r.source ?? "rest"))].join("+");
+    deps.log.line("gatekeeper", `read ${rules.length} rule(s) from SonarQube (${sources})`);
+  }
+  return rules.map((r) => ({ key: r.key, name: r.name, why: clip(r.why, WHY_CHARS) }));
+}
+
 async function finish(pr: Pr, headSha: string, poll: Poll, verdict: NonNullable<Verdict>, deps: GateDeps) {
   const detail = verdict.fetchDetails
     ? await Promise.all([deps.sonar.prGate(pr.number), deps.sonar.prIssues(pr.number)])
     : null;
+  const rules = detail ? await readRules(detail[1], deps) : [];
   return {
+    rules,
     analysisSha: poll.analysis?.commitSha === headSha ? headSha : null,
     gate: poll.analysis?.gate ?? "NONE",
     issues: detail ? detail[1] : [],
@@ -142,6 +164,12 @@ function observedOutput(r: GateResult): string {
   return [...r.issues.map(issueLine), ...failedConditions, ...failedChecks].join("\n");
 }
 
+function rulesSection(rules: RuleNote[]): string {
+  if (rules.length === 0) return "";
+  const lines = rules.map((r) => `${r.key} — ${r.name}: ${clip(r.why, WHY_CHARS)}`);
+  return `\n\nWhat SonarQube says about these rules\n${lines.join("\n")}`;
+}
+
 /** The text the coding agent gets next round, built from the Omega verified-handoff refutation. */
 export function refutationFor(pr: Pr, headSha: string, r: GateResult): string {
   const command = `SonarQube Cloud quality gate on PR #${pr.number} @ ${headSha}`;
@@ -155,7 +183,7 @@ export function refutationFor(pr: Pr, headSha: string, r: GateResult): string {
       evidence: `${command}\n${observed}`,
     },
   });
-  const context = `PR #${pr.number} (${pr.url}) at commit ${headSha}. Quality gate report: ${r.dashboardUrl}`;
+  const context = `PR #${pr.number} (${pr.url}) at commit ${headSha}. Quality gate report: ${r.dashboardUrl}${rulesSection(r.rules ?? [])}`;
   return buildReconciliationPrompt(handoff, context, { maxFieldChars: 8000 });
 }
 

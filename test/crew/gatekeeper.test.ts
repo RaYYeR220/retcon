@@ -45,6 +45,10 @@ function setup(script: (n: number) => { analysis: PrAnalysis | null; checks: Che
     async branchGate() {
       return { status: "OK", conditions: [] };
     },
+    async rule(key: string) {
+      calls.push(`rule:${key}`);
+      return { key, name: `Name of ${key}`, severity: "MAJOR", type: "VULNERABILITY", why: `Because ${key} matters. ${"x".repeat(400)}`, source: "mcp" as const };
+    },
     dashboardUrl: (n) => `https://sonarcloud.io/dashboard?pullRequest=${n}`,
   };
   const githost = { prChecks: async () => script(Math.max(0, polls - 1)).checks } as unknown as GitHostPort;
@@ -90,6 +94,34 @@ describe("awaitGate", () => {
     expect(text).toContain("apps/x.yaml:31");
     expect(text).toContain("new_violations");
     expect(text).toContain(`PR #12 @ ${HEAD}`);
+  });
+
+  it("puts what SonarQube says about each rule into the refutation, once per rule, and logs the source", async () => {
+    const { deps, calls, dir } = setup(() => ({ analysis: analysis(HEAD, "ERROR"), checks: okChecks }));
+    const res = await awaitGate(pr, HEAD, deps);
+    expect(calls.filter((x) => x.startsWith("rule:"))).toEqual(["rule:kubernetes:S6596", "rule:kubernetes:S6864"]);
+    expect(logText(dir)).toContain("gatekeeper   read 2 rule(s) from SonarQube (mcp)");
+    const text = refutationFor(pr, HEAD, res);
+    expect(text).toContain("What SonarQube says about these rules");
+    expect(text).toContain("kubernetes:S6864 — Name of kubernetes:S6864: Because kubernetes:S6864 matters.");
+    const line = text.split("\n").find((l) => l.startsWith("kubernetes:S6596 —")) ?? "";
+    expect(line.length).toBeLessThan("kubernetes:S6596 — Name of kubernetes:S6596: ".length + 301);
+  });
+
+  it("reads at most five distinct rules and survives a rule SonarQube cannot explain", async () => {
+    const many = Array.from({ length: 8 }, (_, n) => ({ ...issues[0], key: `k${n}`, rule: `kubernetes:S${n % 7}` }));
+    const { deps, calls } = setup(() => ({ analysis: analysis(HEAD, "ERROR"), checks: okChecks }));
+    deps.sonar.prIssues = async () => many;
+    const real = deps.sonar.rule;
+    deps.sonar.rule = async (key) => (key === "kubernetes:S1" ? Promise.reject(new Error("boom")) : real(key));
+    const res = await awaitGate(pr, HEAD, deps);
+    expect(res.rules?.map((r) => r.key)).toEqual(["kubernetes:S0", "kubernetes:S2", "kubernetes:S3", "kubernetes:S4"]);
+    expect(calls.filter((x) => x.startsWith("rule:"))).toHaveLength(4);
+  });
+
+  it("adds no rules section when no rule could be read", () => {
+    const res: GateResult = { status: "FAIL", analysisSha: HEAD, gate: "ERROR", issues, failedChecks: [], dashboardUrl: "u", waitedMs: 0 };
+    expect(refutationFor(pr, HEAD, res)).not.toContain("What SonarQube says");
   });
 
   it("ignores an ERROR analysis of an older commit", async () => {

@@ -25,6 +25,8 @@ export type NightDeps = CrewDeps & {
   runsDir: string;
   namespaces: string[];
   onNightEnd?: (night: string) => Promise<void>;
+  /** Releases what the live wiring holds open (the SonarQube MCP connection); called once at the end of the night. */
+  close?: () => Promise<void>;
   /** Set when the night is a replay: the moment of the last recorded call. The shift ends at the first tick after it. */
   recordedEnd?: Date;
 };

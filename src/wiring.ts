@@ -9,6 +9,8 @@ import { existingRecords, jsonlSink, loadRecords, recording } from "./adapters/r
 import type { CallRecord, KeyOf } from "./adapters/record.ts";
 import { replaying } from "./adapters/replay.ts";
 import type { ReplayOptions as ReplayAdapterOptions } from "./adapters/replay.ts";
+import { sonarHybrid } from "./adapters/sonar-hybrid.ts";
+import { sonarMcp } from "./adapters/sonar-mcp.ts";
 import { sonarCloud } from "./adapters/sonarcloud.ts";
 import { tirionCoder } from "./adapters/tirion.ts";
 import type { RetconConfig } from "./config.ts";
@@ -100,13 +102,18 @@ async function assemble(a: Assembly): Promise<NightDeps> {
   };
 }
 
-function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string, sink: Sink, before: CallRecord[]): Ports {
+function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string, sink: Sink, before: CallRecord[]): { ports: Ports; close: () => Promise<void> } {
   const wrap = <T extends object>(port: T, name: string, keyOf?: KeyOf): T => recording(port, name, sink, systemClock, before, keyOf);
   const cluster = kubectlCluster(nodeExec);
   const githost = githubHost(nodeExec, { repo: cfg.fleet.repo, dir: cfg.fleet.dir, path: cfg.fleet.path, branch: cfg.fleet.branch, worktreesDir: WORKTREES_DIR });
-  const sonar = sonarCloud({ host: cfg.sonar.host, projectKey: cfg.sonar.projectKey, token: sonarToken });
+  const rest = sonarCloud({ host: cfg.sonar.host, org: cfg.sonar.org, projectKey: cfg.sonar.projectKey, token: sonarToken });
+  const mcp = sonarMcp({ url: cfg.sonar.mcpUrl, token: sonarToken, org: cfg.sonar.org, projectKey: cfg.sonar.projectKey });
+  const hybrid = sonarHybrid(rest, mcp);
+  // Only the port's own methods are recorded, so a replay needs no network and never sees `close`.
+  const sonar: SonarPort = { prAnalysis: hybrid.prAnalysis, prGate: hybrid.prGate, prIssues: hybrid.prIssues, branchGate: hybrid.branchGate, rule: hybrid.rule, dashboardUrl: hybrid.dashboardUrl };
   const coder = tirionCoder({ ...cfg.tirion, runsDir: dir, env: { NOUS_API_KEY: apiKey } });
-  return { cluster: wrap(cluster, "cluster"), githost: wrap(githost, "githost"), sonar: wrap(sonar, "sonar"), coder: wrap(coder, "coder", CODER_KEY) };
+  const ports = { cluster: wrap(cluster, "cluster"), githost: wrap(githost, "githost"), sonar: wrap(sonar, "sonar"), coder: wrap(coder, "coder", CODER_KEY) };
+  return { ports, close: () => hybrid.close() };
 }
 
 /** Everything a live night needs, wired to the real world and recording every call to `runs/<night>/calls.jsonl`. */
@@ -117,7 +124,7 @@ export async function liveDeps(cfg: RetconConfig, night: string, env: NodeJS.Pro
   const callsFile = path.join(dir, "calls.jsonl");
   const before = existingRecords(callsFile);
   const sink = jsonlSink(callsFile);
-  const ports = livePorts(cfg, dir, apiKey, sonarToken, sink, before);
+  const { ports, close } = livePorts(cfg, dir, apiKey, sonarToken, sink, before);
   const model = nightModel({ baseUrl: cfg.models.baseUrl, model: cfg.models.agent, apiKey });
   const investigator = (ctx: InvestigatorContext) => {
     const ledger = omegaLedgerFor(ctx.budget, priceTableFor(model.id, cfg.models.agent));
@@ -129,7 +136,7 @@ export async function liveDeps(cfg: RetconConfig, night: string, env: NodeJS.Pro
       return recorded.investigate(c.caseId);
     };
   };
-  return assemble({ cfg, night, dir, clock: systemClock, ports, investigator });
+  return { ...(await assemble({ cfg, night, dir, clock: systemClock, ports, investigator })), close };
 }
 
 /** What `endOfNight` needs, wired live: the model only when `NOUS_API_KEY` is set, otherwise the template report. */

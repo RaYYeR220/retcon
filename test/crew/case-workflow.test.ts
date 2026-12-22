@@ -56,6 +56,7 @@ function setup(verdict: Finding["verdict"], gates: ("OK" | "ERROR")[]) {
     prGate: async () => ({ status: "ERROR", conditions: [] }),
     prIssues: async () => [{ key: "1", rule: "kubernetes:S6596", severity: "MAJOR", message: "tag", component: "p:f.yaml", line: 3 }],
     branchGate: async () => ({ status: "OK", conditions: [] }),
+    rule: async (key: string) => ({ key, name: key, severity: "MAJOR", type: "CODE_SMELL", why: "" }),
     dashboardUrl: (n: number) => `https://sonarcloud.io/d?pullRequest=${n}`,
   };
   const cluster = {

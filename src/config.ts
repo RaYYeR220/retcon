@@ -4,7 +4,7 @@ export type RetconConfig = {
   fleet: { repo: string; dir: string; path: string; branch: string };
   namespaces: string[];
   argo: { namespace: string; app: string };
-  sonar: { host: string; org: string; projectKey: string };
+  sonar: { host: string; mcpUrl: string; org: string; projectKey: string };
   models: { baseUrl: string; agent: string };
   tirion: { bin: string; model: string | null; maxModelRequests: number; timeoutSec: number };
   budgetUsdPerNight: number;
@@ -26,7 +26,7 @@ export const DEFAULTS: RetconConfig = {
   fleet: { repo: "", dir: ".retcon/fleet", path: "apps/boutique", branch: "main" },
   namespaces: ["boutique"],
   argo: { namespace: "argocd", app: "boutique" },
-  sonar: { host: "https://sonarcloud.io", org: "", projectKey: "" },
+  sonar: { host: "https://sonarcloud.io", mcpUrl: "https://api.sonarcloud.io/mcp", org: "", projectKey: "" },
   models: { baseUrl: "https://inference-api.nousresearch.com/v1", agent: "anthropic/claude-haiku-5.5" },
   tirion: { bin: "tirion", model: null, maxModelRequests: 40, timeoutSec: 900 },
   budgetUsdPerNight: 8,

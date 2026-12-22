@@ -65,6 +65,7 @@ async function report(cfg: RetconConfig, night: string, publish: boolean): Promi
 
 async function shutdown(deps: NightDeps): Promise<void> {
   deps.store.close();
+  await deps.close?.().catch(() => undefined);
   await closeFutureAgiTracing();
 }
 

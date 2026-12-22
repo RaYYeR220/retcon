@@ -58,6 +58,7 @@ export async function makeRig(o: RigOptions): Promise<NightDeps> {
     prGate: async () => ({ status: "OK", conditions: [] }),
     prIssues: async () => [],
     branchGate: async () => ({ status: "OK", conditions: [] }),
+    rule: async (key: string) => ({ key, name: key, severity: "MAJOR", type: "CODE_SMELL", why: "" }),
     dashboardUrl: (n: number) => `https://sonarcloud.io/d?pullRequest=${n}`,
   };
   const cluster = {

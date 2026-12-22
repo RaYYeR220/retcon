@@ -1,5 +1,6 @@
 import { trimTrailing } from "../domain/trim.ts";
-import type { GateCondition, GateStatus, PrAnalysis, SonarIssue, SonarPort } from "../ports/sonar.ts";
+import { toGate, toIssue, toRule } from "../domain/sonar.ts";
+import type { GateStatus, PrAnalysis, SonarPort } from "../ports/sonar.ts";
 
 export class SonarError extends Error {
   readonly status: number;
@@ -15,6 +16,7 @@ export class SonarError extends Error {
 type Opts = {
   host: string;
   projectKey: string;
+  org?: string;
   token: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -44,14 +46,7 @@ export function sonarCloud(opts: Opts): SonarPort {
 
   async function gate(query: string): Promise<GateStatus> {
     const body = await get(`/api/qualitygates/project_status?projectKey=${enc(key)}&${query}`);
-    const ps: Json = body.projectStatus ?? {};
-    const conditions: GateCondition[] = ((ps.conditions as Json[] | undefined) ?? []).map((c) => ({
-      metric: String(c.metricKey),
-      status: String(c.status),
-      actual: c.actualValue ?? null,
-      threshold: c.errorThreshold ?? null,
-    }));
-    return { status: String(ps.status ?? "NONE"), conditions };
+    return toGate(body.projectStatus ?? {});
   }
 
   return {
@@ -68,6 +63,11 @@ export function sonarCloud(opts: Opts): SonarPort {
       return ((body.issues as Json[] | undefined) ?? []).map(toIssue);
     },
     branchGate: (branch) => gate(`branch=${enc(branch)}`),
+    async rule(ruleKey) {
+      const org = opts.org ? `&organization=${enc(opts.org)}` : "";
+      const body = await get(`/api/rules/show?key=${enc(ruleKey)}${org}`);
+      return toRule((body.rule as Json | undefined) ?? { key: ruleKey }, "rest");
+    },
     dashboardUrl: (pr) => `https://sonarcloud.io/summary/new_code?id=${enc(key)}&pullRequest=${pr}`,
   };
 }
@@ -87,16 +87,5 @@ function toAnalysis(entry: Json): PrAnalysis {
     commitSha: String(entry.commit?.sha ?? ""),
     analysisDate: String(entry.analysisDate ?? ""),
     gate: status === "OK" || status === "ERROR" ? status : "NONE",
-  };
-}
-
-function toIssue(i: Json): SonarIssue {
-  return {
-    key: String(i.key),
-    rule: String(i.rule),
-    severity: String(i.severity ?? i.impacts?.[0]?.severity ?? ""),
-    message: String(i.message),
-    component: String(i.component),
-    line: typeof i.line === "number" ? i.line : null,
   };
 }
