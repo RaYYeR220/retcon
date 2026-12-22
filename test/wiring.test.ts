@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "../src/config.ts";
 import type { RetconConfig } from "../src/config.ts";
 import { formatStatus, nightStatus } from "../src/crew/status.ts";
-import { liveDeps, pacingOf, recordedWindow, replayDeps, reportDeps, virtualClock } from "../src/wiring.ts";
+import { lastRecordedAt, liveDeps, pacingOf, recordedWindow, replayDeps, reportDeps, virtualClock } from "../src/wiring.ts";
 import { tmpDir } from "./crew/fakes.ts";
 
 const cfg = (runsDir: string): RetconConfig => ({ ...DEFAULTS, runsDir, fleet: { ...DEFAULTS.fleet, repo: "a/b" } });
@@ -88,6 +88,14 @@ describe("recordedWindow", () => {
   });
 });
 
+describe("lastRecordedAt", () => {
+  it("is the start of the latest call", () => {
+    const rec = (at: string, durationMs: number) => ({ port: "p", method: "m", argsKey: "[]", seq: 0, at, ok: true, durationMs });
+    expect(lastRecordedAt([rec("2026-12-21T22:00:10Z", 0), rec("2026-12-21T22:00:20Z", 5000), rec("2026-12-21T22:00:00Z", 0)]).toISOString()).toBe("2026-12-21T22:00:20.000Z");
+    expect(lastRecordedAt([]).getTime()).toBeGreaterThan(0);
+  });
+});
+
 describe("replayDeps", () => {
   it("builds the same shape from a recording, in a fresh replay directory", async () => {
     const root = tmpDir("retcon-replay-");
@@ -97,6 +105,7 @@ describe("replayDeps", () => {
     try {
       expect(deps.runsDir).toBe(join(root, "replay-n1"));
       expect(deps.hpaTargets).toEqual([]);
+      expect(deps.recordedEnd?.toISOString()).toBe("2026-12-21T22:00:00.000Z");
       expect(deps.clock.now().toISOString()).toBe("2026-12-21T22:00:00.000Z");
       expect(() => deps.cluster.get({ apiVersion: "v1", kind: "X", namespace: "n", name: "z" })).toThrow(/no recorded call/);
     } finally {

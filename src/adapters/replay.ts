@@ -32,8 +32,18 @@ function buildQueues(name: string, records: CallRecord[]): Map<string, Queue> {
     q.records.push(rec);
     queues.set(id, q);
   }
-  for (const q of queues.values()) q.records.sort((a, b) => a.seq - b.seq);
+  for (const q of queues.values()) q.records.sort(byTimeThenSeq);
   return queues;
+}
+
+function instant(rec: CallRecord): number {
+  const t = Date.parse(rec.at);
+  return Number.isFinite(t) ? t : 0;
+}
+
+/** The order the calls happened in: a restarted process may have reused `seq` numbers, `at` never repeats backwards. */
+function byTimeThenSeq(a: CallRecord, b: CallRecord): number {
+  return instant(a) - instant(b) || a.seq - b.seq;
 }
 
 function settle(rec: CallRecord): unknown {
@@ -46,7 +56,7 @@ async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknow
   return settle(rec);
 }
 
-/** A port whose methods return previously recorded results, in recorded order. */
+/** A port whose methods return previously recorded results, in the order the calls happened. */
 export function replaying<T extends object>(name: string, records: CallRecord[], opts: ReplayOptions = {}): T {
   const queues = buildQueues(name, records);
   const take = (method: string, args: unknown[]): CallRecord => {

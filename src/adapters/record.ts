@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { isSlash, trimTrailing } from "../domain/trim.ts";
@@ -92,8 +92,23 @@ function isPromise(v: unknown): v is Promise<unknown> {
 
 type Context = { name: string; sink: (rec: CallRecord) => void; clock: Clock; seqs: Map<string, number> };
 
+function seqId(name: string, method: string, key: string): string {
+  return `${name}\0${method}\0${key}`;
+}
+
+/** The next free `seq` per key after `initial`: a restarted process carries on where the first one stopped. */
+function seqsAfter(name: string, initial: CallRecord[]): Map<string, number> {
+  const seqs = new Map<string, number>();
+  for (const rec of initial) {
+    if (rec.port !== name) continue;
+    const id = seqId(name, rec.method, rec.argsKey);
+    seqs.set(id, Math.max(seqs.get(id) ?? 0, rec.seq + 1));
+  }
+  return seqs;
+}
+
 function nextSeq(ctx: Context, method: string, key: string): number {
-  const id = `${ctx.name}\0${method}\0${key}`;
+  const id = seqId(ctx.name, method, key);
   const seq = ctx.seqs.get(id) ?? 0;
   ctx.seqs.set(id, seq + 1);
   return seq;
@@ -131,9 +146,12 @@ function invoke(ctx: Context, target: object, method: string, fn: (...a: unknown
   return out;
 }
 
-/** Wrap a port so every method call is emitted to `sink`; behaviour is otherwise unchanged. */
-export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = SYSTEM_CLOCK): T {
-  const ctx: Context = { name, sink, clock, seqs: new Map() };
+/**
+ * Wrap a port so every method call is emitted to `sink`; behaviour is otherwise unchanged.
+ * `initial` are the records already written by an earlier process of the same night: numbering continues after them.
+ */
+export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = SYSTEM_CLOCK, initial: CallRecord[] = []): T {
+  const ctx: Context = { name, sink, clock, seqs: seqsAfter(name, initial) };
   return new Proxy(port, {
     get(target, prop) {
       const value: unknown = Reflect.get(target, prop, target);
@@ -143,10 +161,35 @@ export function recording<T extends object>(port: T, name: string, sink: (rec: C
   });
 }
 
-/** Append one JSON line per record to `file`. */
+function isJson(line: string): boolean {
+  try {
+    JSON.parse(line);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A process killed mid-write leaves a final line without its newline: cut it when torn, end it when whole, so the next record starts on a line of its own. */
+function mendTail(file: string): void {
+  if (!existsSync(file)) return;
+  const text = readFileSync(file, "utf8");
+  if (text === "" || text.endsWith("\n")) return;
+  const cut = text.lastIndexOf("\n") + 1;
+  if (isJson(text.slice(cut))) appendFileSync(file, "\n");
+  else truncateSync(file, Buffer.byteLength(text.slice(0, cut)));
+}
+
+/** Append one JSON line per record to `file`; records already in the file are kept. */
 export function jsonlSink(file: string): (rec: CallRecord) => void {
   mkdirSync(path.dirname(file), { recursive: true });
+  mendTail(file);
   return (rec) => appendFileSync(file, `${JSON.stringify(rec)}\n`);
+}
+
+/** The records an earlier process of the same night already wrote to `file`; none when it does not exist yet. */
+export function existingRecords(file: string): CallRecord[] {
+  return existsSync(file) ? loadRecords(file) : [];
 }
 
 /** Read records back; a torn final line (crash mid-write) is ignored. */

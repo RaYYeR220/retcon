@@ -97,6 +97,15 @@ describe("watchTick", () => {
     expect(text).toContain("tick: 6 open, 6 new, 0 resolved @ 0123456");
   });
 
+  it("words an extra object and a missing one for what they are", async () => {
+    live = live.filter((o) => !(o.kind === "Deployment" && o.metadata.name === "cartservice"));
+    await watchTick(deps);
+    const text = readFileSync(path.join(dir, "logs", `night-${NIGHT}.log`), "utf8");
+    expect(text).toMatch(/drift on HorizontalPodAutoscaler\/frontend: exists live but not in Git \(created by unknown\) → case/);
+    expect(text).toMatch(/drift on Deployment\/cartservice: is in Git but missing live → case/);
+    expect(text).not.toContain("0 field(s)");
+  });
+
   it("only counts repeats on the second tick", async () => {
     const first = await watchTick(deps);
     clock = new Date("2026-12-21T22:05:00Z");

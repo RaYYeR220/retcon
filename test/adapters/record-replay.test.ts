@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { argsKey, jsonlSink, loadRecords, recording } from "../../src/adapters/record.ts";
+import { argsKey, existingRecords, jsonlSink, loadRecords, recording } from "../../src/adapters/record.ts";
 import type { CallRecord } from "../../src/adapters/record.ts";
 import { ReplayMiss, replaying } from "../../src/adapters/replay.ts";
 
@@ -61,7 +61,52 @@ describe("recording", () => {
   });
 });
 
+describe("recording after a restart", () => {
+  it("continues each key's seq after the initial records", async () => {
+    const first = record(new FakePort());
+    await first.proxy.next("a");
+    await first.proxy.next("a");
+    await first.proxy.next("b");
+    const recs: CallRecord[] = [];
+    const second = recording(new FakePort(), "fake", (r) => recs.push(r), fixedClock, first.recs);
+    await second.next("a");
+    await second.next("b");
+    await second.next("c");
+    expect(recs.map((r) => r.seq)).toEqual([2, 1, 0]);
+  });
+
+  it("ignores initial records of another port", async () => {
+    const first = record(new FakePort());
+    await first.proxy.next("a");
+    const recs: CallRecord[] = [];
+    await recording(new FakePort(), "other", (r) => recs.push(r), fixedClock, first.recs).next("a");
+    expect(recs[0].seq).toBe(0);
+  });
+});
+
 describe("replaying", () => {
+  it("follows time when two processes shared seq numbers", async () => {
+    const rec = (seq: number, at: string, result: string): CallRecord => ({ port: "p", method: "m", argsKey: "[]", seq, at, ok: true, result, durationMs: 0 });
+    const records = [
+      rec(0, "2026-01-01T01:00:00Z", "p1-a"),
+      rec(1, "2026-01-01T01:40:00Z", "p1-b"),
+      rec(0, "2026-01-01T03:20:00Z", "p2-a"),
+      rec(2, "2026-01-01T02:00:00Z", "p1-c"),
+      rec(1, "2026-01-01T03:30:00Z", "p2-b"),
+      rec(2, "2026-01-01T03:40:00Z", "p2-c"),
+    ];
+    const replay = replaying<{ m(): Promise<string> }>("p", records);
+    const seen: string[] = [];
+    for (let i = 0; i < 6; i++) seen.push(await replay.m());
+    expect(seen).toEqual(["p1-a", "p1-b", "p1-c", "p2-a", "p2-b", "p2-c"]);
+  });
+
+  it("breaks a tie in time by seq", async () => {
+    const rec = (seq: number, result: string): CallRecord => ({ port: "p", method: "m", argsKey: "[]", seq, at: "2026-01-01T01:00:00Z", ok: true, result, durationMs: 0 });
+    const replay = replaying<{ m(): Promise<string> }>("p", [rec(1, "b"), rec(0, "a")]);
+    expect([await replay.m(), await replay.m()]).toEqual(["a", "b"]);
+  });
+
   it("returns identical calls in order, and sync records synchronously", async () => {
     const { proxy, recs } = record(new FakePort());
     await proxy.next("a");
@@ -186,5 +231,26 @@ describe("jsonl persistence", () => {
     const replay = replaying<FakePort>("fake", loadRecords(file));
     expect(await replay.next("a")).toEqual({ n: 1, arg: "a" });
     expect(await replay.next("a")).toEqual({ n: 2, arg: "a" });
+  });
+
+  it("keeps numbering when a second process re-opens the same file, even after a torn last line", async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "retcon-rec-"));
+    dirs.push(dir);
+    const file = path.join(dir, "calls.jsonl");
+    expect(existingRecords(file)).toEqual([]);
+    await recording(new FakePort(), "fake", jsonlSink(file), fixedClock).next("a");
+    appendFileSync(file, '{"port":"fake","meth');
+    const again = recording(new FakePort(), "fake", jsonlSink(file), fixedClock, existingRecords(file));
+    await again.next("a");
+    expect(loadRecords(file).map((r) => r.seq)).toEqual([0, 1]);
+  });
+
+  it("ends a complete last line that lacks its newline before appending", async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "retcon-rec-"));
+    dirs.push(dir);
+    const file = path.join(dir, "calls.jsonl");
+    writeFileSync(file, JSON.stringify({ port: "fake", method: "next", argsKey: '["a"]', seq: 0, at: "2026-01-01T00:00:00Z", ok: true, durationMs: 0 }));
+    await recording(new FakePort(), "fake", jsonlSink(file), fixedClock, existingRecords(file)).next("a");
+    expect(loadRecords(file).map((r) => r.seq)).toEqual([0, 1]);
   });
 });

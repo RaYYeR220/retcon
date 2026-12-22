@@ -5,7 +5,7 @@ import { systemClock } from "./adapters/clock-system.ts";
 import { nodeExec } from "./adapters/exec-node.ts";
 import { githubHost } from "./adapters/github.ts";
 import { kubectlCluster } from "./adapters/kubectl.ts";
-import { jsonlSink, loadRecords, recording } from "./adapters/record.ts";
+import { existingRecords, jsonlSink, loadRecords, recording } from "./adapters/record.ts";
 import type { CallRecord } from "./adapters/record.ts";
 import { replaying } from "./adapters/replay.ts";
 import { sonarCloud } from "./adapters/sonarcloud.ts";
@@ -37,6 +37,8 @@ const VERIFY = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 }
 
 /** The recorded face of the investigator: keyed by case id alone, so a replay never depends on volatile case fields. */
 export type InvestigatorPort = { investigate(caseId: string): Promise<Finding> };
+
+type Sink = (rec: CallRecord) => void;
 
 type Ports = { cluster: ClusterPort; githost: GitHostPort; sonar: SonarPort; coder: CoderPort };
 type InvestigatorContext = { cluster: ClusterPort; seen: SeenStore; health: HealthLog; hpaTargets: ResourceRef[]; log: RunLog; budget: NightBudget };
@@ -86,9 +88,8 @@ async function assemble(a: Assembly): Promise<NightDeps> {
   };
 }
 
-function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string): Ports {
-  const sink = jsonlSink(path.join(dir, "calls.jsonl"));
-  const wrap = <T extends object>(port: T, name: string): T => recording(port, name, sink, systemClock);
+function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string, sink: Sink, before: CallRecord[]): Ports {
+  const wrap = <T extends object>(port: T, name: string): T => recording(port, name, sink, systemClock, before);
   const cluster = kubectlCluster(nodeExec);
   const githost = githubHost(nodeExec, { repo: cfg.fleet.repo, dir: cfg.fleet.dir, path: cfg.fleet.path, branch: cfg.fleet.branch, worktreesDir: WORKTREES_DIR });
   const sonar = sonarCloud({ host: cfg.sonar.host, projectKey: cfg.sonar.projectKey, token: sonarToken });
@@ -101,14 +102,16 @@ export async function liveDeps(cfg: RetconConfig, night: string, env: NodeJS.Pro
   const apiKey = requireEnv(env, "NOUS_API_KEY", "the investigator model and the coding agent need it");
   const sonarToken = requireEnv(env, "SONAR_TOKEN", "the SonarQube Cloud API needs it");
   const dir = path.join(cfg.runsDir, night);
-  const ports = livePorts(cfg, dir, apiKey, sonarToken);
-  const sink = jsonlSink(path.join(dir, "calls.jsonl"));
+  const callsFile = path.join(dir, "calls.jsonl");
+  const before = existingRecords(callsFile);
+  const sink = jsonlSink(callsFile);
+  const ports = livePorts(cfg, dir, apiKey, sonarToken, sink, before);
   const model = nightModel({ baseUrl: cfg.models.baseUrl, model: cfg.models.agent, apiKey });
   const investigator = (ctx: InvestigatorContext) => {
     const ledger = omegaLedgerFor(ctx.budget, priceTableFor(model.id, cfg.models.agent));
     const cases = new Map<string, DriftCase>();
     const port: InvestigatorPort = { investigate: (caseId) => investigate(cases.get(caseId) as DriftCase, { cluster: ctx.cluster, seen: ctx.seen, health: ctx.health, model, hpaTargets: ctx.hpaTargets, log: ctx.log, ledger }) };
-    const recorded = recording(port, "investigator", sink, systemClock);
+    const recorded = recording(port, "investigator", sink, systemClock, before);
     return (c: DriftCase) => {
       cases.set(c.caseId, c);
       return recorded.investigate(c.caseId);
@@ -196,6 +199,12 @@ export function recordedWindow(records: CallRecord[]): { start: Date; end: Date 
   return { start: new Date(start), end: new Date(times.length > 0 ? Math.max(...times) : start) };
 }
 
+/** The moment of the last recorded call's start. */
+export function lastRecordedAt(records: CallRecord[]): Date {
+  const starts = records.map((r) => Date.parse(r.at)).filter((t) => Number.isFinite(t));
+  return starts.length > 0 ? new Date(Math.max(...starts)) : recordedWindow(records).start;
+}
+
 /** The same dependencies, answered from a recorded night; no cluster, GitHub, SonarQube or model is touched. */
 export async function replayDeps(cfg: RetconConfig, callsFile: string, night: string, opts: ReplayOptions): Promise<NightDeps> {
   const records = loadRecords(callsFile);
@@ -209,5 +218,6 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
     const recorded = port<InvestigatorPort>("investigator");
     return (c: DriftCase) => recorded.investigate(c.caseId);
   };
-  return assemble({ cfg, night, dir, clock, ports, investigator });
+  const deps = await assemble({ cfg, night, dir, clock, ports, investigator });
+  return { ...deps, recordedEnd: lastRecordedAt(records) };
 }

@@ -75,6 +75,18 @@ describe("runNight", () => {
     expect(readFileSync(join(dir, "outcomes.jsonl"), "utf8").trim().split("\n")).toHaveLength(6);
   }, SLOW_MS);
 
+  it("ends a replayed night at the first tick after the recording", async () => {
+    const dir = tmpDir("retcon-night-");
+    const { deps, clock } = await rig(dir);
+    deps.recordedEnd = new Date(clock.now().getTime() + 100_000);
+    const result = await runNight(opts(clock.now(), 3600), deps);
+    expect(result.outcomes).toHaveLength(6);
+    const text = logOf(dir);
+    expect(text.match(/watchman\s+tick:/g)).toHaveLength(1);
+    expect(text).toMatch(/system\s+end of the recorded night\n[^\n]*system\s+shift over/);
+    expect(clock.elapsed()).toBeLessThan(200_000);
+  }, SLOW_MS);
+
   it("tells the clock when a case starts and finishes", async () => {
     const dir = tmpDir("retcon-night-");
     const { deps, clock } = await rig(dir);

@@ -29,11 +29,17 @@ function dueForReminder(before: SeenEntry, after: SeenEntry): boolean {
   return hours(after.lastSeen) > hours(before.lastSeen);
 }
 
-function announce(d: WatchDeps, c: DriftCase, deliveryId: string): void {
+function announcement(c: DriftCase): string {
+  const what = `${c.ref.kind}/${c.ref.name}`;
+  if (c.kind === "missing") return `drift on ${what}: is in Git but missing live → case ${c.caseId}`;
+  if (c.kind === "extra") return `drift on ${what}: exists live but not in Git (created by ${c.changes[0]?.manager ?? "unknown"}) → case ${c.caseId}`;
   const manager = c.changes[0]?.manager;
   const by = manager ? `by ${manager}` : "by unknown (a removal leaves no field owner)";
-  const what = `${c.ref.kind}/${c.ref.name}`;
-  d.log.line("watchman", `drift on ${what}: ${c.changes.length} field(s) ${by} → case ${c.caseId}`, { caseId: c.caseId, deliveryId });
+  return `drift on ${what}: ${c.changes.length} field(s) ${by} → case ${c.caseId}`;
+}
+
+function announce(d: WatchDeps, c: DriftCase, deliveryId: string): void {
+  d.log.line("watchman", announcement(c), { caseId: c.caseId, deliveryId });
 }
 
 async function handleCase(d: WatchDeps, c: DriftCase, now: string, out: WatchResult): Promise<void> {

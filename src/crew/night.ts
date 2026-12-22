@@ -24,6 +24,8 @@ export type NightDeps = CrewDeps & {
   runsDir: string;
   namespaces: string[];
   onNightEnd?: (night: string) => Promise<void>;
+  /** Set when the night is a replay: the moment of the last recorded call. The shift ends at the first tick after it. */
+  recordedEnd?: Date;
 };
 
 const STEP_MS = 15_000;
@@ -216,17 +218,29 @@ function waitMs(now: Date, until: Date, sched: TickSchedule, watch: HealthWatch)
   return Math.max(1, Math.min(STEP_MS, until.getTime() - now.getTime(), sched.msUntilDue(now), watch.msUntilDue(now)));
 }
 
+/** A replayed night is over once the clock has passed its last recorded call: nothing more was recorded to answer. */
+function pastRecording(deps: NightDeps): boolean {
+  return deps.recordedEnd !== undefined && deps.clock.now().getTime() > deps.recordedEnd.getTime();
+}
+
 async function shiftLoop(opts: NightOptions, deps: NightDeps, sessionId: string, outcomes: Outcome[]): Promise<void> {
   const sched = new TickSchedule(path.join(deps.runsDir, "schedule.json"), opts.tickSeconds * 1000);
   const watch = new HealthWatch(deps);
   while (deps.clock.now().getTime() < opts.until.getTime()) {
-    await runDueTicks(deps, sessionId, sched, watch);
-    await watch.sampleIfDue();
+    const over = pastRecording(deps);
+    if (!over) {
+      await runDueTicks(deps, sessionId, sched, watch);
+      await watch.sampleIfDue();
+    }
     const claimed = await deps.mailbox.claim(sessionId, WORKER_ID, opts.leaseMs);
     if (claimed) {
       const outcome = await settleCase(deps, claimed.deliveryId, claimed.c);
       if (outcome) outcomes.push(outcome);
       continue;
+    }
+    if (over) {
+      deps.log.line("system", "end of the recorded night");
+      return;
     }
     await deps.clock.sleep(waitMs(deps.clock.now(), opts.until, sched, watch));
   }
