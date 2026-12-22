@@ -9,3 +9,4 @@ runs/
 .retcon/
 retcon.config.json
 runs-*/
+eval/.work/

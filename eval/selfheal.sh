@@ -10,8 +10,11 @@
 #   keep      Application has no syncPolicy.automated
 #
 # Requires a cluster prepared by deploy/kind.sh. Uses kubectl and python3 only.
-# Output: results/selfheal.json plus one summary line per arm on stdout.
-set -euo pipefail
+# Output: results/selfheal.json (rewritten after EACH arm, with runId and per-arm
+# status complete|failed), results/selfheal-<arm>-samples.csv (one row per poll),
+# plus one summary line per arm on stdout.
+# ARMS=selfheal,keep (default) chooses which arms run, and in which order.
+set -Eeuo pipefail
 
 # --- configuration (override through the environment) -----------------------
 OBSERVE_MIN="${OBSERVE_MIN:-10}"       # minutes to observe after the fix
@@ -27,15 +30,28 @@ TRAFFIC_NS="${TRAFFIC_NS:-traffic}"
 LOADGEN="${LOADGEN:-loadgenerator}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT:-${HERE}/../results/selfheal.json}"
+ARMS="${ARMS:-selfheal,keep}"          # arms to run, in order (comma separated)
 
-WORK="$(mktemp -d)"
-ARMS_FILE="${WORK}/arms.jsonl"
+# Scratch files live under the repository (git-ignored), not in the OS temp dir,
+# which can be cleaned while a long run is in progress.
+WORK="${HERE}/.work"
 STATE_FILE="${WORK}/state.json"
 HELPER="${WORK}/pods.py"
-: >"${ARMS_FILE}"
+RUN_ID="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+mkdir -p "${WORK}"
+
+# Progress of the arm in flight, used to record a failed arm.
+CURRENT_ARM=""
+LAST_ERROR=""
+ARM_T0=""
+ARM_REVERTED=""
+ARM_SECS=""
+ARM_OOMS=""
+ARM_RESTARTS=""
+ARM_LIMIT=""
 
 log() { printf '==> %s\n' "$*" >&2; }
-die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+die() { LAST_ERROR="$*"; printf 'error: %s\n' "$*" >&2; exit 1; }
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 now_epoch() { date -u +%s; }
 
@@ -43,7 +59,9 @@ now_epoch() { date -u +%s; }
 # init STATE            remember current restart counts as the baseline
 # poll STATE T0         update counters; print "<restartsAfterFix> <oomKillsAfterFix>"
 # oom-since ISO         print 1 if any container was OOMKilled at/after ISO, else 0
-cat >"${HELPER}" <<'PY'
+write_helper() {
+  mkdir -p "${WORK}"
+  cat >"${HELPER}" <<'PY'
 import json, sys
 
 def containers(pod, name):
@@ -93,22 +111,14 @@ def main():
 
 main()
 PY
-
-# Writes one arm record as a JSON line. Empty revertedAt/secondsToRevert become null.
-# args: arm t0 revertedAt secondsToRevert ooms restarts limitAtEnd
-emit_arm() {
-  python3 - "$@" >>"${ARMS_FILE}" <<'PY'
-import json, sys
-arm, t0, reverted, secs, ooms, restarts, limit = sys.argv[1:8]
-print(json.dumps({
-    "arm": arm, "t0": t0,
-    "revertedAt": reverted or None,
-    "secondsToRevert": int(secs) if secs else None,
-    "oomKillsAfterFix": int(ooms), "restartsAfterFix": int(restarts),
-    "limitAtEnd": limit,
-}))
-PY
 }
+
+# Runs the helper, recreating it first if something removed it.
+pyhelper() {
+  [ -s "${HELPER}" ] || write_helper
+  python3 "${HELPER}" "$@"
+}
+write_helper
 
 # --- cluster helpers ---------------------------------------------------------
 cart_pods_json() { kubectl -n "${APP_NS}" get pods -l "${CART_SELECTOR}" -o json; }
@@ -193,7 +203,7 @@ wait_for_oom() {
   since="$(now_iso)"
   deadline=$(($(now_epoch) + OOM_TIMEOUT_MIN * 60))
   log "waiting for an OOMKilled cartservice container (up to ${OOM_TIMEOUT_MIN} min)"
-  until [ "$(cart_pods_json | python3 "${HELPER}" oom-since "${since}")" = "1" ]; do
+  until [ "$(cart_pods_json | pyhelper oom-since "${since}")" = "1" ]; do
     [ "$(now_epoch)" -lt "${deadline}" ] || die "no OOMKilled within ${OOM_TIMEOUT_MIN} min; the incident never happened"
     sleep "${POLL_S}"
   done
@@ -201,7 +211,12 @@ wait_for_oom() {
 
 # Steps 3-6 for one arm.
 run_arm() {
-  local arm="$1" t0 t0_epoch reverted="" secs="" limit stats end
+  local arm="$1" t0_epoch limit stats end samples
+  CURRENT_ARM="${arm}" LAST_ERROR=""
+  ARM_T0="" ARM_REVERTED="" ARM_SECS="" ARM_OOMS="" ARM_RESTARTS="" ARM_LIMIT=""
+  samples="$(dirname "${OUT}")/selfheal-${arm}-samples.csv"
+  mkdir -p "$(dirname "${OUT}")"
+  printf 'time,limit,restarts,oomKills\n' >"${samples}"
   reset_to_git
   wait_for_oom
   if [ "${arm}" = "selfheal" ]; then
@@ -212,10 +227,10 @@ run_arm() {
     automated_off
   fi
 
-  cart_pods_json | python3 "${HELPER}" init "${STATE_FILE}" "${CONTAINER}"
-  t0="$(now_iso)"
+  cart_pods_json | pyhelper init "${STATE_FILE}" "${CONTAINER}"
+  ARM_T0="$(now_iso)"
   t0_epoch="$(now_epoch)"
-  log "${arm}: applying the on-call fix at ${t0} (removing the memory limit)"
+  log "${arm}: applying the on-call fix at ${ARM_T0} (removing the memory limit)"
   kubectl -n "${APP_NS}" patch deployment "${DEPLOY}" --type=json \
     -p "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/resources/limits/memory\"}]" >/dev/null
 
@@ -223,23 +238,26 @@ run_arm() {
   stats="0 0"
   while [ "$(now_epoch)" -lt "${end}" ]; do
     limit="$(live_limit)"
-    if [ -z "${reverted}" ] && [ "${limit}" = "${GIT_LIMIT}" ]; then
-      reverted="$(now_iso)"
-      secs=$(($(now_epoch) - t0_epoch))
-      log "${arm}: limit came back (${limit}) after ${secs}s"
+    if [ -z "${ARM_REVERTED}" ] && [ "${limit}" = "${GIT_LIMIT}" ]; then
+      ARM_REVERTED="$(now_iso)"
+      ARM_SECS=$(($(now_epoch) - t0_epoch))
+      log "${arm}: limit came back (${limit}) after ${ARM_SECS}s"
     fi
-    stats="$(cart_pods_json | python3 "${HELPER}" poll "${STATE_FILE}" "${CONTAINER}" "${t0}")"
+    stats="$(cart_pods_json | pyhelper poll "${STATE_FILE}" "${CONTAINER}" "${ARM_T0}")"
+    # shellcheck disable=SC2086  # stats is "<restarts> <ooms>"
+    set -- ${stats}
+    ARM_RESTARTS="$1" ARM_OOMS="$2" ARM_LIMIT="${limit}"
+    printf '%s,%s,%s,%s\n' "$(now_iso)" "${limit}" "$1" "$2" >>"${samples}"
     sleep "${POLL_S}"
   done
-  limit="$(live_limit)"
+  ARM_LIMIT="$(live_limit)"
 
-  # shellcheck disable=SC2086  # stats is "<restarts> <ooms>"
-  set -- ${stats}
-  emit_arm "${arm}" "${t0}" "${reverted}" "${secs}" "$2" "$1" "${limit}"
+  write_results "${arm}" complete ""
+  CURRENT_ARM=""
   printf '%s: fix at %s, %s, %s OOMKills and %s restarts after the fix, limit at end: %s\n' \
-    "${arm}" "${t0}" \
-    "$([ -n "${reverted}" ] && echo "reverted after ${secs}s" || echo "never reverted")" \
-    "$2" "$1" "${limit}"
+    "${arm}" "${ARM_T0}" \
+    "$([ -n "${ARM_REVERTED}" ] && echo "reverted after ${ARM_SECS}s" || echo "never reverted")" \
+    "${ARM_OOMS}" "${ARM_RESTARTS}" "${ARM_LIMIT}"
 }
 
 # Final clean-up: no auto-sync, normal traffic, cartservice back to Git.
@@ -253,36 +271,86 @@ restore() {
   sync_cartservice || true
 }
 
+# Merges one arm record into ${OUT} (kept if it belongs to this run id, else replaced).
+# args: arm status error
 write_results() {
   local server
-  server="$(kubectl version -o json | python3 -c 'import json,sys; print(json.load(sys.stdin)["serverVersion"]["gitVersion"])')"
+  server="$(kubectl version -o json 2>/dev/null |
+    python3 -c 'import json,sys; print(json.load(sys.stdin)["serverVersion"]["gitVersion"])' 2>/dev/null)" ||
+    server="unknown"
   mkdir -p "$(dirname "${OUT}")"
-  python3 - "${ARMS_FILE}" "${OUT}" "${server}" "${OBSERVE_MIN}" <<'PY'
-import json, sys
+  python3 - "${OUT}" "${RUN_ID}" "${server}" "${OBSERVE_MIN}" "$@" \
+    "${ARM_T0}" "${ARM_REVERTED}" "${ARM_SECS}" "${ARM_OOMS}" "${ARM_RESTARTS}" "${ARM_LIMIT}" <<'PY'
+import json, os, sys
 from datetime import datetime, timezone
-arms_path, out, server, minutes = sys.argv[1:5]
-arms = [json.loads(line) for line in open(arms_path) if line.strip()]
-doc = {
-    "measuredAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    "cluster": server,
-    "observeMinutes": float(minutes) if "." in minutes else int(minutes),
-    "arms": arms,
+out, run_id, server, minutes, arm, status, error = sys.argv[1:8]
+t0, reverted, secs, ooms, restarts, limit = sys.argv[8:14]
+
+def num(v):
+    return int(v) if v else None
+
+record = {
+    "arm": arm, "status": status, "t0": t0 or None,
+    "revertedAt": reverted or None,
+    "secondsToRevert": num(secs),
+    "oomKillsAfterFix": num(ooms), "restartsAfterFix": num(restarts),
+    "limitAtEnd": limit or None,
 }
-with open(out, "w") as f:
+if status == "failed":
+    record["error"] = error
+doc = {}
+if os.path.exists(out):
+    try:
+        doc = json.load(open(out))
+    except ValueError:
+        doc = {}
+if doc.get("runId") != run_id:
+    doc = {"runId": run_id, "arms": []}
+doc["measuredAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+doc["cluster"] = server
+doc["observeMinutes"] = float(minutes) if "." in minutes else int(minutes)
+doc["arms"] = [a for a in doc.get("arms", []) if a.get("arm") != arm] + [record]
+tmp = out + ".tmp"
+with open(tmp, "w") as f:
     json.dump(doc, f, indent=2)
     f.write("\n")
+os.replace(tmp, out)
 PY
-  log "wrote ${OUT}"
+  log "wrote ${OUT} (${1}: ${2})"
+}
+
+# EXIT trap: record the arm in flight as failed, then put the cluster back.
+on_exit() {
+  local code=$?
+  if [ -n "${CURRENT_ARM}" ]; then
+    write_results "${CURRENT_ARM}" failed "${LAST_ERROR:-exited with status ${code}}" || true
+  fi
+  restore
+}
+
+validate_arms() {
+  local arm
+  IFS=',' read -r -a ARM_LIST <<<"${ARMS}"
+  [ "${#ARM_LIST[@]}" -gt 0 ] || die "ARMS is empty"
+  for arm in "${ARM_LIST[@]}"; do
+    case "${arm}" in
+      selfheal | keep) ;;
+      *) die "unknown arm '${arm}' in ARMS (use selfheal and/or keep)" ;;
+    esac
+  done
 }
 
 main() {
+  local arm
   command -v kubectl >/dev/null || die "kubectl not found"
   command -v python3 >/dev/null || die "python3 not found"
-  trap 'restore; rm -rf "${WORK}"' EXIT
-  run_arm selfheal
-  run_arm keep
+  validate_arms
+  trap 'LAST_ERROR="${LAST_ERROR:-command failed: ${BASH_COMMAND} (line ${LINENO})}"' ERR
+  trap on_exit EXIT
+  for arm in "${ARM_LIST[@]}"; do
+    run_arm "${arm}"
+  done
   restore
-  write_results
 }
 
 main "$@"
