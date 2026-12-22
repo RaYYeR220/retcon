@@ -41,7 +41,7 @@ describe("tirionCoder", () => {
       "-p", `@${s.stem}.prompt.md`,
       "--format", "result-json",
       "--result-file", `${s.stem}.result.json`,
-      "--prompt-permission-mode", "fail-on-ask",
+      "--prompt-permission-mode", "allow-and-record",
       "--access", "workspace",
       "--max-model-requests", "40",
       "--timeout", "600",

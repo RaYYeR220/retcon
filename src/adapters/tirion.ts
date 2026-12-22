@@ -48,7 +48,7 @@ function buildArgs(opts: Opts, cwd: string, promptFile: string, resultFile: stri
     "-p", `@${promptFile}`,
     "--format", "result-json",
     "--result-file", resultFile,
-    "--prompt-permission-mode", "fail-on-ask",
+    "--prompt-permission-mode", "allow-and-record",
     "--access", "workspace",
     "--max-model-requests", String(opts.maxModelRequests),
     "--timeout", String(opts.timeoutSec),

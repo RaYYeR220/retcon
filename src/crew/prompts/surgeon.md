@@ -16,7 +16,7 @@ Rules:
 - If a live value is unsafe, keep the intent and choose a safe value instead. Say so in your final paragraph.
 - Keep the YAML style of the file: same indentation, same key order, same comments.
 
-Verify before you finish: run `kubectl kustomize {{fleetPath}}` and fix any error it reports.
+Verify before you finish: run `kubectl kustomize {{fleetPath}}` if the sandbox allows it, and fix any error it reports. If the command is denied, do not retry it or work around it. Say so in your final paragraph; the repository's `validate` check renders and validates every pull request anyway.
 
 Finish with one short paragraph: what you changed and why.
 {{#refutation}}

@@ -59,3 +59,4 @@ echo "cluster:     kind-${CLUSTER}"
 echo "application: boutique ${state}"
 kubectl get pods -n boutique --no-headers | wc -l | xargs echo "boutique pods:"
 kubectl get pods -n traffic --no-headers
+echo "tirion settings: copy ${HERE}/tirion-settings.toml to ~/.tirion/config/user-settings.toml (Linux) or %LOCALAPPDATA%\\Tirion\\config\\user-settings.toml (Windows)"

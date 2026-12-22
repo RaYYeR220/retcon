@@ -1,0 +1,46 @@
+# User settings for the overnight Retcon runs. No secrets: the key is read from the NOUS_API_KEY environment variable.
+# Copy to ~/.tirion/config/user-settings.toml (Linux) or %LOCALAPPDATA%\Tirion\config\user-settings.toml (Windows).
+schema_version = 1
+
+
+[provider_profiles.nous]
+service = "openai_compatible"
+base_url = "https://inference-api.nousresearch.com/v1"
+authentication = { primary = { source = "environment", name = "NOUS_API_KEY" } }
+
+[provider_profiles.nous.model_overrides."anthropic/claude-sonnet-5.5"]
+wire = "chat_completions"
+tool_schema_family = "anthropic"
+picker = "chat"
+prompt_caching = true
+
+[provider_profiles.nous.model_overrides."anthropic/claude-opus-5.5"]
+wire = "chat_completions"
+tool_schema_family = "anthropic"
+picker = "chat"
+prompt_caching = true
+
+[provider_profiles.nous.model_overrides."anthropic/claude-haiku-5.5"]
+wire = "chat_completions"
+tool_schema_family = "anthropic"
+picker = "chat"
+prompt_caching = true
+
+[model_profiles.sonnet]
+provider_profile = "nous"
+base_model = "anthropic/claude-sonnet-5.5"
+
+[model_profiles.opus]
+provider_profile = "nous"
+base_model = "anthropic/claude-opus-5.5"
+
+[model_profiles.haiku]
+provider_profile = "nous"
+base_model = "anthropic/claude-haiku-5.5"
+
+[roles]
+build = "sonnet"
+utility = "haiku"
+
+[permissions]
+allow = ["NetCommand(kubectl kustomize *)"]
