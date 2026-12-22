@@ -39,9 +39,12 @@ export function nightOfFixtures(fixtures: string): string {
   return path.basename(path.resolve(fixtures)).replace(/^night-/, "");
 }
 
-/** The newest `fixtures/night-*` directory under `root`, or null. */
-export function latestFixtures(root: string): string | null {
-  const dir = path.join(root, "fixtures");
+/**
+ * The newest `night-*` recording, or null. Looked up in `fixturesRoot`, else `$RETCON_DEMO_FIXTURES`,
+ * else `<root>/fixtures`.
+ */
+export function latestFixtures(root: string, fixturesRoot?: string): string | null {
+  const dir = fixturesRoot ?? process.env.RETCON_DEMO_FIXTURES ?? path.join(root, "fixtures");
   if (!existsSync(dir)) return null;
   const nights = readdirSync(dir).filter((n) => n.startsWith("night-") && existsSync(path.join(dir, n, "calls.jsonl"))).sort();
   const last = nights.at(-1);
@@ -72,6 +75,11 @@ export class Demo {
 
   isRunning(): boolean {
     return this.current !== null && !this.current.finished;
+  }
+
+  /** Whether the recorded night's `calls.jsonl` exists. */
+  hasRecording(): boolean {
+    return existsSync(path.join(path.resolve(this.opts.fixtures), "calls.jsonl"));
   }
 
   /** Begin a fresh night; false when one is already running. */
@@ -165,7 +173,12 @@ const GET: Record<string, Handler> = {
 };
 
 const POST: Record<string, Handler> = {
-  "/api/night/start": (d, _o, res) => (d.start() ? send(res, 202, { started: true }) : send(res, 409, { error: "a night is already running" })),
+  "/api/night/start": (d, o, res) => {
+    if (d.isRunning()) send(res, 409, { error: "a night is already running" });
+    else if (!d.hasRecording()) send(res, 503, { error: `no recorded night found at ${path.resolve(o.fixtures)}; add fixtures/night-<date>/calls.jsonl or set RETCON_DEMO_FIXTURES` });
+    else if (d.start()) send(res, 202, { started: true });
+    else send(res, 409, { error: "a night is already running" });
+  },
   "/api/plug": (d, _o, res) => {
     const done = d.plug();
     if (done) send(res, 200, done);

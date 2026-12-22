@@ -1,4 +1,6 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createDemoServer, latestFixtures, nightOfFixtures } from "../../src/demo/server.ts";
@@ -9,8 +11,17 @@ const ROOT = join(import.meta.dirname, "..", "..");
 const SLEEPER = join(import.meta.dirname, "..", "support", "sleeper.mjs");
 const closers: (() => Promise<void>)[] = [];
 
+/** A temp fixtures root holding one minimal recorded night, `night-2026-12-21`. */
+function recordedRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), "retcon-demo-fixtures-"));
+  const night = join(root, "night-2026-12-21");
+  mkdirSync(night);
+  writeFileSync(join(night, "calls.jsonl"), '{"seq":0}\n');
+  return root;
+}
+
 async function serve(over: Partial<DemoOptions> = {}): Promise<string> {
-  const { server, demo } = createDemoServer({ fixtures: "fixtures/night-2026-12-21", repoRoot: ROOT, tmpRoot: tmpDir("retcon-demo-test-"), restartDelayMs: 100, ...over });
+  const { server, demo } = createDemoServer({ fixtures: join(recordedRoot(), "night-2026-12-21"), repoRoot: ROOT, tmpRoot: tmpDir("retcon-demo-test-"), restartDelayMs: 100, ...over });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   closers.push(async () => {
     await demo.close();
@@ -75,7 +86,25 @@ describe("demo server", () => {
 
   it("names the night after its fixtures directory and finds the newest recording", () => {
     expect(nightOfFixtures("fixtures/night-2026-12-21")).toBe("2026-12-21");
-    expect(latestFixtures(ROOT)).toMatch(/night-\d{4}-\d\d-\d\d$/);
-    expect(latestFixtures(tmpDir("retcon-empty-"))).toBeNull();
+    expect(latestFixtures(ROOT, recordedRoot())).toMatch(/night-2026-12-21$/);
+    expect(latestFixtures(ROOT, tmpDir("retcon-empty-"))).toBeNull();
+  });
+
+  it("looks for recordings in RETCON_DEMO_FIXTURES when set", () => {
+    const previous = process.env.RETCON_DEMO_FIXTURES;
+    process.env.RETCON_DEMO_FIXTURES = recordedRoot();
+    try {
+      expect(latestFixtures(tmpDir("retcon-unused-"))).toMatch(/night-2026-12-21$/);
+    } finally {
+      if (previous === undefined) delete process.env.RETCON_DEMO_FIXTURES;
+      else process.env.RETCON_DEMO_FIXTURES = previous;
+    }
+  });
+
+  it("answers 503 with a clear message when no recording exists", async () => {
+    const base = await serve({ fixtures: join(tmpDir("retcon-empty-"), "night-2026-12-21"), worker: sleeperWorker });
+    const res = await fetch(`${base}/api/night/start`, { method: "POST" });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: string }).error).toContain("no recorded night found");
   });
 });
