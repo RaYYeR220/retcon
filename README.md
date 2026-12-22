@@ -2,7 +2,7 @@
 
 **At night, GitOps undoes the fix that saved production. Retcon decides which side is right — and only lets SonarQube-approved changes into Git.**
 
-At 01:35 a traffic spike hits the shop and `cartservice` starts getting OOM-killed: Git says 48Mi, and under load it needs more. The on-call engineer removes the memory limit and goes back to bed. With Argo CD self-heal on, we measured the limit coming back **11 seconds** later — followed by **8 more OOM kills in the next hour** ([`results/selfheal.json`](results/selfheal.json)). With self-heal off, the fix stays, but nobody ever writes it into Git, and the next deploy wipes it.
+At 01:35 a traffic spike hits the shop and `cartservice` starts getting OOM-killed: Git says 48Mi, and under load it needs more. The on-call engineer removes the memory limit and goes back to bed. With Argo CD self-heal on, we measured the limit coming back **11 seconds** later — followed by **8 more OOM kills in the next hour**. Left in place, the same fix gave **0 OOM kills in the hour after it** ([`results/selfheal.json`](results/selfheal.json), [`eval/`](eval/)). But left in place, nobody ever writes it into Git, and the next sync wipes it.
 
 Retcon is a night shift of agents for that gap. Every five minutes it compares the cluster with the GitOps repository, works out who changed what, and decides for each difference:
 
