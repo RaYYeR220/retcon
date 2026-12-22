@@ -28,8 +28,30 @@ describe("githubHost", () => {
     const { exec, calls } = fakeExec((c) => (c.cmd === "kubectl" ? ok(yaml) : undefined));
     const docs = await githubHost(exec, baseOpts).renderDesired("abc");
     expect(docs).toEqual([{ kind: "A" }, { kind: "B", metadata: { name: "b" } }]);
-    expect(calls[0].args).toEqual(["-C", baseOpts.dir, "checkout", "--detach", "abc"]);
-    expect(calls[1]).toMatchObject({ cmd: "kubectl", args: ["kustomize", join(baseOpts.dir, "apps/boutique")] });
+    expect(calls[0].args).toEqual(["-C", baseOpts.dir, "cat-file", "-e", "abc^{commit}"]);
+    expect(calls[1].args).toEqual(["-C", baseOpts.dir, "checkout", "--detach", "abc"]);
+    expect(calls[2]).toMatchObject({ cmd: "kubectl", args: ["kustomize", join(baseOpts.dir, "apps/boutique")] });
+  });
+
+  it("renderDesired fetches when the commit is missing locally, then checks out", async () => {
+    let present = false;
+    const { exec, calls } = fakeExec((c) => {
+      if (c.args.includes("fetch")) present = true;
+      if (c.args.includes("cat-file")) return { code: present ? 0 : 128, stderr: present ? "" : "fatal: Not a valid object name" };
+      return undefined;
+    });
+    await githubHost(exec, baseOpts).renderDesired("3415b92");
+    expect(calls.map((c) => c.args[2])).toEqual(["cat-file", "fetch", "cat-file", "checkout", undefined]);
+    expect(calls[1].args).toEqual(["-C", baseOpts.dir, "fetch", "origin"]);
+    expect(calls[3].args).toEqual(["-C", baseOpts.dir, "checkout", "--detach", "3415b92"]);
+  });
+
+  it("renderDesired throws a GitHostError naming the sha when it is still missing after fetch", async () => {
+    const { exec, calls } = fakeExec((c) => (c.args.includes("cat-file") ? { code: 128 } : undefined));
+    const err = await githubHost(exec, baseOpts).renderDesired("3415b92").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(GitHostError);
+    expect((err as GitHostError).message).toContain("3415b92");
+    expect(calls.some((c) => c.args.includes("checkout") || c.cmd === "kubectl")).toBe(false);
   });
 
   it("worktree creates a new one with -B when missing", async () => {

@@ -49,6 +49,7 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
       return (await git(opts.dir, "rev-parse", "HEAD")).trim();
     },
     async renderDesired(sha) {
+      await ensureCommit(sha);
       await git(opts.dir, "checkout", "--detach", sha);
       const out = await run("kubectl", ["kustomize", join(opts.dir, opts.path)]);
       return parseManifests(out);
@@ -94,6 +95,18 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
       return out.trim().split(/\s+/).pop() ?? "";
     },
   };
+
+  async function hasCommit(sha: string): Promise<boolean> {
+    const res = await exec("git", ["-C", opts.dir, "cat-file", "-e", `${sha}^{commit}`]);
+    return res.code === 0;
+  }
+
+  async function ensureCommit(sha: string): Promise<void> {
+    if (await hasCommit(sha)) return;
+    await git(opts.dir, "fetch", "origin");
+    if (await hasCommit(sha)) return;
+    throw new GitHostError(`git -C ${opts.dir} cat-file -e ${sha}^{commit}`, `commit ${sha} not found in ${opts.dir} even after fetching origin`, 1);
+  }
 
   async function refreshWorktree(wt: string, branch: string): Promise<void> {
     await git(wt, "fetch", "origin");
