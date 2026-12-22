@@ -56,9 +56,20 @@ describe("HealthLog", () => {
       ],
       lastRestartAt: "2026-12-21T02:20:00Z",
       currentRestarts: 0,
+      peakMemoryMi: null,
     });
     expect(log.history(ref, 30 * 60_000).map((o) => o.pod)).toEqual(["cart-c"]);
-    expect(log.summary({ ...ref, name: "none" })).toEqual({ terminations: [], lastRestartAt: null, currentRestarts: 0 });
+    expect(log.summary({ ...ref, name: "none" })).toEqual({ terminations: [], lastRestartAt: null, currentRestarts: 0, peakMemoryMi: null });
+  });
+
+  it("reports the peak memory over the window and records a higher reading of an otherwise unchanged pod", () => {
+    const log = new HealthLog(file, () => NOW);
+    expect(log.record(obs({ memoryMi: 20 }))).toBe("changed");
+    expect(log.record(obs({ at: "2026-12-21T02:01:00Z", memoryMi: 20 }))).toBe("unchanged");
+    expect(log.record(obs({ at: "2026-12-21T02:02:00Z", memoryMi: 44.5 }))).toBe("changed");
+    expect(log.record(obs({ at: "2026-12-21T02:03:00Z", memoryMi: 10 }))).toBe("unchanged");
+    expect(log.summary(ref).peakMemoryMi).toBe(44.5);
+    expect(log.summary(ref, 10 * 60_000).peakMemoryMi).toBeNull();
   });
 });
 
@@ -67,6 +78,7 @@ describe("sampleHealth", () => {
 
   it("records pods, counts new records, reports terminations and skips a failing ref", async () => {
     const cluster = {
+      usage: async () => [{ pod: "cart-a", container: "server", memoryMi: 40, cpuMilli: 5 }, { pod: "cart-a", container: "side", memoryMi: 12, cpuMilli: 1 }],
       pods: async (r: ResourceRef) => {
         if (r.name === "emailservice") throw new Error("boom");
         return [pod("cart-a", { restarts: 1, lastTermination: oom("2026-12-21T02:02:00Z") })];
@@ -81,6 +93,7 @@ describe("sampleHealth", () => {
     expect(terminations).toEqual(["cart-a"]);
     expect(errors).toEqual(["emailservice", "emailservice"]);
     expect(log.history(ref)[0].at).toBe(NOW.toISOString());
+    expect(log.history(ref)[0].memoryMi).toBe(40);
     expect(await sampleHealth(cluster, [ref], log, () => NOW)).toBe(0);
   });
 });

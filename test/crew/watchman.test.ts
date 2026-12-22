@@ -30,6 +30,7 @@ function fakeCluster(): ClusterPort {
     events: unused,
     pods: unused,
     rollouts: unused,
+    usage: async () => [],
     patch: unused,
     apply: unused,
     hpaTargets: unused,

@@ -122,6 +122,35 @@ describe("kubectlCluster", () => {
     expect(await kubectlCluster(none.exec).pods(ref)).toEqual([]);
   });
 
+  it("usage parses the metrics API quantities of the Deployment's pods", async () => {
+    const metrics = {
+      kind: "PodMetricsList",
+      apiVersion: "metrics.k8s.io/v1beta1",
+      items: [
+        { metadata: { name: "adservice-7d9f-abc", namespace: "boutique" }, timestamp: "2026-12-21T02:11:00Z", window: "15s", containers: [{ name: "server", usage: { cpu: "1234567n", memory: "43520Ki" } }, { name: "side", usage: { cpu: "250m", memory: "12Mi" } }] },
+        { metadata: { name: "adservice-7d9f-def" }, containers: [{ name: "server", usage: { cpu: "0", memory: "2Gi" } }, { name: "odd", usage: { cpu: "x" } }] },
+      ],
+    };
+    const { exec, calls } = fakeExec((c) => (c.args[1] === "Deployment/adservice" ? ok(deploy) : ok(metrics)));
+    const out = await kubectlCluster(exec).usage(ref);
+    expect(calls[1].args).toEqual(["get", "--raw", "/apis/metrics.k8s.io/v1beta1/namespaces/boutique/pods?labelSelector=app%3Dadservice%2Ctier%3Dx"]);
+    expect(out).toEqual([
+      { pod: "adservice-7d9f-abc", container: "server", memoryMi: 42.5, cpuMilli: 1.2 },
+      { pod: "adservice-7d9f-abc", container: "side", memoryMi: 12, cpuMilli: 250 },
+      { pod: "adservice-7d9f-def", container: "server", memoryMi: 2048, cpuMilli: 0 },
+      { pod: "adservice-7d9f-def", container: "odd", memoryMi: 0, cpuMilli: 0 },
+    ]);
+  });
+
+  it("usage returns [] on any error or without a selector", async () => {
+    const missing = fakeExec(() => ({ code: 1, stderr: "NotFound" }));
+    expect(await kubectlCluster(missing.exec).usage(ref)).toEqual([]);
+    const noMetrics = fakeExec((c) => (c.args[1] === "Deployment/adservice" ? ok(deploy) : { code: 1, stderr: "the server could not find the requested resource" }));
+    expect(await kubectlCluster(noMetrics.exec).usage(ref)).toEqual([]);
+    const none = fakeExec(() => ok({ spec: {} }));
+    expect(await kubectlCluster(none.exec).usage(ref)).toEqual([]);
+  });
+
   it("patch uses json patch type and the retcon field manager", async () => {
     const { exec, calls } = fakeExec();
     const ops = [{ op: "replace" as const, path: "/spec/replicas", value: 2 }];

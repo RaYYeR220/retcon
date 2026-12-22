@@ -90,6 +90,7 @@ describe("local times in evidence tools", () => {
       events: async () => [{ lastTimestamp: "2026-12-22T01:54:38Z", type: "Normal", reason: "ScalingReplicaSet", message: "scaled" }],
       pods: async () => [],
       rollouts: async () => [{ name: "rs", createdAt: "2026-12-22T01:54:38Z", revision: "1", resources: {}, image: null }],
+      usage: async () => [],
     };
     const health = new HealthLog(path.join(runs, "h.jsonl"));
     const seen = new SeenStore(path.join(runs, "s.json"));

@@ -29,6 +29,8 @@ const POD: PodStatus = {
   startedAt: "2026-12-21T02:13:00Z",
 };
 
+const USAGE = [{ pod: "cartservice-abc", container: "server", memoryMi: 41.5, cpuMilli: 12 }];
+
 const ROLLOUTS = [
   { name: "cartservice-new", createdAt: "2026-12-21T02:30:00Z", revision: "4", resources: { requests: { memory: "64Mi" } }, image: "cart:v1" },
   { name: "cartservice-old", createdAt: "2026-12-20T09:00:00Z", revision: "3", resources: { limits: { memory: "128Mi" } }, image: "cart:v1" },
@@ -51,6 +53,7 @@ function fakeCluster(): ClusterPort {
     events: async () => manyEvents,
     pods: async () => [POD],
     rollouts: async () => ROLLOUTS,
+    usage: async () => USAGE,
     patch: unused,
     apply: unused,
     hpaTargets: unused,
@@ -125,6 +128,26 @@ describe("investigate", () => {
     expect(toolOutput).toContain("cartservice-old-a");
     expect(toolOutput).toContain("cartservice-new");
     expect(toolOutput).toContain(localTime("2026-12-21T02:30:00Z"));
+  });
+
+  it("gives the model get_usage and keeps a removed limit with a bounded Mi value", async () => {
+    const base = caseFor("cartservice");
+    const removed = { ...base, changes: [{ ...base.changes[0], change: "removed" as const, desired: "48Mi", live: undefined, manager: null, operation: null, subresource: null, time: null }] };
+    health.record({ at: "2026-12-21T02:10:00Z", ref: base.ref, pod: "cartservice-old-a", restarts: 1, lastTermination: { reason: "OOMKilled", finishedAt: "2026-12-21T02:10:00Z" }, ready: false, memoryMi: 47 });
+    const model = scriptedModel({
+      turns: [
+        { toolCalls: [{ id: "u1", name: "get_usage", arguments: {} }] },
+        answer({ verdict: "KEEP_CLEAN", intent: "set cartservice memory limit to 128Mi", evidenceRefs: ["health:OOMKilled cartservice-old-a 02:10", "usage:peak 47Mi"] }),
+      ],
+    });
+    const f = await investigate(removed, depsWith(model));
+    expect(f).toMatchObject({ verdict: "KEEP_CLEAN", by: "agent" });
+    expect(f.intent).toMatch(/\b\d+Mi\b/);
+    const toolOutput = JSON.stringify(model.requests[1].messages);
+    expect(toolOutput).toContain("peakMemoryMi");
+    expect(toolOutput).toContain("41.5");
+    expect(JSON.stringify(model.requests[0].tools)).toContain("get_usage");
+    expect(model.requests[0].messages.map((m: any) => JSON.stringify(m)).join("")).toContain("on-call policy for memory");
   });
 
   it("turns a KEEP or KEEP_CLEAN without evidence into ESCALATE", async () => {
@@ -233,8 +256,16 @@ describe("evidence tools", () => {
     const h = await run("get_health_history", c);
     expect(h.observations).toHaveLength(20);
     expect(h.observations.at(-1).pod).toBe("p24");
-    expect(h).toMatchObject({ terminations: [], lastRestartAt: null, currentRestarts: 24 });
+    expect(h).toMatchObject({ terminations: [], lastRestartAt: null, currentRestarts: 24, peakMemoryMi: null });
     expect(await run("get_rollout_history", c)).toEqual(ROLLOUTS.map((r) => ({ ...r, createdAt: localTime(r.createdAt) })));
+  });
+
+  it("reports current usage and the night's peak memory", async () => {
+    const c = caseFor("cartservice");
+    health.record({ at: "2026-12-21T02:00:00Z", ref: c.ref, pod: "a", restarts: 0, lastTermination: null, ready: true, memoryMi: 30 });
+    health.record({ at: "2026-12-21T02:05:00Z", ref: c.ref, pod: "b", restarts: 0, lastTermination: null, ready: true, memoryMi: 47 });
+    expect(await run("get_usage", c)).toEqual({ current: USAGE, peakMemoryMi: 47 });
+    expect((await run("get_health_history", c)).peakMemoryMi).toBe(47);
   });
 
   it("lists past cases for the same resource only", async () => {

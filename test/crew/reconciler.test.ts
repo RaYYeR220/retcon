@@ -115,6 +115,7 @@ function fakeCluster(opts: { live?: Record<string, any> | null; revisions?: stri
   out.cluster = {
     get: async () => opts.live ?? null,
     rollouts: async () => [],
+    usage: async () => [],
     patch: async (ref: ResourceRef, ops: PatchOp[]) => void out.patches.push({ ref, ops }),
     apply: async (obj: Record<string, any>) => void out.applied.push(obj),
     argoRefresh: async () => void out.refreshes++,

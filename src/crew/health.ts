@@ -10,12 +10,16 @@ export type HealthObservation = {
   restarts: number;
   lastTermination: { reason: string; finishedAt: string } | null;
   ready: boolean;
+  /** The pod's largest container memory usage when sampled, in Mi; absent when metrics were unavailable. */
+  memoryMi?: number;
 };
 
 export type HealthSummary = {
   terminations: { reason: string; at: string; pod: string }[];
   lastRestartAt: string | null;
   currentRestarts: number;
+  /** The highest `memoryMi` recorded in the window, or null when none was. */
+  peakMemoryMi: number | null;
 };
 
 /** What `record` did with an observation: nothing new, a changed pod, or a termination never seen before. */
@@ -54,7 +58,7 @@ export class HealthLog {
 
   record(obs: HealthObservation): Recorded {
     const before = this.latest.get(podKey(obs));
-    if (before && stateOf(before) === stateOf(obs)) return "unchanged";
+    if (before && stateOf(before) === stateOf(obs) && (obs.memoryMi ?? 0) <= (before.memoryMi ?? 0)) return "unchanged";
     mkdirSync(path.dirname(this.file), { recursive: true });
     appendFileSync(this.file, `${JSON.stringify(obs)}\n`);
     this.observations.push(obs);
@@ -77,14 +81,30 @@ export class HealthLog {
     }
     const terminations = [...unique.values()].sort((a, b) => a.at.localeCompare(b.at));
     const last = seen.at(-1);
-    return { terminations, lastRestartAt: terminations.at(-1)?.at ?? null, currentRestarts: last?.restarts ?? 0 };
+    const peaks = seen.flatMap((o) => (o.memoryMi === undefined ? [] : [o.memoryMi]));
+    const peakMemoryMi = peaks.length > 0 ? Math.max(...peaks) : null;
+    return { terminations, lastRestartAt: terminations.at(-1)?.at ?? null, currentRestarts: last?.restarts ?? 0, peakMemoryMi };
   }
+}
+
+/** Memory per pod name: the largest container of each pod. Usage is best effort, so a failing metrics call yields nothing. */
+async function memoryByPod(cluster: ClusterPort, ref: ResourceRef): Promise<Map<string, number>> {
+  const byPod = new Map<string, number>();
+  try {
+    for (const u of await cluster.usage(ref)) byPod.set(u.pod, Math.max(byPod.get(u.pod) ?? 0, u.memoryMi));
+  } catch {
+    return byPod;
+  }
+  return byPod;
 }
 
 async function sampleOne(cluster: ClusterPort, ref: ResourceRef, log: HealthLog, at: string, hooks: SampleHooks): Promise<number> {
   let written = 0;
-  for (const pod of await cluster.pods(ref)) {
-    const obs: HealthObservation = { at, ref, pod: pod.name, restarts: pod.restarts, lastTermination: pod.lastTermination, ready: pod.ready };
+  const pods = await cluster.pods(ref);
+  const memory = await memoryByPod(cluster, ref);
+  for (const pod of pods) {
+    const memoryMi = memory.get(pod.name);
+    const obs: HealthObservation = { at, ref, pod: pod.name, restarts: pod.restarts, lastTermination: pod.lastTermination, ready: pod.ready, ...(memoryMi === undefined ? {} : { memoryMi }) };
     const result = log.record(obs);
     if (result !== "unchanged") written += 1;
     if (result === "terminated") hooks.onTermination?.(obs);

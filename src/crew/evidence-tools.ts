@@ -114,13 +114,22 @@ export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCas
     }),
     tool({
       name: "get_health_history",
-      description: "The crew's own health record of the workload over the last 3 hours, kept even after old pods are gone: every pod termination seen (reason, time, pod), the last restart time, the current restart count, and the last 20 observations.",
+      description: "The crew's own health record of the workload over the last 3 hours, kept even after old pods are gone: every pod termination seen (reason, time, pod), the last restart time, the current restart count, the peak memory usage in Mi (peakMemoryMi), and the last 20 observations.",
       annotations: { readOnly: true },
       execute: () => {
         const summary = health.summary(c.ref, HEALTH_WINDOW_MS);
-        const observations = health.history(c.ref, HEALTH_WINDOW_MS).slice(-MAX_OBSERVATIONS).map(({ at, pod, restarts, lastTermination, ready }) => ({ at: localTime(at), pod, restarts, lastTermination: termView(lastTermination), ready }));
+        const observations = health.history(c.ref, HEALTH_WINDOW_MS).slice(-MAX_OBSERVATIONS).map(({ at, pod, restarts, lastTermination, ready, memoryMi }) => ({ at: localTime(at), pod, restarts, lastTermination: termView(lastTermination), ready, memoryMi: memoryMi ?? null }));
         const terminations = summary.terminations.map((t) => ({ ...t, at: localTime(t.at) }));
-        return plain({ terminations, lastRestartAt: localTime(summary.lastRestartAt), currentRestarts: summary.currentRestarts, observations });
+        return plain({ terminations, lastRestartAt: localTime(summary.lastRestartAt), currentRestarts: summary.currentRestarts, peakMemoryMi: summary.peakMemoryMi, observations });
+      },
+    }),
+    tool({
+      name: "get_usage",
+      description: "Memory (Mi) and CPU (millicores) usage per container of the workload's pods right now, and the peak memory in Mi the crew recorded over the last 3 hours (peakMemoryMi, null when none). Current is empty when the metrics API is unavailable.",
+      annotations: { readOnly: true },
+      execute: async () => {
+        const current = await cluster.usage(c.ref);
+        return plain({ current, peakMemoryMi: health.summary(c.ref, HEALTH_WINDOW_MS).peakMemoryMi });
       },
     }),
     tool({

@@ -1,5 +1,5 @@
 import type { ResourceRef } from "../domain/types.ts";
-import type { ArgoStatus, ClusterPort, PatchOp, PodStatus, Rollout } from "../ports/cluster.ts";
+import type { ArgoStatus, ClusterPort, ContainerUsage, PatchOp, PodStatus, Rollout } from "../ports/cluster.ts";
 import type { Exec, ExecResult } from "../ports/exec.ts";
 
 type Json = Record<string, any>;
@@ -78,6 +78,16 @@ export function kubectlCluster(exec: Exec, opts: { context?: string; bin?: strin
       const list = await json(["get", "pods", "-n", ref.namespace, "-l", selector, "-o", "json"]);
       return ((list.items as Json[] | undefined) ?? []).map(toPodStatus);
     },
+    async usage(ref) {
+      try {
+        const selector = await selectorOf(ref);
+        if (selector === "") return [];
+        const path = `/apis/metrics.k8s.io/v1beta1/namespaces/${ref.namespace}/pods?labelSelector=${encodeURIComponent(selector)}`;
+        return toUsage(await json(["get", "--raw", path]));
+      } catch {
+        return [];
+      }
+    },
     async patch(ref, ops: PatchOp[]) {
       await raw(["patch", `${ref.kind}/${ref.name}`, "-n", ref.namespace, "--type=json", `--field-manager=${FIELD_MANAGER}`, "-p", JSON.stringify(ops)]);
     },
@@ -147,6 +157,35 @@ function toRollout(rs: Json): Rollout {
     resources: container?.resources ?? null,
     image: container?.image ?? null,
   };
+}
+
+const MEMORY_UNITS: Record<string, number> = { "": 1 / 1048576, Ki: 1 / 1024, Mi: 1, Gi: 1024, Ti: 1048576, K: 1000 / 1048576, M: 1e6 / 1048576, G: 1e9 / 1048576 };
+const CPU_UNITS: Record<string, number> = { n: 1e-6, u: 1e-3, m: 1, "": 1000 };
+
+function parseQuantity(q: unknown, units: Record<string, number>): number {
+  const m = /^(\d+(?:\.\d+)?)([A-Za-z]*)$/.exec(String(q ?? "").trim());
+  const factor = m ? units[m[2]] : undefined;
+  return m && factor !== undefined ? Number(m[1]) * factor : 0;
+}
+
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+/** A memory quantity (`Ki`, `Mi`, `Gi`, bytes) in Mi. An unreadable quantity is 0. */
+export const parseMemoryMi = (q: unknown): number => round1(parseQuantity(q, MEMORY_UNITS));
+
+/** A CPU quantity (`n`, `u`, `m`, cores) in millicores. An unreadable quantity is 0. */
+export const parseCpuMilli = (q: unknown): number => round1(parseQuantity(q, CPU_UNITS));
+
+/** The PodMetricsList of the metrics API as one entry per container. */
+export function toUsage(list: Json): ContainerUsage[] {
+  return ((list.items as Json[] | undefined) ?? []).flatMap((pod) =>
+    ((pod.containers as Json[] | undefined) ?? []).map((c) => ({
+      pod: String(pod.metadata?.name ?? ""),
+      container: String(c.name ?? ""),
+      memoryMi: parseMemoryMi(c.usage?.memory),
+      cpuMilli: parseCpuMilli(c.usage?.cpu),
+    })),
+  );
 }
 
 function toPodStatus(pod: Json): PodStatus {

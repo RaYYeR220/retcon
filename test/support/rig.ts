@@ -67,6 +67,7 @@ export async function makeRig(o: RigOptions): Promise<NightDeps> {
     events: async () => [],
     pods: async () => [],
     rollouts: async () => [],
+    usage: async () => [],
     patch: async () => undefined,
     apply: async () => undefined,
     hpaTargets: async () => [],

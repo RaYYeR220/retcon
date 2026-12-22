@@ -9,6 +9,7 @@ export type PodStatus = {
   startedAt: string | null;
 };
 export type Rollout = { name: string; createdAt: string; revision: string | null; resources: unknown; image: string | null };
+export type ContainerUsage = { pod: string; container: string; memoryMi: number; cpuMilli: number };
 export type ArgoStatus = { revision: string; sync: string; health: string };
 export type PatchOp = { op: "replace" | "add" | "remove"; path: string; value?: unknown };
 
@@ -19,6 +20,8 @@ export interface ClusterPort {
   pods(ref: ResourceRef): Promise<PodStatus[]>;
   /** The Deployment's ReplicaSets, newest first: each template version with its container resources and image. */
   rollouts(ref: ResourceRef): Promise<Rollout[]>;
+  /** Current memory and CPU usage of every container of the Deployment's pods, from the metrics API; `[]` when it is unavailable. */
+  usage(ref: ResourceRef): Promise<ContainerUsage[]>;
   patch(ref: ResourceRef, ops: PatchOp[]): Promise<void>;
   apply(obj: Record<string, any>): Promise<void>;
   hpaTargets(namespace: string): Promise<ResourceRef[]>;
