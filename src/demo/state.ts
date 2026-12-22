@@ -148,15 +148,19 @@ function noteResume(r: RestartView, message: string): void {
 export function restartsOf(lines: string[], reExecuted = 0): RestartView[] {
   const restarts: RestartView[] = [];
   let lastBefore: string | null = null;
+  let awaitingBack: RestartView | null = null;
   for (const line of lines) {
     const m = LOG_LINE.exec(line);
     if (!m) continue;
     const [time, message] = [m[1] as string, m[3] as string];
     if (message.startsWith("process restarted")) {
-      restarts.push(newRestart(time, lastBefore, reExecuted));
+      awaitingBack = newRestart(time, lastBefore, reExecuted);
+      restarts.push(awaitingBack);
     } else {
       const last = restarts.at(-1);
       if (last) noteResume(last, message);
+      if (awaitingBack) awaitingBack.resumedAt = time;
+      awaitingBack = null;
     }
     if (!SHIFT_STARTED.test(message) && !message.startsWith("process restarted")) lastBefore = time;
   }

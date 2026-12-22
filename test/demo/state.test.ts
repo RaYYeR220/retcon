@@ -116,6 +116,12 @@ describe("helpers", () => {
     expect(second).toMatchObject({ at: "02:00:00", resumed: [], inFlight: [], replayedSteps: 0 });
   });
 
+  it("restartsOf takes the back-time from the first line after the restart marker", () => {
+    const lines = ["01:04:33  watchman  tick", "01:04:33  system  night shift n started, until 07:00", "01:04:33  system  process restarted; picking up", "01:04:33  watchman  tick", "01:04:48  watchman  tick"];
+    expect(restartsOf(lines)[0]?.sentence).toBe("Killed at 01:04:33. Back at 01:04:33. No case was in flight; 0 finished steps replayed from the journal; 0 external effects repeated.");
+    expect(restartsOf(["01:00:00  watchman  tick", "01:05:00  system  process restarted; picking up"])[0]?.resumedAt).toBe("01:05:00");
+  });
+
   it("restartsOf words one sentence per restart, and counts repeated effects", () => {
     const lines = ["03:12:44  gatekeeper  waiting", "03:12:47  system  process restarted; picking up", "03:12:47  system  case 4161e9cf was in flight; resuming it first", "03:12:48  system  case 4161e9cf: resumed at gate_1 (3 finished steps replayed)", "04:00:00  system  process restarted; picking up"];
     const [first, second] = restartsOf(lines);

@@ -15,7 +15,13 @@ export class ReplayMiss extends Error {
 }
 
 /** `delay(ms, recordedMs)`: `ms` is the recorded duration divided by `speed`; `recordedMs` is the duration as recorded. */
-export type ReplayOptions = { delay?: (ms: number, recordedMs: number) => Promise<void>; speed?: number; keyOf?: KeyOf };
+export type ReplayOptions = {
+  delay?: (ms: number, recordedMs: number) => Promise<void>;
+  speed?: number;
+  keyOf?: KeyOf;
+  /** A restart: records that began before this moment were already served by the process that died, so they count as consumed. */
+  from?: Date;
+};
 
 type Queue = { records: CallRecord[]; next: number };
 
@@ -23,10 +29,16 @@ function queueId(method: string, key: string): string {
   return `${method}\0${key}`;
 }
 
-function buildQueues(name: string, records: CallRecord[]): Map<string, Queue> {
+function skipped(rec: CallRecord, from: Date | undefined): boolean {
+  if (from === undefined) return false;
+  const t = Date.parse(rec.at);
+  return Number.isFinite(t) && t < from.getTime();
+}
+
+function buildQueues(name: string, records: CallRecord[], from?: Date): Map<string, Queue> {
   const queues = new Map<string, Queue>();
   for (const rec of records) {
-    if (rec.port !== name) continue;
+    if (rec.port !== name || skipped(rec, from)) continue;
     const id = queueId(rec.method, rec.argsKey);
     const q = queues.get(id) ?? { records: [], next: 0 };
     q.records.push(rec);
@@ -58,7 +70,7 @@ async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknow
 
 /** A port whose methods return previously recorded results, in the order the calls happened. */
 export function replaying<T extends object>(name: string, records: CallRecord[], opts: ReplayOptions = {}): T {
-  const queues = buildQueues(name, records);
+  const queues = buildQueues(name, records, opts.from);
   const take = (method: string, args: unknown[]): CallRecord => {
     const key = callKey(method, args, opts.keyOf);
     const q = queues.get(queueId(method, key));

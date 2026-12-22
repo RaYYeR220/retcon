@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { RunLog, nightId } from "../../src/durability/runlog.ts";
+import { RunLog, nightId, resumePoint } from "../../src/durability/runlog.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -34,6 +34,20 @@ describe("RunLog", () => {
     dirs.push(base);
     new RunLog(base, "n").line("r", "m");
     expect(readFileSync(path.join(base, "night-n.log"), "utf8")).toMatch(/^\d\d:\d\d:\d\d {2}r {12}m\n$/);
+  });
+});
+
+describe("resumePoint", () => {
+  it("is the time of the last whole line of the night's jsonl log, null without one", () => {
+    const base = mkdtempSync(path.join(os.tmpdir(), "retcon-log-"));
+    dirs.push(base);
+    expect(resumePoint(base, "n")).toBeNull();
+    writeFileSync(path.join(base, "night-n.jsonl"), "");
+    expect(resumePoint(base, "n")).toBeNull();
+    const log = new RunLog(base, "n", { now: () => new Date("2026-12-22T01:04:33.000Z") });
+    log.line("r", "m");
+    appendFileSync(path.join(base, "night-n.jsonl"), '{"at":"2026-12-22T');
+    expect(resumePoint(base, "n")?.toISOString()).toBe("2026-12-22T01:04:33.000Z");
   });
 });
 

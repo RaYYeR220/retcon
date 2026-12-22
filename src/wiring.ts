@@ -8,6 +8,7 @@ import { kubectlCluster } from "./adapters/kubectl.ts";
 import { existingRecords, jsonlSink, loadRecords, recording } from "./adapters/record.ts";
 import type { CallRecord, KeyOf } from "./adapters/record.ts";
 import { replaying } from "./adapters/replay.ts";
+import type { ReplayOptions as ReplayAdapterOptions } from "./adapters/replay.ts";
 import { sonarCloud } from "./adapters/sonarcloud.ts";
 import { tirionCoder } from "./adapters/tirion.ts";
 import type { RetconConfig } from "./config.ts";
@@ -22,7 +23,7 @@ import { SeenStore } from "./crew/seen.ts";
 import type { DriftCase, ResourceRef } from "./domain/types.ts";
 import { NightBudget, omegaLedgerFor } from "./durability/budget.ts";
 import { EffectsLedger } from "./durability/effects.ts";
-import { RunLog } from "./durability/runlog.ts";
+import { resumePoint, RunLog } from "./durability/runlog.ts";
 import type { ClockPort } from "./ports/clock.ts";
 import type { ClusterPort } from "./ports/cluster.ts";
 import type { CoderPort, CoderTask } from "./ports/coder.ts";
@@ -57,6 +58,8 @@ type Assembly = {
   clock: ClockPort;
   ports: Ports;
   investigator: (ctx: InvestigatorContext) => (c: DriftCase) => Promise<Finding>;
+  /** Where the startup lookups (HPA targets) are answered from; default the cluster port. */
+  startup?: ClusterPort;
 };
 
 function requireEnv(env: NodeJS.ProcessEnv, name: string, why: string): string {
@@ -71,7 +74,8 @@ async function assemble(a: Assembly): Promise<NightDeps> {
   const seen = new SeenStore(path.join(dir, "seen.json"));
   const budget = new NightBudget(path.join(dir, "budget.json"), cfg.budgetUsdPerNight, clock);
   const health = new HealthLog(path.join(dir, "health.jsonl"), () => clock.now());
-  const hpaTargets = (await Promise.all(cfg.namespaces.map((ns) => ports.cluster.hpaTargets(ns)))).flat();
+  const lookups = a.startup ?? ports.cluster;
+  const hpaTargets = (await Promise.all(cfg.namespaces.map((ns) => lookups.hpaTargets(ns)))).flat();
   const investigateFn = a.investigator({ cluster: ports.cluster, seen, health, hpaTargets, log, budget });
   return {
     ...ports,
@@ -218,14 +222,17 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
   const records = loadRecords(callsFile);
   const dir = opts.dir ?? path.join(cfg.runsDir, `replay-${night}`);
   if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
-  const clock = virtualClock(recordedWindow(records).start, pacingOf(opts));
-  const replayOpts = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed };
+  const resume = resumePoint(dir, night);
+  const clock = virtualClock(resume ?? recordedWindow(records).start, pacingOf(opts));
+  const replayOpts: ReplayAdapterOptions = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed, ...(resume ? { from: resume } : {}) };
   const port = <T extends object>(name: string, keyOf?: KeyOf): T => replaying<T>(name, records, keyOf ? { ...replayOpts, keyOf } : replayOpts);
+  // After a restart the startup lookups lie before the resume point: answer them from the whole recording, without moving the clock.
+  const startup = resume ? replaying<ClusterPort>("cluster", records) : undefined;
   const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder", CODER_KEY) };
   const investigator = () => {
     const recorded = port<InvestigatorPort>("investigator");
     return (c: DriftCase) => recorded.investigate(c.caseId);
   };
-  const deps = await assemble({ cfg, night, dir, clock, ports, investigator });
+  const deps = await assemble({ cfg, night, dir, clock, ports, investigator, ...(startup ? { startup } : {}) });
   return { ...deps, recordedEnd: lastRecordedAt(records) };
 }

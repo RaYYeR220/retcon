@@ -101,6 +101,16 @@ describe("replaying", () => {
     expect(seen).toEqual(["p1-a", "p1-b", "p1-c", "p2-a", "p2-b", "p2-c"]);
   });
 
+  it("skips every record before `from`, counting it as consumed", async () => {
+    const rec = (at: string, result: string): CallRecord => ({ port: "p", method: "m", argsKey: "[]", seq: 0, at, ok: true, result, durationMs: 0 });
+    const records = [rec("2026-01-01T01:00:00Z", "a"), rec("2026-01-01T02:00:00Z", "b"), rec("2026-01-01T03:00:00Z", "c")];
+    const replay = replaying<{ m(): Promise<string> }>("p", records, { from: new Date("2026-01-01T02:00:00Z") });
+    expect(await replay.m()).toBe("b");
+    expect(await replay.m()).toBe("c");
+    expect(() => replay.m()).toThrow(ReplayMiss);
+    expect(() => replaying<{ m(): Promise<string> }>("p", records, { from: new Date("2026-01-02T00:00:00Z") }).m()).toThrow(ReplayMiss);
+  });
+
   it("breaks a tie in time by seq", async () => {
     const rec = (seq: number, result: string): CallRecord => ({ port: "p", method: "m", argsKey: "[]", seq, at: "2026-01-01T01:00:00Z", ok: true, result, durationMs: 0 });
     const replay = replaying<{ m(): Promise<string> }>("p", [rec(1, "b"), rec(0, "a")]);
