@@ -213,8 +213,8 @@ function timelineOf(lines: LogLine[], all: Outcome[], health: Record<string, unk
 }
 
 /** Everything the morning report says, read only from `runs/<night>/`. */
-export function nightFacts(runsDir: string, night: string): Facts {
-  const dir = path.join(runsDir, night);
+export function nightFacts(runsDir: string, night: string, nightDir?: string): Facts {
+  const dir = nightDir ?? path.join(runsDir, night);
   const rows = readJsonLines(path.join(dir, `night-${night}.jsonl`));
   const lines = logLines(path.join(dir, `night-${night}.jsonl`));
   const all = withClassifications(lastPerCase(readJsonLines(path.join(dir, "outcomes.jsonl"))), rows);

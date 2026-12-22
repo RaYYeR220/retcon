@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import path from "node:path";
 import { runDueOmegaDurableTaskSchedules } from "@future-agi/omega-core";
 import type { OmegaDurableTaskSchedule, SqliteWorkflowRunStore } from "@future-agi/omega-core";
+import { ReplayExhausted } from "../adapters/replay.ts";
 import type { DriftCase } from "../domain/types.ts";
 import { clockOf, nightId } from "../durability/runlog.ts";
 import type { SonarPort } from "../ports/sonar.ts";
@@ -122,7 +123,7 @@ class HealthWatch {
       const live = await cluster.listLive(namespaces, ["Deployment"]);
       this.refs = live.filter((o) => o.kind === "Deployment").map((o) => ({ apiVersion: String(o.apiVersion), kind: "Deployment", namespace: String(o.metadata?.namespace), name: String(o.metadata?.name) }));
     } catch (error) {
-      log.line("system", `health: could not list deployments: ${messageOf(error)}`);
+      if (!(error instanceof ReplayExhausted)) log.line("system", `health: could not list deployments: ${messageOf(error)}`);
     }
     await this.sample();
   }
@@ -145,7 +146,9 @@ class HealthWatch {
       const t = o.lastTermination;
       if (t) log.line("watchman", `${o.ref.name}: pod ${o.pod} ${t.reason} at ${clockOf(t.finishedAt)} (restarts ${o.restarts})`);
     };
-    const onError = (ref: ResourceRef, error: unknown): void => log.line("system", `health: ${ref.name}: ${messageOf(error)}`);
+    const onError = (ref: ResourceRef, error: unknown): void => {
+      if (!(error instanceof ReplayExhausted)) log.line("system", `health: ${ref.name}: ${messageOf(error)}`);
+    };
     await sampleHealth(cluster, this.refs ?? [], health, () => clock.now(), { onTermination, onError });
   }
 }
@@ -156,6 +159,7 @@ async function guardedTick(deps: NightDeps, sessionId: string, watch: HealthWatc
     const done = await tickOnce(deps, sessionId);
     return { cases: done.cases.length, delivered: done.delivered.length };
   } catch (error) {
+    if (error instanceof ReplayExhausted) return { recordingEnded: true };
     deps.log.line("system", `watch tick failed: ${messageOf(error)}`);
     return { failed: messageOf(error) };
   }

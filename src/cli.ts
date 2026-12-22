@@ -11,7 +11,7 @@ import type { NightDeps } from "./crew/night.ts";
 import { formatStatus, nightStatus } from "./crew/status.ts";
 import { nightId, RunLog } from "./durability/runlog.ts";
 import { endOfNight } from "./crew/editor.ts";
-import { liveDeps, recordedWindow, replayDeps, reportDeps } from "./wiring.ts";
+import { liveDeps, recordedWindow, replayDeps, replayReport, reportDeps } from "./wiring.ts";
 import type { ReplayOptions } from "./wiring.ts";
 import { loadRecords } from "./adapters/record.ts";
 import { latestFixtures, serveDemo } from "./demo/server.ts";
@@ -151,6 +151,7 @@ async function replayCommand(argv: string[]): Promise<number> {
   const speed = Number(values.speed ?? 600);
   const dir = values["runs-dir"];
   const deps = await replayDeps(cfg, callsFile, night, { speed, ...paceOptions(values), ...(dir === undefined ? {} : { dir }) });
+  deps.onNightEnd = (id) => replayReport(deps, id);
   try {
     const until = new Date(window.end.getTime() + cfg.tickSeconds * 1000);
     const done = await runNight({ until, tickSeconds: cfg.tickSeconds, leaseMs: 30 * 60_000, night }, deps);

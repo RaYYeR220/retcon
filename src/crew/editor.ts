@@ -126,15 +126,19 @@ export async function writeReport(facts: Facts, deps: { model: ModelProvider | n
   return assemble(facts, prose, true);
 }
 
-type PublishDeps = { githost: GitHostPort; runsDir: string; discordWebhook?: string; fetchImpl?: typeof fetch; ledger: EffectsLedger };
+type PublishDeps = { githost: GitHostPort; runsDir: string; nightDir?: string; discordWebhook?: string; fetchImpl?: typeof fetch; ledger: EffectsLedger };
 
-function writeFiles(night: string, md: string, html: string, runsDir: string): string[] {
-  const dir = path.join(runsDir, night);
+function writeFiles(md: string, html: string, dir: string): string[] {
   mkdirSync(dir, { recursive: true });
   const files = [path.join(dir, "report.md"), path.join(dir, "report.html")];
   writeFileSync(files[0] as string, md);
   writeFileSync(files[1] as string, html);
   return files;
+}
+
+/** `<runsDir>/<night>`, unless the night's files live somewhere else. */
+function nightDirOf(night: string, deps: { runsDir: string; nightDir?: string }): string {
+  return deps.nightDir ?? path.join(deps.runsDir, night);
 }
 
 async function postDiscord(night: string, md: string, deps: PublishDeps & { discordWebhook: string }): Promise<void> {
@@ -147,18 +151,21 @@ async function postDiscord(night: string, md: string, deps: PublishDeps & { disc
 }
 
 export async function publishReport(night: string, md: string, html: string, deps: PublishDeps): Promise<{ issueUrl: string | null; files: string[] }> {
-  const files = writeFiles(night, md, html, deps.runsDir);
+  const files = writeFiles(md, html, nightDirOf(night, deps));
   const issue = await deps.ledger.once(`report-issue:${night}`, "issue", () => deps.githost.createIssue(`Night shift report — ${night}`, md));
   if (deps.discordWebhook) await postDiscord(night, md, { ...deps, discordWebhook: deps.discordWebhook });
   return { issueUrl: issue.value, files };
 }
 
-type EndDeps = { runsDir: string; githost: GitHostPort; model: ModelProvider | null; log: RunLog; ledger: EffectsLedger; discordWebhook?: string; publish: boolean };
+type EndDeps = { runsDir: string; nightDir?: string; githost: GitHostPort; model: ModelProvider | null; log: RunLog; ledger: EffectsLedger; discordWebhook?: string; publish: boolean };
 
 export async function endOfNight(night: string, deps: EndDeps): Promise<{ markdown: string; issueUrl: string | null }> {
-  const facts = nightFacts(deps.runsDir, night);
+  const facts = nightFacts(deps.runsDir, night, deps.nightDir);
   const report = await writeReport(facts, { model: deps.model, log: deps.log });
-  if (!deps.publish) return { markdown: report.markdown, issueUrl: null };
+  if (!deps.publish) {
+    writeFiles(report.markdown, report.html, nightDirOf(night, deps));
+    return { markdown: report.markdown, issueUrl: null };
+  }
   const published = await publishReport(night, report.markdown, report.html, deps);
   deps.log.line("editor", `report for ${night} written${published.issueUrl ? `, issue ${published.issueUrl}` : ""}`);
   return { markdown: report.markdown, issueUrl: published.issueUrl };

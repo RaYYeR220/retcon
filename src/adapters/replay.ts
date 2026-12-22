@@ -14,6 +14,14 @@ export class ReplayMiss extends Error {
   }
 }
 
+/** A call the recording has no more answers for, made after the recording's last call to that method: the recording simply ended. */
+export class ReplayExhausted extends ReplayMiss {
+  constructor(port: string, method: string, argsKey: string) {
+    super(port, method, argsKey);
+    this.name = "ReplayExhausted";
+  }
+}
+
 /** `delay(ms, recordedMs)`: `ms` is the recorded duration divided by `speed`; `recordedMs` is the duration as recorded. */
 export type ReplayOptions = {
   delay?: (ms: number, recordedMs: number) => Promise<void>;
@@ -21,6 +29,8 @@ export type ReplayOptions = {
   keyOf?: KeyOf;
   /** A restart: records that began before this moment were already served by the process that died, so they count as consumed. */
   from?: Date;
+  /** The replay's own (virtual) time: with it, a call past the last record of its method is `ReplayExhausted`, not a plain miss. */
+  now?: () => Date;
 };
 
 type Queue = { records: CallRecord[]; next: number };
@@ -68,14 +78,30 @@ async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknow
   return settle(rec);
 }
 
+/** When each method of the port was last called in the whole recording, as epoch ms. */
+function lastCallOf(name: string, records: CallRecord[]): Map<string, number> {
+  const last = new Map<string, number>();
+  for (const rec of records) {
+    if (rec.port !== name) continue;
+    last.set(rec.method, Math.max(last.get(rec.method) ?? Number.NEGATIVE_INFINITY, instant(rec)));
+  }
+  return last;
+}
+
 /** A port whose methods return previously recorded results, in the order the calls happened. */
 export function replaying<T extends object>(name: string, records: CallRecord[], opts: ReplayOptions = {}): T {
   const queues = buildQueues(name, records, opts.from);
+  const lastCall = lastCallOf(name, records);
+  const missFor = (method: string, key: string): ReplayMiss => {
+    const last = lastCall.get(method);
+    const ended = last !== undefined && opts.now !== undefined && opts.now().getTime() > last;
+    return ended ? new ReplayExhausted(name, method, key) : new ReplayMiss(name, method, key);
+  };
   const take = (method: string, args: unknown[]): CallRecord => {
     const key = callKey(method, args, opts.keyOf);
     const q = queues.get(queueId(method, key));
     const rec = q?.records[q.next];
-    if (!q || !rec) throw new ReplayMiss(name, method, key);
+    if (!q || !rec) throw missFor(method, key);
     q.next += 1;
     return rec;
   };

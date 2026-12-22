@@ -217,6 +217,12 @@ export function lastRecordedAt(records: CallRecord[]): Date {
   return starts.length > 0 ? new Date(Math.max(...starts)) : recordedWindow(records).start;
 }
 
+/** The morning report of a replayed night: template prose, written beside the night's own files, no issue and no Discord. */
+export async function replayReport(deps: NightDeps, night: string): Promise<void> {
+  const { githost, log, ledger, runsDir } = deps;
+  await endOfNight(night, { runsDir: path.dirname(runsDir), nightDir: runsDir, githost, model: null, log, ledger, publish: false });
+}
+
 /** The same dependencies, answered from a recorded night; no cluster, GitHub, SonarQube or model is touched. */
 export async function replayDeps(cfg: RetconConfig, callsFile: string, night: string, opts: ReplayOptions): Promise<NightDeps> {
   const records = loadRecords(callsFile);
@@ -224,7 +230,7 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
   if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
   const resume = resumePoint(dir, night);
   const clock = virtualClock(resume ?? recordedWindow(records).start, pacingOf(opts));
-  const replayOpts: ReplayAdapterOptions = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed, ...(resume ? { from: resume } : {}) };
+  const replayOpts: ReplayAdapterOptions = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed, now: () => clock.now(), ...(resume ? { from: resume } : {}) };
   const port = <T extends object>(name: string, keyOf?: KeyOf): T => replaying<T>(name, records, keyOf ? { ...replayOpts, keyOf } : replayOpts);
   // After a restart the startup lookups lie before the resume point: answer them from the whole recording, without moving the clock.
   const startup = resume ? replaying<ClusterPort>("cluster", records) : undefined;

@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { argsKey, existingRecords, jsonlSink, loadRecords, recording } from "../../src/adapters/record.ts";
 import type { CallRecord } from "../../src/adapters/record.ts";
-import { ReplayMiss, replaying } from "../../src/adapters/replay.ts";
+import { ReplayExhausted, ReplayMiss, replaying } from "../../src/adapters/replay.ts";
 
 class FakePort {
   label = "fake";
@@ -144,6 +144,20 @@ describe("replaying", () => {
       expect((e as ReplayMiss).argsKey).toBe(argsKey(["zzz"]));
     }
     expect(() => replaying<FakePort>("other", recs).next("a")).toThrow(ReplayMiss);
+  });
+
+  it("throws ReplayExhausted only once its clock is past the method's last record", () => {
+    const rec = (at: string): CallRecord => ({ port: "p", method: "m", argsKey: "[]", seq: 0, at, ok: true, result: 1, durationMs: 0, sync: true });
+    const records = [rec("2026-01-01T01:00:00Z")];
+    let now = new Date("2026-01-01T01:00:00Z");
+    const replay = replaying<{ m(): number; other(): number }>("p", records, { now: () => now });
+    expect(replay.m()).toBe(1);
+    expect(() => replay.m()).toThrow(ReplayMiss);
+    expect(() => replay.m()).not.toThrow(ReplayExhausted);
+    now = new Date("2026-01-01T01:00:01Z");
+    expect(() => replay.m()).toThrow(ReplayExhausted);
+    expect(() => replay.other()).toThrow(ReplayMiss);
+    expect(() => replay.other()).not.toThrow(ReplayExhausted);
   });
 
   it("replays errors as rejections, or sync throws for sync records", async () => {

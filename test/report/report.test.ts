@@ -238,8 +238,11 @@ describe("endOfNight", () => {
   it("builds, writes and publishes the report", async () => {
     const githost = fakeGithost();
     const ledger = new EffectsLedger(path.join(dir, "effects.jsonl"));
-    const out = await endOfNight(NIGHT, { runsDir: FIXTURES, githost, model: null, log: logIn(), ledger, publish: false });
+    cpSync(FIXTURES, path.join(dir, "runs"), { recursive: true });
+    const out = await endOfNight(NIGHT, { runsDir: path.join(dir, "runs"), githost, model: null, log: logIn(), ledger, publish: false });
     expect(out.issueUrl).toBeNull();
+    expect(readFileSync(path.join(dir, "runs", NIGHT, "report.md"), "utf8")).toBe(out.markdown);
+    expect(readFileSync(path.join(dir, "runs", NIGHT, "report.html"), "utf8")).toContain("<");
     expect(out.markdown).toContain("# Night shift report — 2026-12-20");
     expect(githost.issues).toHaveLength(0);
   });
