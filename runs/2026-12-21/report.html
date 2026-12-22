@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night shift report — 2026-12-21</title><style>
+:root{--accent:#3b5bdb;--ink:#1c2230;--muted:#5c6577;--line:#e3e6ec}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 1rem}
+h2{font-size:1.05rem;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--accent)}
+.counts{margin:0 0 1.5rem;padding:.6rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+p{margin:0 0 1rem}
+ul{list-style:none;margin:0;padding:0}
+li{padding:.6rem 0;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+.sub{color:var(--muted);font-size:.94rem;overflow-wrap:anywhere}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+</style></head><body><main>
+<h1>Night shift report — 2026-12-21</h1>
+<div class="counts">kept 0 · put back 3 · ignored 3 · needs you 3</div>
+<p>Deployment/emailservice needs you first. Someone scaled it manually to 3 at 01:54:38, and new pods then failed probes at 01:54:47-50. Decide whether to keep 3 or revert to Git&#39;s default of 1, and find out who scaled it. Also decide on Deployment/cartservice, where the quality gate failed after 1 round, and on Deployment/netshoot, which runs in the cluster but not in Git. Shippingservice, paymentservice and adservice were put back for security problems. The process restarted at 03:15.</p>
+<section><h2>What went wrong</h2><ul><li><div>Deployment/cartservice escalated: the quality gate did not pass after 1 round</div></li><li><div>Deployment/emailservice escalated: No OOMKilled or crash terminations before or after the change; health history is empty. Scale-up 1→3 at 01:54:38 has no evidence of fixing a problem. New pods then failed readiness and liveness probes (01:54:47-50), which may indicate a live issue. The change time and operator are unknown. A person should confirm who scaled, why, and whether the probe timeouts are load-related.</div></li><li><div>Deployment/netshoot escalated: Deployment netshoot exists in the cluster but not in Git; a person decides</div></li><li><div>round 1: gate NONE</div></li><li><div>process restarted at 03:15 (it stopped at 03:15)</div></li></ul></section>
+<section><h2>Needs you</h2><ul><li><div><strong>Deployment/cartservice</strong>: the quality gate did not pass after 1 round.</div><div class="sub">Check: the live Deployment against Git</div></li><li><div><strong>Deployment/emailservice</strong>: No OOMKilled or crash terminations before or after the change; health history is empty. Scale-up 1→3 at 01:54:38 has no evidence of fixing a problem. New pods then failed readiness and liveness probes (01:54:47-50), which may indicate a live issue. The change time and operator are unknown. A person should confirm who scaled, why, and whether the probe timeouts are load-related..</div><div class="sub">Check: the live Deployment against Git</div></li><li><div><strong>Deployment/netshoot</strong>: Deployment netshoot exists in the cluster but not in Git; a person decides.</div><div class="sub">Check: the live Deployment against Git</div></li></ul></section>
+<section><h2>Put back (reverted to Git)</h2><ul><li><div><strong>Deployment/shippingservice</strong>: live change put back to Git. Why: allowPrivilegeEscalation: true on container server; privileged: true on container server</div><div class="sub">verify: healthy (converged to Git; healthy; restarts 0 → 0)</div></li><li><div><strong>Deployment/paymentservice</strong>: live change put back to Git. Why: env STRIPE_API_KEY holds a literal secret</div><div class="sub">verify: healthy (converged to Git; healthy; restarts 0 → 0)</div></li><li><div><strong>Deployment/adservice</strong>: live change put back to Git. Why: hostPath on volume hostlogs; hostPath on volume hostlogs</div><div class="sub">verify: healthy (converged to Git; healthy; restarts 0 → 0)</div></li></ul></section>
+<section><h2>Ignored</h2><ul><li><div>Deployment/frontend (every change is owned by kube-controller-manager): seen 11 times, 01:35–02:25</div></li><li><div>Deployment/frontend (every change is owned by kube-controller-manager): seen 53 times, 02:30–07:58</div></li><li><div>Deployment/frontend (every change is owned by kube-controller-manager): seen 13 times, 04:47–05:47</div></li></ul></section>
+<section><h2>Restarts</h2><ul><li><div>03:15 process stopped. 03:15 picked up again; nothing was in flight.</div></li></ul></section>
+<section><h2>Cost</h2><ul><li><div>Coder: 1 run (0 ok), 33589 input and 286 output tokens, $0.05.</div></li><li><div>Budget: $0.06 of $8.00 used.</div></li></ul></section>
+</main></body></html>

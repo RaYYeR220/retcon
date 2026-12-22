@@ -1,6 +1,10 @@
 node_modules/
 coverage/
-runs/
+runs/**/runs.sqlite*
+runs/**/journal/
+runs/**/calls.jsonl
+runs/**/mailbox.json
+runs/**/tirion/*.prompt.md
 .env
 *.sqlite
 *.sqlite-*
