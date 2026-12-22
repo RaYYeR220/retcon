@@ -27,7 +27,7 @@ export const DEFAULTS: RetconConfig = {
   namespaces: ["boutique"],
   argo: { namespace: "argocd", app: "boutique" },
   sonar: { host: "https://sonarcloud.io", mcpUrl: "https://api.sonarcloud.io/mcp", org: "", projectKey: "" },
-  models: { baseUrl: "https://inference-api.nousresearch.com/v1", agent: "anthropic/claude-haiku-5.5" },
+  models: { baseUrl: "https://inference-api.nousresearch.com/v1", agent: "anthropic/claude-sonnet-5.5" },
   tirion: { bin: "tirion", model: null, maxModelRequests: 40, timeoutSec: 900 },
   budgetUsdPerNight: 8,
   tickSeconds: 300,
