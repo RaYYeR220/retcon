@@ -3,7 +3,7 @@ import path from "node:path";
 import { runDueOmegaDurableTaskSchedules } from "@future-agi/omega-core";
 import type { OmegaDurableTaskSchedule, SqliteWorkflowRunStore } from "@future-agi/omega-core";
 import type { DriftCase } from "../domain/types.ts";
-import { nightId } from "../durability/runlog.ts";
+import { clockOf, nightId } from "../durability/runlog.ts";
 import type { SonarPort } from "../ports/sonar.ts";
 import { runCase } from "./case-workflow.ts";
 import type { CrewDeps, Outcome } from "./case-workflow.ts";
@@ -32,7 +32,6 @@ const WORKER_ID = "night-worker";
 const SCHEDULE_ID = "watch";
 const TASK_ID = "watch-tick";
 
-const pad2 = (n: number): string => String(n).padStart(2, "0");
 const messageOf = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** The next local time of day `HH:MM` strictly after `now`. */
@@ -43,6 +42,23 @@ export function nextTimeOfDay(now: Date, hhmm: string): Date {
   at.setHours(Number(parts[1]), Number(parts[2]), 0, 0);
   if (at.getTime() <= now.getTime()) at.setDate(at.getDate() + 1);
   return at;
+}
+
+const RESUME_AT = "18:00";
+
+export type ShiftPlan = { until: Date } | { over: string };
+
+/** When the shift should end, or why it must not start: between the `--until` time and 18:00 the night is already over. */
+export function planShift(now: Date, until: string): ShiftPlan {
+  const next = nextTimeOfDay(now, until);
+  const end = new Date(now);
+  end.setHours(next.getHours(), next.getMinutes(), 0, 0);
+  const resume = new Date(now);
+  const [rh, rm] = RESUME_AT.split(":").map(Number);
+  resume.setHours(rh ?? 0, rm ?? 0, 0, 0);
+  const endedThisMorning = now.getTime() >= end.getTime() && now.getTime() < resume.getTime();
+  if (!endedThisMorning) return { until: next };
+  return { over: `the shift ended at ${clockOf(end, false)}; not starting a new one before ${RESUME_AT}` };
 }
 
 function readLastRun(file: string): string | undefined {
@@ -86,10 +102,6 @@ export function tickOnce(deps: NightDeps, sessionId: string): Promise<WatchResul
   return watchTick({ cluster, githost, mailbox, seen, log, namespaces, sessionId, now: () => deps.clock.now() });
 }
 
-const clockTime = (iso: string): string => {
-  const d = new Date(iso);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-};
 
 /** The night's health sampling: the Deployments to watch (listed once per drift tick) and when they were last sampled. */
 class HealthWatch {
@@ -129,7 +141,7 @@ class HealthWatch {
     this.lastAt = clock.now().getTime();
     const onTermination = (o: HealthObservation): void => {
       const t = o.lastTermination;
-      if (t) log.line("watchman", `${o.ref.name}: pod ${o.pod} ${t.reason} at ${clockTime(t.finishedAt)} (restarts ${o.restarts})`);
+      if (t) log.line("watchman", `${o.ref.name}: pod ${o.pod} ${t.reason} at ${clockOf(t.finishedAt)} (restarts ${o.restarts})`);
     };
     const onError = (ref: ResourceRef, error: unknown): void => log.line("system", `health: ${ref.name}: ${messageOf(error)}`);
     await sampleHealth(cluster, this.refs ?? [], health, () => clock.now(), { onTermination, onError });
@@ -219,18 +231,27 @@ async function shiftLoop(opts: NightOptions, deps: NightDeps, sessionId: string,
   }
 }
 
+/** The end of the night never throws: a failed publish is logged, and a restart would only start a second night. */
+async function closeNight(deps: NightDeps, night: string): Promise<void> {
+  try {
+    await deps.onNightEnd?.(night);
+  } catch (error) {
+    deps.log.line("editor", `could not publish the report: ${messageOf(error)}`);
+  }
+}
+
 /** One night shift: tick on a schedule, work the delivered cases one at a time, stop at `until`. */
 export async function runNight(opts: NightOptions, deps: NightDeps): Promise<{ night: string; outcomes: Outcome[] }> {
   const night = opts.night ?? nightId(deps.clock.now());
   process.env.OMEGA_TOOL_JOURNAL_DIR = path.join(deps.runsDir, "journal");
   const restarted = existsSync(path.join(deps.runsDir, `night-${night}.log`));
   const sessionId = await deps.mailbox.open(night);
-  deps.log.line("system", `night shift ${night} started, until ${pad2(opts.until.getHours())}:${pad2(opts.until.getMinutes())}`);
+  deps.log.line("system", `night shift ${night} started, until ${clockOf(opts.until, false)}`);
   if (restarted) deps.log.line("system", "process restarted; picking up");
   const outcomes: Outcome[] = [];
   await resumeInFlight(deps, sessionId, outcomes);
   await shiftLoop(opts, deps, sessionId, outcomes);
   deps.log.line("system", "shift over");
-  await deps.onNightEnd?.(night);
+  await closeNight(deps, night);
   return { night, outcomes };
 }

@@ -1,5 +1,6 @@
 import { buildCases, WATCHED_KINDS } from "../domain/cases.ts";
 import type { DriftCase } from "../domain/types.ts";
+import { clockOf } from "../durability/runlog.ts";
 import type { RunLog } from "../durability/runlog.ts";
 import type { ClusterPort } from "../ports/cluster.ts";
 import type { GitHostPort } from "../ports/githost.ts";
@@ -47,7 +48,7 @@ async function handleCase(d: WatchDeps, c: DriftCase, now: string, out: WatchRes
   }
   out.repeats.push(c.caseId);
   if (before && dueForReminder(before, entry)) {
-    d.log.line("watchman", `case ${c.caseId} still drifting since ${entry.firstSeen}`, { caseId: c.caseId });
+    d.log.line("watchman", `case ${c.caseId} still drifting since ${clockOf(entry.firstSeen, false)}`, { caseId: c.caseId });
   }
 }
 

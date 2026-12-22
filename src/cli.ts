@@ -6,10 +6,10 @@ import { closeFutureAgiTracing } from "@future-agi/omega-core";
 import { loadConfig } from "./config.ts";
 import type { RetconConfig } from "./config.ts";
 import { CaseMailbox } from "./crew/mailbox.ts";
-import { nextTimeOfDay, runNight, settleCase, tickOnce } from "./crew/night.ts";
+import { planShift, runNight, settleCase, tickOnce } from "./crew/night.ts";
 import type { NightDeps } from "./crew/night.ts";
 import { formatStatus, nightStatus } from "./crew/status.ts";
-import { nightId } from "./durability/runlog.ts";
+import { nightId, RunLog } from "./durability/runlog.ts";
 import { endOfNight } from "./crew/editor.ts";
 import { liveDeps, recordedWindow, replayDeps, reportDeps } from "./wiring.ts";
 import { loadRecords } from "./adapters/record.ts";
@@ -70,7 +70,13 @@ async function nightCommand(argv: string[]): Promise<number> {
   const cfg = config(values);
   const now = new Date();
   const night = values.night ?? nightId(now);
-  const until = nextTimeOfDay(now, values.until ?? "07:00");
+  const plan = planShift(now, values.until ?? "07:00");
+  if ("over" in plan) {
+    new RunLog(path.join(cfg.runsDir, night), night).line("system", plan.over);
+    console.log(plan.over);
+    return 0;
+  }
+  const { until } = plan;
   const deps = await liveDeps(cfg, night);
   deps.onNightEnd = (id) => report(cfg, id, true).then(() => undefined);
   try {

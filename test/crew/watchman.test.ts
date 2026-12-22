@@ -120,7 +120,10 @@ describe("watchTick", () => {
     clock = new Date("2026-12-21T23:20:00Z");
     await watchTick(deps);
     const text = readFileSync(path.join(dir, "logs", `night-${NIGHT}.log`), "utf8");
-    expect(text.match(/still drifting since 2026-12-21T22:00:00.000Z/g)).toHaveLength(6);
+    const first = new Date("2026-12-21T22:00:00Z");
+    const local = `${String(first.getHours()).padStart(2, "0")}:${String(first.getMinutes()).padStart(2, "0")}`;
+    expect(text.match(new RegExp(`still drifting since ${local}$`, "gm"))).toHaveLength(6);
+    expect(text).not.toMatch(/\d{4}-\d\d-\d\dT/);
   });
 
   it("reports a case as resolved once live matches Git again", async () => {

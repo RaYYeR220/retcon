@@ -68,6 +68,7 @@ describe("awaitGate", () => {
     expect(clock.elapsed()).toBe(3 * 20_000);
     const text = logText(dir);
     expect(text.match(/waiting for SonarQube analysis/g)).toHaveLength(1);
+    expect(text).toContain("gatekeeper   PR #12 @ a1b2c3d: waiting for SonarQube analysis");
     expect(text).toContain("gatekeeper   PR #12 @ a1b2c3d: gate OK + validate SUCCESS");
   });
 

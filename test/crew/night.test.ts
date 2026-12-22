@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { nextTimeOfDay, runNight, tickOnce } from "../../src/crew/night.ts";
+import { nextTimeOfDay, planShift, runNight, tickOnce } from "../../src/crew/night.ts";
 import type { NightDeps } from "../../src/crew/night.ts";
 import { finding, makeRig } from "../support/rig.ts";
 import { fakeClock, tmpDir } from "./fakes.ts";
@@ -119,6 +119,55 @@ describe("runNight", () => {
     expect(result.outcomes).toHaveLength(5);
     expect(logOf(dir)).toContain("failed: ");
   }, SLOW_MS);
+});
+
+describe("runNight end of night", () => {
+  it("logs a failing publish, still says the shift is over and returns normally", async () => {
+    const dir = tmpDir("retcon-night-end-");
+    const { deps, clock } = await rig(dir);
+    deps.onNightEnd = async () => {
+      throw new Error("GitHub said 502");
+    };
+    const result = await runNight(opts(clock.now(), 1), deps);
+    expect(result.night).toBe(NIGHT);
+    const text = logOf(dir);
+    expect(text).toMatch(/editor\s+could not publish the report: GitHub said 502/);
+    expect(text.indexOf("shift over")).toBeGreaterThan(-1);
+    expect(text.indexOf("shift over")).toBeLessThan(text.indexOf("could not publish"));
+  }, SLOW_MS);
+
+  it("logs the message of a thrown non-Error too", async () => {
+    const dir = tmpDir("retcon-night-end-");
+    const { deps, clock } = await rig(dir);
+    deps.onNightEnd = () => Promise.reject("plain text");
+    await runNight(opts(clock.now(), 1), deps);
+    expect(logOf(dir)).toContain("could not publish the report: plain text");
+  }, SLOW_MS);
+});
+
+describe("planShift", () => {
+  it("refuses to start between the end time and 18:00", () => {
+    const plan = planShift(new Date(2026, 11, 22, 8, 5, 0), "08:00");
+    expect(plan).toEqual({ over: "the shift ended at 08:00; not starting a new one before 18:00" });
+    expect(planShift(new Date(2026, 11, 22, 8, 0, 0), "08:00")).toHaveProperty("over");
+    expect(planShift(new Date(2026, 11, 22, 17, 59, 0), "08:00")).toHaveProperty("over");
+  });
+
+  it("schedules the next end time otherwise", () => {
+    expect(planShift(new Date(2026, 11, 22, 18, 0, 0), "08:00")).toEqual({ until: new Date(2026, 11, 23, 8, 0, 0) });
+    expect(planShift(new Date(2026, 11, 21, 22, 0, 0), "08:00")).toEqual({ until: new Date(2026, 11, 22, 8, 0, 0) });
+    expect(planShift(new Date(2026, 11, 22, 0, 30, 0), "08:00")).toEqual({ until: new Date(2026, 11, 22, 8, 0, 0) });
+    expect(planShift(new Date(2026, 11, 22, 7, 59, 0), "08:00")).toEqual({ until: new Date(2026, 11, 22, 8, 0, 0) });
+  });
+
+  it("handles month ends", () => {
+    expect(planShift(new Date(2026, 0, 31, 22, 0, 0), "08:00")).toEqual({ until: new Date(2026, 1, 1, 8, 0, 0) });
+    expect(planShift(new Date(2026, 0, 31, 8, 5, 0), "08:00")).toHaveProperty("over");
+  });
+
+  it("rejects text that is not HH:MM", () => {
+    expect(() => planShift(new Date(), "soon")).toThrow(/HH:MM/);
+  });
 });
 
 describe("nextTimeOfDay", () => {

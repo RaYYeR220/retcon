@@ -9,6 +9,13 @@ export function nightId(d: Date): string {
   return `${start.getFullYear()}-${pad2(start.getMonth() + 1)}-${pad2(start.getDate())}`;
 }
 
+/** Local `HH:MM:SS` (or `HH:MM`) of a moment, the way the human log prints every time. */
+export function clockOf(when: Date | string, withSeconds = true): string {
+  const d = typeof when === "string" ? new Date(when) : when;
+  const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return withSeconds ? `${hm}:${pad2(d.getSeconds())}` : hm;
+}
+
 const SYSTEM_CLOCK = { now: () => new Date() };
 
 /** Human log (`night-<id>.log`) and structured log (`night-<id>.jsonl`) for one night. */
@@ -26,8 +33,7 @@ export class RunLog {
 
   line(role: string, message: string, data: Record<string, unknown> = {}): void {
     const now = this.clock.now();
-    const time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-    appendFileSync(this.textFile, `${time}  ${role.padEnd(11)}  ${message}\n`);
+    appendFileSync(this.textFile, `${clockOf(now)}  ${role.padEnd(11)}  ${message}\n`);
     appendFileSync(this.jsonFile, `${JSON.stringify({ at: now.toISOString(), role, message, ...data })}\n`);
   }
 }
