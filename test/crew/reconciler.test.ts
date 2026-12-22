@@ -57,7 +57,7 @@ describe("revertOps", () => {
     const c = caseFor("emailservice");
     expect(c.changes.map((x) => x.path)).toEqual(["spec.replicas"]);
     expect(revertOps(desiredFor("emailservice"), liveFor("emailservice"), c, [hpa("emailservice")])).toEqual([]);
-    expect(revertOps(desiredFor("emailservice"), liveFor("emailservice"), c)).toEqual([{ op: "remove", path: "/spec/replicas" }]);
+    expect(revertOps(desiredFor("emailservice"), liveFor("emailservice"), c)).toEqual([{ op: "replace", path: "/spec/replicas", value: 1 }]);
   });
 
   it("adds back a removed field, creating missing parents, and escapes pointer characters", () => {

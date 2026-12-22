@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -147,6 +147,26 @@ describe("watchTick", () => {
     const text = readFileSync(path.join(dir, "logs", `night-${NIGHT}.log`), "utf8");
     expect(text).toContain(`case ${cart.caseId} resolved (live matches Git again)`);
   });
+
+  it("delivers a drift that comes back after it resolved as a new episode, but not an unresolved one", async () => {
+    const first = await watchTick(deps);
+    const cart = first.cases.find((c) => c.ref.name === "cartservice")!;
+    const drifted = live;
+    live = live.map((o) => (o.kind === "Deployment" && o.metadata.name === "cartservice" ? matchingLive(o) : o));
+    clock = new Date("2026-12-21T22:10:00Z");
+    await watchTick(deps);
+    live = drifted;
+    clock = new Date("2026-12-21T22:20:00Z");
+    const third = await watchTick(deps);
+    expect(third.delivered).toEqual([`${cart.caseId}-e2`]);
+    expect(await deps.mailbox.pending(deps.sessionId)).toBe(7);
+    expect(await deps.mailbox.caseById(deps.sessionId, `${cart.caseId}-e2`)).toMatchObject({ caseId: `${cart.caseId}-e2`, ref: cart.ref });
+    clock = new Date("2026-12-21T22:30:00Z");
+    const fourth = await watchTick(deps);
+    expect(fourth.delivered).toEqual([]);
+    expect(fourth.repeats).toContain(cart.caseId);
+    expect(deps.seen.get(cart.caseId)).toMatchObject({ episode: 2, delivered: true });
+  });
 });
 
 function matchingLive(obj: Record<string, any>): Record<string, any> {
@@ -167,6 +187,20 @@ describe("SeenStore", () => {
     const again = b.upsert(c, "t3");
     expect(again.isNew).toBe(false);
     expect(again.entry).toMatchObject({ status: "open", ticks: 2, firstSeen: "t0", lastSeen: "t3" });
+  });
+
+  it("counts episodes and loads an old file without one as episode 1", () => {
+    const [c] = buildCases(allDesired(), live, SHA, "t0");
+    const file = path.join(dir, "episodes.json");
+    const a = new SeenStore(file);
+    expect(a.upsert(c, "t0").entry.episode).toBe(1);
+    a.markDelivered(c.caseId);
+    expect(a.upsert(c, "t1").entry).toMatchObject({ episode: 1, delivered: true });
+    a.resolveMissing(new Set(), "t2");
+    expect(a.upsert(c, "t3").entry).toMatchObject({ episode: 2, delivered: false, status: "open" });
+    const old = a.all().map(({ episode: _episode, ...rest }) => rest);
+    writeFileSync(file, JSON.stringify(old));
+    expect(new SeenStore(file).get(c.caseId)?.episode).toBe(1);
   });
 
   it("refuses to mark an unknown case delivered", () => {

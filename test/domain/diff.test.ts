@@ -51,10 +51,10 @@ describe("diffResource on real fixtures", () => {
     });
   });
 
-  it("emailservice: replicas added via scale subresource", () => {
+  it("emailservice: replicas set via scale subresource differ from the default of 1", () => {
     const changes = diffOf("emailservice");
     expect(changes).toHaveLength(1);
-    expect(changes[0]).toMatchObject({ path: "spec.replicas", change: "added", live: 2, subresource: "scale" });
+    expect(changes[0]).toMatchObject({ path: "spec.replicas", change: "changed", desired: 1, live: 2, subresource: "scale" });
     expect(["kubectl", "kubectl.exe"]).toContain(changes[0].manager);
   });
 
@@ -91,6 +91,21 @@ describe("diffResource on real fixtures", () => {
       metadata: { managedFields: [{ manager: "kubectl-set", operation: "Update", fieldsV1: { "f:spec": { "f:image": {} } } }] },
     };
     expect(diffResource({ spec: { image: "a.io/x/svc:v1" } }, live)).toEqual([]);
+  });
+
+  it("a Deployment without spec.replicas in Git equals 1 live", () => {
+    const live = (replicas: number) => ({ kind: "Deployment", spec: { replicas } });
+    expect(diffResource({ kind: "Deployment", spec: {} }, live(1))).toEqual([]);
+    const changes = diffResource({ kind: "Deployment", spec: { paused: false } }, { kind: "Deployment", spec: { paused: false, replicas: 3 } });
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ path: "spec.replicas", change: "changed", desired: 1, live: 3 });
+  });
+
+  it("does not default replicas for other kinds or when Git sets it", () => {
+    const managedFields = [{ manager: "someone", operation: "Update", fieldsV1: { "f:spec": { "f:replicas": {} } } }];
+    const other = diffResource({ kind: "StatefulSet", spec: {} }, { kind: "StatefulSet", spec: { replicas: 3 }, metadata: { managedFields } });
+    expect(other.map((c) => c.change)).toEqual(["added"]);
+    expect(diffResource({ kind: "Deployment", spec: { replicas: 2 } }, { kind: "Deployment", spec: { replicas: 2 } })).toEqual([]);
   });
 
   it("adservice: no drift", () => {

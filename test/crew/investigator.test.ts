@@ -159,6 +159,21 @@ describe("investigate", () => {
     expect(f.rationale.startsWith("investigation failed:")).toBe(true);
   });
 
+  it("clamps an overlong answer instead of failing the investigation", async () => {
+    const long = Array.from({ length: 200 }, () => "word").join(" ");
+    const refs = Array.from({ length: 12 }, (_, i) => `event:${i} ${long}`);
+    const model = scriptedModel({ turns: [answer({ intent: long, rationale: long.repeat(2), evidenceRefs: refs })] });
+    const f = await investigate(caseFor("cartservice"), depsWith(model));
+    expect(f).toMatchObject({ verdict: "KEEP", by: "agent" });
+    expect(f.rationale.length).toBeLessThanOrEqual(400);
+    expect(f.rationale.endsWith("…")).toBe(true);
+    expect(f.rationale).not.toContain("wor…");
+    expect(f.intent.length).toBeLessThanOrEqual(160);
+    expect(f.evidenceRefs).toHaveLength(8);
+    expect(f.evidenceRefs.every((r) => r.length <= 120)).toBe(true);
+    expect(model.calls).toBe(1);
+  });
+
   it("rejects a verdict outside the five", async () => {
     const model = functionModel({ respond: () => answer({ verdict: "MAYBE" }) });
     const f = await investigate(caseFor("cartservice"), depsWith(model));

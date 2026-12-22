@@ -11,7 +11,15 @@ export type SeenEntry = {
   ticks: number;
   status: "open" | "resolved";
   delivered: boolean;
+  /** 1 on first sight; incremented when a resolved drift is seen again. */
+  episode: number;
 };
+
+/** A resolved entry seen again starts a new episode that must be delivered again. */
+function reseen(prev: SeenEntry, now: string): SeenEntry {
+  const next = { ...prev, lastSeen: now, ticks: prev.ticks + 1, status: "open" as const };
+  return prev.status === "resolved" ? { ...next, episode: prev.episode + 1, delivered: false } : next;
+}
 
 /** Which drift cases the watchman has seen, kept in a JSON file that is replaced atomically on every change. */
 export class SeenStore {
@@ -22,7 +30,7 @@ export class SeenStore {
     this.file = file;
     if (!existsSync(file)) return;
     const list = JSON.parse(readFileSync(file, "utf8")) as SeenEntry[];
-    for (const e of list) this.entries.set(e.caseId, e);
+    for (const e of list) this.entries.set(e.caseId, { ...e, episode: e.episode ?? 1 });
   }
 
   get(caseId: string): SeenEntry | undefined {
@@ -35,9 +43,7 @@ export class SeenStore {
 
   upsert(c: DriftCase, now: string): { entry: SeenEntry; isNew: boolean } {
     const prev = this.entries.get(c.caseId);
-    const entry: SeenEntry = prev
-      ? { ...prev, lastSeen: now, ticks: prev.ticks + 1, status: "open" }
-      : { caseId: c.caseId, ref: c.ref, kind: c.kind, firstSeen: now, lastSeen: now, ticks: 1, status: "open", delivered: false };
+    const entry: SeenEntry = prev ? reseen(prev, now) : { caseId: c.caseId, ref: c.ref, kind: c.kind, firstSeen: now, lastSeen: now, ticks: 1, status: "open", delivered: false, episode: 1 };
     this.entries.set(c.caseId, entry);
     this.save();
     return { entry, isNew: prev === undefined };

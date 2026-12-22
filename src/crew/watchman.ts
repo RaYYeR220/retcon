@@ -42,14 +42,20 @@ function announce(d: WatchDeps, c: DriftCase, deliveryId: string): void {
   d.log.line("watchman", announcement(c), { caseId: c.caseId, deliveryId });
 }
 
+/** The case as handed to a worker: from the second episode on, its id carries the episode. */
+function forEpisode(c: DriftCase, episode: number): DriftCase {
+  return episode > 1 ? { ...c, caseId: `${c.caseId}-e${episode}` } : c;
+}
+
 async function handleCase(d: WatchDeps, c: DriftCase, now: string, out: WatchResult): Promise<void> {
   const before = d.seen.get(c.caseId);
   const { entry } = d.seen.upsert(c, now);
   if (!entry.delivered) {
-    const { deliveryId } = await d.mailbox.deliver(d.sessionId, c);
+    const delivered = forEpisode(c, entry.episode);
+    const { deliveryId } = await d.mailbox.deliver(d.sessionId, delivered);
     d.seen.markDelivered(c.caseId);
-    out.delivered.push(c.caseId);
-    announce(d, c, deliveryId);
+    out.delivered.push(delivered.caseId);
+    announce(d, delivered, deliveryId);
     return;
   }
   out.repeats.push(c.caseId);

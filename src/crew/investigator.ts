@@ -25,20 +25,38 @@ const VERDICTS: Verdict[] = ["KEEP", "KEEP_CLEAN", "REVERT", "IGNORE", "ESCALATE
 const INSTRUCTIONS = readFileSync(new URL("./prompts/investigator.md", import.meta.url), "utf8");
 const LOG_TEXT = 100;
 
+const MAX_INTENT = 160;
+const MAX_RATIONALE = 400;
+const MAX_REF = 120;
+const MAX_REFS = 8;
+
+/** Cut at a word boundary within `max` characters, ending in an ellipsis; short text is untouched. */
+function clamp(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max - 1);
+  const space = head.lastIndexOf(" ");
+  return `${(space > 0 ? head.slice(0, space) : head).trimEnd()}…`;
+}
+
 type Answer = { verdict: Verdict; intent: string; rationale: string; evidenceRefs: string[] };
 
 const output = jsonObjectOutput<Answer>(
   {
     verdict: { type: "string", enum: VERDICTS },
-    intent: { type: "string", maxLength: 160 },
-    rationale: { type: "string", maxLength: 400 },
+    intent: { type: "string" },
+    rationale: { type: "string" },
     evidenceRefs: { type: "array", items: { type: "string" } },
   },
   {
     description: "The verdict on this drift case.",
     parse: (v) => {
       const o = v as JsonObject;
-      return { verdict: o.verdict as Verdict, intent: String(o.intent), rationale: String(o.rationale), evidenceRefs: (o.evidenceRefs as string[]).map(String) };
+      return {
+        verdict: o.verdict as Verdict,
+        intent: clamp(String(o.intent), MAX_INTENT),
+        rationale: clamp(String(o.rationale), MAX_RATIONALE),
+        evidenceRefs: (o.evidenceRefs as string[]).slice(0, MAX_REFS).map((r) => clamp(String(r), MAX_REF)),
+      };
     },
   },
 );

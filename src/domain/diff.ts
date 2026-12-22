@@ -84,9 +84,17 @@ function flattenSpec(spec: unknown): Map<string, unknown> {
   return flatten(empty ? undefined : spec, "spec");
 }
 
+const REPLICAS = "spec.replicas";
+
+/** Kubernetes defaults an omitted Deployment `spec.replicas` to 1, so Git saying nothing means 1. */
+function applyDefaults(desired: Record<string, any>, d: Map<string, unknown>, l: Map<string, unknown>): void {
+  if (desired.kind === "Deployment" && !d.has(REPLICAS) && l.has(REPLICAS)) d.set(REPLICAS, 1);
+}
+
 export function diffResource(desired: Record<string, any>, live: Record<string, any>): FieldChange[] {
   const d = flattenSpec(desired.spec);
   const l = flattenSpec(live.spec);
+  applyDefaults(desired, d, l);
   const entries = entriesOf(live);
   return [...desiredSideChanges(d, l, entries), ...liveSideChanges(d, l, entries)].sort((a, b) =>
     a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
