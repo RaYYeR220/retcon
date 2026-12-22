@@ -168,6 +168,44 @@ describe("replaying", () => {
   });
 });
 
+describe("keyOf", () => {
+  type Task = { caseId: string; round: number; prompt: string };
+  type Coder = { run(task: Task): Promise<string> };
+  const keyOf = { run: ([t]: unknown[]) => [{ caseId: (t as Task).caseId, round: (t as Task).round }] };
+  const coder: Coder = { run: async (t) => `done ${t.caseId}` };
+
+  async function recorded(): Promise<CallRecord[]> {
+    const recs: CallRecord[] = [];
+    await recording(coder, "coder", (r) => recs.push(r), fixedClock, [], keyOf).run({ caseId: "c1", round: 1, prompt: "first prompt" });
+    return recs;
+  }
+
+  it("replays a call whose data differs but whose key is the same", async () => {
+    const recs = await recorded();
+    const replay = replaying<Coder>("coder", recs, { keyOf });
+    expect(await replay.run({ caseId: "c1", round: 1, prompt: "another prompt" })).toBe("done c1");
+  });
+
+  it("misses on a different round", async () => {
+    const replay = replaying<Coder>("coder", await recorded(), { keyOf });
+    expect(() => replay.run({ caseId: "c1", round: 2, prompt: "first prompt" })).toThrow(ReplayMiss);
+  });
+
+  it("records the full args, truncated to 20000 characters", async () => {
+    const recs = await recorded();
+    expect(JSON.parse(recs[0].args as string)).toEqual([{ caseId: "c1", round: 1, prompt: "first prompt" }]);
+    const big: CallRecord[] = [];
+    await recording(coder, "coder", (r) => big.push(r), fixedClock).run({ caseId: "c", round: 1, prompt: "x".repeat(30_000) });
+    expect((big[0].args as string).length).toBe(20_000);
+  });
+
+  it("keys the raw args for methods without a key function", async () => {
+    const recs: CallRecord[] = [];
+    await recording(new FakePort(), "fake", (r) => recs.push(r), fixedClock, [], keyOf).next("a");
+    expect(recs[0].argsKey).toBe(argsKey(["a"]));
+  });
+});
+
 describe("argsKey", () => {
   it("sorts object keys and is stable", () => {
     expect(argsKey([{ b: 1, a: { d: 1, c: 2 } }])).toBe(argsKey([{ a: { c: 2, d: 1 }, b: 1 }]));

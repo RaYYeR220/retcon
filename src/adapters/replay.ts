@@ -1,5 +1,5 @@
-import { argsKey } from "./record.ts";
-import type { CallRecord } from "./record.ts";
+import { callKey } from "./record.ts";
+import type { CallRecord, KeyOf } from "./record.ts";
 
 export class ReplayMiss extends Error {
   readonly port: string;
@@ -15,7 +15,7 @@ export class ReplayMiss extends Error {
 }
 
 /** `delay(ms, recordedMs)`: `ms` is the recorded duration divided by `speed`; `recordedMs` is the duration as recorded. */
-export type ReplayOptions = { delay?: (ms: number, recordedMs: number) => Promise<void>; speed?: number };
+export type ReplayOptions = { delay?: (ms: number, recordedMs: number) => Promise<void>; speed?: number; keyOf?: KeyOf };
 
 type Queue = { records: CallRecord[]; next: number };
 
@@ -60,7 +60,7 @@ async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknow
 export function replaying<T extends object>(name: string, records: CallRecord[], opts: ReplayOptions = {}): T {
   const queues = buildQueues(name, records);
   const take = (method: string, args: unknown[]): CallRecord => {
-    const key = argsKey(args);
+    const key = callKey(method, args, opts.keyOf);
     const q = queues.get(queueId(method, key));
     const rec = q?.records[q.next];
     if (!q || !rec) throw new ReplayMiss(name, method, key);

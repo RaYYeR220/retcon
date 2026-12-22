@@ -8,6 +8,8 @@ export type CallRecord = {
   port: string;
   method: string;
   argsKey: string;
+  /** The call's full arguments as JSON (truncated), for inspection; not part of the call's identity. */
+  args?: unknown;
   seq: number;
   at: string;
   ok: boolean;
@@ -79,6 +81,27 @@ export function argsKey(args: unknown[]): string {
   return stringify(stable(args, []));
 }
 
+/** Per method: the part of the arguments that identifies a call; the rest is data and never decides a replay match. */
+export type KeyOf = Record<string, (args: unknown[]) => unknown[]>;
+
+/** The key of a call: from `keyOf[method]` when given for that method, else from the raw args. */
+export function callKey(method: string, args: unknown[], keyOf?: KeyOf): string {
+  const pick = keyOf !== undefined && Object.hasOwn(keyOf, method) ? keyOf[method] : undefined;
+  return argsKey(pick ? pick(args) : args);
+}
+
+const MAX_ARGS = 20_000;
+
+function argsJson(args: unknown[]): string {
+  let text: string;
+  try {
+    text = JSON.stringify(args) ?? "null";
+  } catch (e) {
+    text = JSON.stringify(`<unserialisable: ${messageOf(e)}>`);
+  }
+  return text.length <= MAX_ARGS ? text : text.slice(0, MAX_ARGS);
+}
+
 type Clock = { now(): Date };
 const SYSTEM_CLOCK: Clock = { now: () => new Date() };
 
@@ -90,7 +113,7 @@ function isPromise(v: unknown): v is Promise<unknown> {
   return typeof (v as { then?: unknown } | null)?.then === "function";
 }
 
-type Context = { name: string; sink: (rec: CallRecord) => void; clock: Clock; seqs: Map<string, number> };
+type Context = { name: string; sink: (rec: CallRecord) => void; clock: Clock; seqs: Map<string, number>; keyOf?: KeyOf };
 
 function seqId(name: string, method: string, key: string): string {
   return `${name}\0${method}\0${key}`;
@@ -115,12 +138,13 @@ function nextSeq(ctx: Context, method: string, key: string): number {
 }
 
 function invoke(ctx: Context, target: object, method: string, fn: (...a: unknown[]) => unknown, args: unknown[]): unknown {
-  const key = argsKey(args);
+  const key = callKey(method, args, ctx.keyOf);
   const seq = nextSeq(ctx, method, key);
+  const full = argsJson(args);
   const started = ctx.clock.now();
   const emit = (outcome: Partial<CallRecord>): void => {
     const durationMs = Math.max(0, ctx.clock.now().getTime() - started.getTime());
-    ctx.sink({ port: ctx.name, method, argsKey: key, seq, at: started.toISOString(), ok: true, durationMs, ...outcome });
+    ctx.sink({ port: ctx.name, method, argsKey: key, args: full, seq, at: started.toISOString(), ok: true, durationMs, ...outcome });
   };
   const fail = (e: unknown, sync: boolean): void => emit({ ok: false, error: messageOf(e), ...(sync ? { sync } : {}) });
   let out: unknown;
@@ -150,8 +174,8 @@ function invoke(ctx: Context, target: object, method: string, fn: (...a: unknown
  * Wrap a port so every method call is emitted to `sink`; behaviour is otherwise unchanged.
  * `initial` are the records already written by an earlier process of the same night: numbering continues after them.
  */
-export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = SYSTEM_CLOCK, initial: CallRecord[] = []): T {
-  const ctx: Context = { name, sink, clock, seqs: seqsAfter(name, initial) };
+export function recording<T extends object>(port: T, name: string, sink: (rec: CallRecord) => void, clock: Clock = SYSTEM_CLOCK, initial: CallRecord[] = [], keyOf?: KeyOf): T {
+  const ctx: Context = { name, sink, clock, seqs: seqsAfter(name, initial), ...(keyOf ? { keyOf } : {}) };
   return new Proxy(port, {
     get(target, prop) {
       const value: unknown = Reflect.get(target, prop, target);

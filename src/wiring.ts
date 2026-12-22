@@ -6,7 +6,7 @@ import { nodeExec } from "./adapters/exec-node.ts";
 import { githubHost } from "./adapters/github.ts";
 import { kubectlCluster } from "./adapters/kubectl.ts";
 import { existingRecords, jsonlSink, loadRecords, recording } from "./adapters/record.ts";
-import type { CallRecord } from "./adapters/record.ts";
+import type { CallRecord, KeyOf } from "./adapters/record.ts";
 import { replaying } from "./adapters/replay.ts";
 import { sonarCloud } from "./adapters/sonarcloud.ts";
 import { tirionCoder } from "./adapters/tirion.ts";
@@ -25,7 +25,7 @@ import { EffectsLedger } from "./durability/effects.ts";
 import { RunLog } from "./durability/runlog.ts";
 import type { ClockPort } from "./ports/clock.ts";
 import type { ClusterPort } from "./ports/cluster.ts";
-import type { CoderPort } from "./ports/coder.ts";
+import type { CoderPort, CoderTask } from "./ports/coder.ts";
 import type { GitHostPort } from "./ports/githost.ts";
 import type { SonarPort } from "./ports/sonar.ts";
 
@@ -39,6 +39,14 @@ const VERIFY = { settleMs: 120_000, syncTimeoutMs: 10 * 60_000, pollMs: 10_000 }
 export type InvestigatorPort = { investigate(caseId: string): Promise<Finding> };
 
 type Sink = (rec: CallRecord) => void;
+
+/** The coding agent's prompt and directory are data it receives; a call is identified by its case and round alone. */
+export const CODER_KEY: KeyOf = {
+  run: ([task]) => {
+    const { caseId, round } = task as CoderTask;
+    return [{ caseId, round }];
+  },
+};
 
 type Ports = { cluster: ClusterPort; githost: GitHostPort; sonar: SonarPort; coder: CoderPort };
 type InvestigatorContext = { cluster: ClusterPort; seen: SeenStore; health: HealthLog; hpaTargets: ResourceRef[]; log: RunLog; budget: NightBudget };
@@ -89,12 +97,12 @@ async function assemble(a: Assembly): Promise<NightDeps> {
 }
 
 function livePorts(cfg: RetconConfig, dir: string, apiKey: string, sonarToken: string, sink: Sink, before: CallRecord[]): Ports {
-  const wrap = <T extends object>(port: T, name: string): T => recording(port, name, sink, systemClock, before);
+  const wrap = <T extends object>(port: T, name: string, keyOf?: KeyOf): T => recording(port, name, sink, systemClock, before, keyOf);
   const cluster = kubectlCluster(nodeExec);
   const githost = githubHost(nodeExec, { repo: cfg.fleet.repo, dir: cfg.fleet.dir, path: cfg.fleet.path, branch: cfg.fleet.branch, worktreesDir: WORKTREES_DIR });
   const sonar = sonarCloud({ host: cfg.sonar.host, projectKey: cfg.sonar.projectKey, token: sonarToken });
   const coder = tirionCoder({ ...cfg.tirion, runsDir: dir, env: { NOUS_API_KEY: apiKey } });
-  return { cluster: wrap(cluster, "cluster"), githost: wrap(githost, "githost"), sonar: wrap(sonar, "sonar"), coder: wrap(coder, "coder") };
+  return { cluster: wrap(cluster, "cluster"), githost: wrap(githost, "githost"), sonar: wrap(sonar, "sonar"), coder: wrap(coder, "coder", CODER_KEY) };
 }
 
 /** Everything a live night needs, wired to the real world and recording every call to `runs/<night>/calls.jsonl`. */
@@ -212,8 +220,8 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
   if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
   const clock = virtualClock(recordedWindow(records).start, pacingOf(opts));
   const replayOpts = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed };
-  const port = <T extends object>(name: string): T => replaying<T>(name, records, replayOpts);
-  const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder") };
+  const port = <T extends object>(name: string, keyOf?: KeyOf): T => replaying<T>(name, records, keyOf ? { ...replayOpts, keyOf } : replayOpts);
+  const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder", CODER_KEY) };
   const investigator = () => {
     const recorded = port<InvestigatorPort>("investigator");
     return (c: DriftCase) => recorded.investigate(c.caseId);
