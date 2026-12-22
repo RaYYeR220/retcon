@@ -1,0 +1,158 @@
+{"at":"2026-12-21T23:14:33.790Z","role":"system","message":"night shift 2026-12-21 started, until 08:00"}
+{"at":"2026-12-21T23:14:34.214Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-zvtxq OOMKilled at 23:24:25 (restarts 7)"}
+{"at":"2026-12-21T23:14:36.338Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:19:39.029Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:24:41.621Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:25:39.488Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-zvtxq OOMKilled at 00:25:28 (restarts 8)"}
+{"at":"2026-12-21T23:29:44.146Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:34:46.644Z","role":"watchman","message":"drift on Deployment/shippingservice: 2 field(s) by kubectl-patch → case a09948d90e5cc048","caseId":"a09948d90e5cc048","deliveryId":"ambd-c8216272e000030c"}
+{"at":"2026-12-21T23:34:46.644Z","role":"watchman","message":"tick: 1 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:34:46.740Z","role":"investigator","message":"shippingservice: REVERT — allowPrivilegeEscalation: true on container server; privileged: true on container server","caseId":"a09948d90e5cc048","by":"rule"}
+{"at":"2026-12-21T23:34:47.101Z","role":"reconciler","message":"reverted 2 field(s) on Deployment/shippingservice to Git @ 196a58e"}
+{"at":"2026-12-21T23:36:47.922Z","role":"reconciler","message":"verify Deployment/shippingservice: converged to Git; healthy; restarts 0 → 0"}
+{"at":"2026-12-21T23:39:49.203Z","role":"watchman","message":"case a09948d90e5cc048 resolved (live matches Git again)","caseId":"a09948d90e5cc048"}
+{"at":"2026-12-21T23:39:49.203Z","role":"watchman","message":"tick: 0 open, 0 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-21T23:43:47.150Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-zvtxq OOMKilled at 00:42:55 (restarts 9)"}
+{"at":"2026-12-21T23:44:51.743Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:49:54.314Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:54:56.814Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-21T23:59:59.577Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:05:02.165Z","role":"watchman","message":"drift on Deployment/paymentservice: 2 field(s) by kubectl-set → case 778c43e51ecacf32","caseId":"778c43e51ecacf32","deliveryId":"ambd-41e5766887996afe"}
+{"at":"2026-12-22T00:05:02.165Z","role":"watchman","message":"tick: 1 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:05:02.201Z","role":"investigator","message":"paymentservice: REVERT — env STRIPE_API_KEY holds a literal secret","caseId":"778c43e51ecacf32","by":"rule"}
+{"at":"2026-12-22T00:05:02.558Z","role":"reconciler","message":"reverted 1 field(s) on Deployment/paymentservice to Git @ 196a58e"}
+{"at":"2026-12-22T00:07:03.352Z","role":"reconciler","message":"verify Deployment/paymentservice: converged to Git; healthy; restarts 0 → 0"}
+{"at":"2026-12-22T00:07:03.749Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-zvtxq OOMKilled at 01:05:40 (restarts 10)"}
+{"at":"2026-12-22T00:10:04.714Z","role":"watchman","message":"case 778c43e51ecacf32 resolved (live matches Git again)","caseId":"778c43e51ecacf32"}
+{"at":"2026-12-22T00:10:04.714Z","role":"watchman","message":"tick: 0 open, 0 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-22T00:15:07.282Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:17:05.177Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-zvtxq OOMKilled at 01:16:51 (restarts 11)"}
+{"at":"2026-12-22T00:20:09.823Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:25:12.334Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:30:14.900Z","role":"watchman","message":"tick: 0 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:35:18.050Z","role":"watchman","message":"drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7","caseId":"f4688184b04743b7","deliveryId":"ambd-8f8069b2c3ffe453"}
+{"at":"2026-12-22T00:35:18.050Z","role":"watchman","message":"tick: 1 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:35:18.107Z","role":"investigator","message":"frontend: IGNORE — every change is owned by kube-controller-manager","caseId":"f4688184b04743b7","by":"rule"}
+{"at":"2026-12-22T00:40:20.839Z","role":"watchman","message":"drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c","caseId":"4161e9cf267edf6c","deliveryId":"ambd-6fa2a63ba617b350"}
+{"at":"2026-12-22T00:40:20.840Z","role":"watchman","message":"tick: 2 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:40:43.057Z","role":"investigator","message":"cartservice: KEEP_CLEAN — Set cartservice server memory limit to a bounded value above 48Mi, sized from observed usage (not av","caseId":"4161e9cf267edf6c","by":"agent"}
+{"at":"2026-12-22T00:40:51.955Z","role":"surgeon","message":"case 4161e9cf267edf6c round 1: coder failed (permission_fail)","caseId":"4161e9cf267edf6c","classification":"permission_fail"}
+{"at":"2026-12-22T00:45:23.586Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:50:26.417Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T00:55:29.387Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:00:32.298Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:05:35.017Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:10:37.741Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:15:40.557Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:20:43.400Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:25:45.914Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:30:48.453Z","role":"watchman","message":"drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case 523a0f0c46bf2813","caseId":"523a0f0c46bf2813","deliveryId":"ambd-8f45a049bc06fa2a"}
+{"at":"2026-12-22T01:30:48.453Z","role":"watchman","message":"case f4688184b04743b7 resolved (live matches Git again)","caseId":"f4688184b04743b7"}
+{"at":"2026-12-22T01:30:48.453Z","role":"watchman","message":"tick: 2 open, 1 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-22T01:30:48.547Z","role":"investigator","message":"frontend: IGNORE — every change is owned by kube-controller-manager","caseId":"523a0f0c46bf2813","by":"rule"}
+{"at":"2026-12-22T01:35:50.994Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:40:53.559Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T01:40:53.559Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:45:56.744Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:50:59.338Z","role":"watchman","message":"tick: 2 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:56:01.931Z","role":"watchman","message":"drift on Deployment/emailservice: 1 field(s) by kubectl → case 5be02ff2c93554ed","caseId":"5be02ff2c93554ed","deliveryId":"ambd-a09b400f3798adfc"}
+{"at":"2026-12-22T01:56:01.931Z","role":"watchman","message":"tick: 3 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T01:56:39.125Z","role":"investigator","message":"emailservice: ESCALATE — Decide whether spec.replicas=3 (manual kubectl scale, unset in Git) should be kept in Git or reverte","caseId":"5be02ff2c93554ed","by":"agent"}
+{"at":"2026-12-22T02:01:04.431Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:06:07.021Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:11:09.557Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:15:24.599Z","role":"system","message":"night shift 2026-12-21 started, until 08:00"}
+{"at":"2026-12-22T02:15:24.600Z","role":"system","message":"process restarted; picking up"}
+{"at":"2026-12-22T02:16:12.238Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:21:14.796Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:26:17.357Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:31:19.924Z","role":"watchman","message":"case 523a0f0c46bf2813 still drifting since 2026-12-22T01:30:47.755Z","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T02:31:19.924Z","role":"watchman","message":"tick: 3 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:36:22.676Z","role":"watchman","message":"drift on Deployment/netshoot: 0 field(s) by unknown (a removal leaves no field owner) → case f272ed6f079b6f96","caseId":"f272ed6f079b6f96","deliveryId":"ambd-fef9d856d358e9b5"}
+{"at":"2026-12-22T02:36:22.676Z","role":"watchman","message":"tick: 4 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:36:22.774Z","role":"investigator","message":"netshoot: ESCALATE — Deployment netshoot exists in the cluster but not in Git; a person decides","caseId":"f272ed6f079b6f96","by":"rule"}
+{"at":"2026-12-22T02:41:25.349Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T02:41:25.350Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:46:28.037Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:51:30.740Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T02:56:33.450Z","role":"watchman","message":"case 5be02ff2c93554ed still drifting since 2026-12-22T01:56:01.238Z","caseId":"5be02ff2c93554ed"}
+{"at":"2026-12-22T02:56:33.450Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:01:36.119Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:06:38.824Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:11:41.588Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:16:44.345Z","role":"watchman","message":"drift on Deployment/adservice: 6 field(s) by kubectl-patch → case 568174cc9963fad6","caseId":"568174cc9963fad6","deliveryId":"ambd-8c334b0f56d2b5f1"}
+{"at":"2026-12-22T03:16:44.345Z","role":"watchman","message":"tick: 5 open, 1 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:16:44.384Z","role":"investigator","message":"adservice: REVERT — hostPath on volume hostlogs; hostPath on volume hostlogs","caseId":"568174cc9963fad6","by":"rule"}
+{"at":"2026-12-22T03:16:44.694Z","role":"reconciler","message":"reverted 2 field(s) on Deployment/adservice to Git @ 196a58e"}
+{"at":"2026-12-22T03:18:45.585Z","role":"reconciler","message":"verify Deployment/adservice: converged to Git; healthy; restarts 0 → 0"}
+{"at":"2026-12-22T03:21:47.015Z","role":"watchman","message":"case 568174cc9963fad6 resolved (live matches Git again)","caseId":"568174cc9963fad6"}
+{"at":"2026-12-22T03:21:47.015Z","role":"watchman","message":"tick: 4 open, 0 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-22T03:26:49.752Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:31:52.573Z","role":"watchman","message":"case 523a0f0c46bf2813 still drifting since 2026-12-22T01:30:47.755Z","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T03:31:52.574Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:36:55.299Z","role":"watchman","message":"case f272ed6f079b6f96 still drifting since 2026-12-22T02:36:21.966Z","caseId":"f272ed6f079b6f96"}
+{"at":"2026-12-22T03:36:55.299Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:41:58.064Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T03:41:58.065Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:47:01.084Z","role":"watchman","message":"drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case a90d89a83ae7f91b","caseId":"a90d89a83ae7f91b","deliveryId":"ambd-6d74246bfbcf89b5"}
+{"at":"2026-12-22T03:47:01.084Z","role":"watchman","message":"case 523a0f0c46bf2813 resolved (live matches Git again)","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T03:47:01.084Z","role":"watchman","message":"tick: 4 open, 1 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-22T03:47:01.131Z","role":"investigator","message":"frontend: IGNORE — every change is owned by kube-controller-manager","caseId":"a90d89a83ae7f91b","by":"rule"}
+{"at":"2026-12-22T03:52:04.071Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T03:57:07.041Z","role":"watchman","message":"case 5be02ff2c93554ed still drifting since 2026-12-22T01:56:01.238Z","caseId":"5be02ff2c93554ed"}
+{"at":"2026-12-22T03:57:07.041Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:02:09.987Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:07:12.929Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:12:15.848Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:17:18.755Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:22:21.757Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:27:24.708Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:32:27.555Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:37:30.548Z","role":"watchman","message":"case f272ed6f079b6f96 still drifting since 2026-12-22T02:36:21.966Z","caseId":"f272ed6f079b6f96"}
+{"at":"2026-12-22T04:37:30.548Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:42:33.472Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T04:42:33.473Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:47:36.156Z","role":"watchman","message":"case a90d89a83ae7f91b still drifting since 2026-12-22T03:47:00.271Z","caseId":"a90d89a83ae7f91b"}
+{"at":"2026-12-22T04:47:36.156Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T04:52:38.879Z","role":"watchman","message":"case 523a0f0c46bf2813 still drifting since 2026-12-22T01:30:47.755Z","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T04:52:38.880Z","role":"watchman","message":"case a90d89a83ae7f91b resolved (live matches Git again)","caseId":"a90d89a83ae7f91b"}
+{"at":"2026-12-22T04:52:38.880Z","role":"watchman","message":"tick: 4 open, 0 new, 1 resolved @ 196a58e"}
+{"at":"2026-12-22T04:57:41.611Z","role":"watchman","message":"case 5be02ff2c93554ed still drifting since 2026-12-22T01:56:01.238Z","caseId":"5be02ff2c93554ed"}
+{"at":"2026-12-22T04:57:41.611Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:02:44.290Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:07:47.058Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:12:49.718Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:17:52.587Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:22:55.269Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:27:58.005Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:33:01.197Z","role":"watchman","message":"case 523a0f0c46bf2813 still drifting since 2026-12-22T01:30:47.755Z","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T05:33:01.197Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:38:03.911Z","role":"watchman","message":"case f272ed6f079b6f96 still drifting since 2026-12-22T02:36:21.966Z","caseId":"f272ed6f079b6f96"}
+{"at":"2026-12-22T05:38:03.911Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:43:06.581Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T05:43:06.583Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:48:09.286Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:53:11.972Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T05:58:14.781Z","role":"watchman","message":"case 5be02ff2c93554ed still drifting since 2026-12-22T01:56:01.238Z","caseId":"5be02ff2c93554ed"}
+{"at":"2026-12-22T05:58:14.782Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:03:17.471Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:08:20.143Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:13:22.999Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:18:25.677Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:23:28.399Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:28:31.085Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:33:34.014Z","role":"watchman","message":"case 523a0f0c46bf2813 still drifting since 2026-12-22T01:30:47.755Z","caseId":"523a0f0c46bf2813"}
+{"at":"2026-12-22T06:33:34.015Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:38:36.742Z","role":"watchman","message":"case f272ed6f079b6f96 still drifting since 2026-12-22T02:36:21.966Z","caseId":"f272ed6f079b6f96"}
+{"at":"2026-12-22T06:38:36.742Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:43:39.507Z","role":"watchman","message":"case 4161e9cf267edf6c still drifting since 2026-12-22T00:40:20.136Z","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-22T06:43:39.508Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:48:42.175Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:53:44.962Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T06:58:47.686Z","role":"watchman","message":"case 5be02ff2c93554ed still drifting since 2026-12-22T01:56:01.238Z","caseId":"5be02ff2c93554ed"}
+{"at":"2026-12-22T06:58:47.686Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}
+{"at":"2026-12-22T07:00:00.009Z","role":"system","message":"shift over"}
+{"at":"2026-12-22T07:00:09.088Z","role":"editor","message":"report prose attempt 1 rejected: These numbers are not in the facts: 48. Remove them or use only numbers from the facts."}
+{"at":"2026-12-22T07:00:40.414Z","role":"system","message":"night shift 2026-12-21 started, until 08:00"}
+{"at":"2026-12-22T07:00:40.414Z","role":"system","message":"process restarted; picking up"}
+{"at":"2026-12-22T07:03:50.463Z","role":"watchman","message":"tick: 4 open, 0 new, 0 resolved @ 196a58e"}

@@ -17,6 +17,12 @@ export type Facts = {
   coder: { runs: number; ok: number; inputTokens: number; outputTokens: number; costUsd: number };
   budget: { capUsd: number; spentUsd: number };
   wentWrong: string[];
+  /** Moments the timeline plots: ISO times, never shown raw. */
+  timeline: {
+    drifts: { ref: string; at: string }[];
+    verdicts: { ref: string; at: string; action: Outcome["finalAction"] }[];
+    ooms: { ref: string; at: string }[];
+  };
 };
 
 type LogLine = { at: string; message: string };
@@ -74,7 +80,17 @@ function hoursBetween(from: string | null, to: string | null): number {
   return Number.isFinite(ms) && ms > 0 ? round1(ms / MS_PER_HOUR) : 0;
 }
 
-function restartsOf(lines: LogLine[], nameOf: (caseId: string) => string): Facts["restarts"] {
+const STARTED = /^night shift .* started/;
+
+/** The last line before the restart; the "night shift started" line a restart writes first is not the moment the process stopped. */
+function stoppedAt(lines: LogLine[], start: number): string | null {
+  const before = start > 0 && STARTED.test(lines[start - 1].message) ? start - 2 : start - 1;
+  return before >= 0 ? lines[before].at : null;
+}
+
+function restartsOf(allLines: LogLine[], nameOf: (caseId: string) => string): Facts["restarts"] {
+  const over = allLines.findLastIndex((l) => l.message === "shift over");
+  const lines = over >= 0 ? allLines.slice(0, over + 1) : allLines;
   const at = lines.flatMap((l, i) => (l.message.startsWith("process restarted") ? [i] : []));
   return at.map((start, k) => {
     const end = at[k + 1] ?? lines.length;
@@ -83,7 +99,7 @@ function restartsOf(lines: LogLine[], nameOf: (caseId: string) => string): Facts
       const id = /^case (\S+?)(?: was in flight|: resumed at)/.exec(line.message)?.[1];
       if (id) cases.add(id);
     }
-    return { killedAt: start > 0 ? lines[start - 1].at : null, resumedAt: lines[start].at, resumedCases: [...cases].map(nameOf) };
+    return { killedAt: stoppedAt(lines, start), resumedAt: lines[start].at, resumedCases: [...cases].map(nameOf) };
   });
 }
 
@@ -94,6 +110,8 @@ function uniqueIssues(rounds: Outcome["rounds"]): Issue[] {
 }
 
 const isFailed = (r: Outcome["rounds"][number]): boolean => r.gate !== "OK";
+/** A round that got as far as a pull request. */
+export const hasPr = (r: Outcome["rounds"][number]): boolean => r.headSha !== "";
 
 function sonarOf(all: Outcome[], merged: Outcome[]): Facts["sonar"] {
   const found = all.reduce((n, o) => n + uniqueIssues(o.rounds).length, 0);
@@ -123,18 +141,28 @@ function repeatsOf(entries: SeenEntry[]): Facts["repeats"] {
 /** A change was wanted but no coder round ever produced a pull request. */
 export const neverCoded = (o: Outcome): boolean => o.verdict !== "ESCALATE" && o.rounds.length === 0;
 
-/** Why a case was handed to a human, in words. */
+function gateFailedText(o: Outcome): string {
+  const failed = o.rounds.filter((r) => hasPr(r) && isFailed(r));
+  const keys = [...new Set(failed.flatMap((r) => r.issues.map((i) => i.rule)))];
+  return `the quality gate failed ${failed.length} time${failed.length === 1 ? "" : "s"}${keys.length > 0 ? ` (${keys.join(", ")})` : ""}`;
+}
+
+/** Why a case was handed to a human, in words. Records written before `escalation` existed are worked out from the rounds. */
 export function escalationReason(o: Outcome): string {
+  if (o.escalation) return o.escalation;
   if (o.verdict === "ESCALATE") return o.rationale || "the investigator could not decide";
-  if (neverCoded(o)) return "the coding step ended without a pull request";
+  if (neverCoded(o)) return "night budget exhausted";
   const last = o.rounds.at(-1);
-  if (last && isFailed(last)) return `the quality gate did not pass after ${o.rounds.length} round${o.rounds.length === 1 ? "" : "s"}`;
+  if (last && !last.coder.ok) return `the coding agent could not finish (${last.coder.classification ?? "unknown"})`;
+  if (last && !hasPr(last)) return "the coding agent finished without changing anything";
+  if (last && last.gate === "NONE") return "the quality gate did not report in time";
+  if (last && isFailed(last)) return gateFailedText(o);
   return o.rationale || "the case could not be finished";
 }
 
 function gateFailures(all: Outcome[]): string[] {
   return all.flatMap((o) =>
-    o.rounds.filter(isFailed).map((r) => {
+    o.rounds.filter((r) => hasPr(r) && isFailed(r)).map((r) => {
       const rules = [...new Set(r.issues.map((i) => i.rule))].join(", ") || `gate ${r.gate}`;
       return `${o.pr ? `PR #${o.pr.number} ` : ""}round ${r.round}: ${rules}`;
     }),
@@ -154,11 +182,42 @@ function wentWrongOf(f: Pick<Facts, "cases" | "restarts" | "budget">, all: Outco
   ];
 }
 
+/** Older outcomes lack the coder's classification; the surgeon logged it per case and round. */
+function withClassifications(all: Outcome[], rows: Record<string, unknown>[]): Outcome[] {
+  const found = new Map<string, string>();
+  for (const row of rows) {
+    const round = /round (\d+)/.exec(String(row.message))?.[1];
+    if (typeof row.classification === "string" && round) found.set(`${String(row.caseId)}:${round}`, row.classification);
+  }
+  return all.map((o) => ({
+    ...o,
+    rounds: o.rounds.map((r) => {
+      const classification = r.coder.classification ?? found.get(`${o.caseId}:${r.round}`);
+      return classification ? { ...r, coder: { ...r.coder, classification } } : r;
+    }),
+  }));
+}
+
+function timelineOf(lines: LogLine[], all: Outcome[], health: Record<string, unknown>[]): Facts["timeline"] {
+  const drifts = lines.flatMap((l) => {
+    const ref = /^drift on (\S+?):/.exec(l.message)?.[1];
+    return ref ? [{ ref, at: l.at }] : [];
+  });
+  const verdicts = all.map((o) => ({ ref: refOf(o.ref), at: o.finishedAt, action: o.finalAction }));
+  const kills = new Map<string, { ref: string; at: string }>();
+  for (const row of health) {
+    const t = row.lastTermination as { reason: string; finishedAt: string } | null;
+    if (t?.reason === "OOMKilled") kills.set(`${String(row.pod)}|${t.finishedAt}`, { ref: refOf(row.ref as ResourceRef), at: t.finishedAt });
+  }
+  return { drifts, verdicts, ooms: [...kills.values()] };
+}
+
 /** Everything the morning report says, read only from `runs/<night>/`. */
 export function nightFacts(runsDir: string, night: string): Facts {
   const dir = path.join(runsDir, night);
+  const rows = readJsonLines(path.join(dir, `night-${night}.jsonl`));
   const lines = logLines(path.join(dir, `night-${night}.jsonl`));
-  const all = lastPerCase(readJsonLines(path.join(dir, "outcomes.jsonl")));
+  const all = withClassifications(lastPerCase(readJsonLines(path.join(dir, "outcomes.jsonl"))), rows);
   const startedAt = lines.find((l) => /^night shift .* started/.test(l.message))?.at ?? lines[0]?.at ?? null;
   const endedAt = lines.findLast((l) => l.message === "shift over")?.at ?? null;
   const budgetFile = readJson<{ capUsd?: number; spentUsd?: number }>(path.join(dir, "budget.json"), {});
@@ -181,5 +240,6 @@ export function nightFacts(runsDir: string, night: string): Facts {
     coder: coderOf(all),
     budget,
     wentWrong: wentWrongOf({ cases, restarts, budget }, all),
+    timeline: timelineOf(lines, all, readJsonLines(path.join(dir, "health.jsonl"))),
   };
 }

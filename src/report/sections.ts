@@ -1,5 +1,5 @@
 import type { Outcome } from "../crew/case-workflow.ts";
-import { escalationReason, hhmm, neverCoded, refOf } from "./facts.ts";
+import { escalationReason, hasPr, hhmm, neverCoded, refOf } from "./facts.ts";
 import type { Facts } from "./facts.ts";
 
 /** A piece of a line: plain text or a link. */
@@ -16,6 +16,7 @@ const prLink = (o: Outcome): Segment | null => (o.pr ? { text: `PR #${o.pr.numbe
 type Round = Outcome["rounds"][number];
 
 function roundText(r: Round): string {
+  if (!hasPr(r)) return r.coder.ok ? `round ${r.round}: coding agent made no change` : `round ${r.round}: coding agent failed (${r.coder.classification ?? "unknown"})`;
   const rules = [...new Set(r.issues.map((i) => i.rule))];
   return `round ${r.round}: gate ${r.gate}${rules.length > 0 ? ` (${rules.join(", ")})` : ""}`;
 }
@@ -28,11 +29,15 @@ function verifyText(o: Outcome): string {
 function whatToCheck(o: Outcome): string {
   if (o.pr) return `${o.pr.url} and the gate result on it`;
   if (neverCoded(o)) return "the night's budget and the run log; the coder produced nothing";
+  const last = o.rounds.at(-1);
+  if (last && !hasPr(last)) return `the coding agent's run${last.coder.classification ? ` (${last.coder.classification})`  : ""}; nothing was written to Git, so the live ${o.ref.kind} still differs from it`;
   return `the live ${o.ref.kind} against Git`;
 }
 
+const withoutFinalStop = (s: string): string => s.trim().replace(/\.+$/, "");
+
 function needsYou(f: Facts): Bullet[] {
-  return f.cases.escalated.map((o) => [line(`**${refOf(o.ref)}**: ${escalationReason(o)}.`), line(`Check: `, whatToCheck(o))]);
+  return f.cases.escalated.map((o) => [line(`**${refOf(o.ref)}**: ${withoutFinalStop(escalationReason(o))}.`), line(`What to check: `, whatToCheck(o))]);
 }
 
 function keptBullet(o: Outcome): Bullet {
@@ -45,19 +50,64 @@ function revertedBullet(o: Outcome): Bullet {
   return [line(`**${refOf(o.ref)}**: live change put back to Git. Why: ${o.rationale}`), line(verifyText(o))];
 }
 
-function seenText(r: Facts["repeats"][number]): string {
-  return `seen ${r.ticks} times, ${hhmm(r.firstSeen)}–${hhmm(r.lastSeen)}`;
+/** One kind of noise: the same resource, the same changed paths and the same reason, however many cases it came as. */
+export type IgnoredGroup = { ref: string; paths: string[]; reason: string; ticks: number; from: string; to: string };
+
+const CONTROLLER_OWNED = /^every change is (owned by (\S+))$/;
+
+/** The reason an ignored case was ignored, as a person says it; replicas on an HPA target are the autoscaler's. */
+function ignoreReason(o: Outcome): string {
+  const m = CONTROLLER_OWNED.exec(o.rationale);
+  if (!m) return o.rationale;
+  const onlyReplicas = (o.changedPaths ?? []).length > 0 && (o.changedPaths ?? []).every((p) => p === "spec.replicas");
+  return onlyReplicas ? `owned by the autoscaler (${m[2]})` : (m[1] as string);
 }
 
-function ignoredLines(f: Facts): Bullet[] {
+function addTo(groups: Map<string, IgnoredGroup>, g: Omit<IgnoredGroup, "ticks" | "from" | "to">, seen: { ticks: number; from: string; to: string }): void {
+  const key = JSON.stringify([g.ref, g.paths, g.reason]);
+  const prev = groups.get(key);
+  if (!prev) {
+    groups.set(key, { ...g, ...seen });
+    return;
+  }
+  prev.ticks += seen.ticks;
+  if (seen.from < prev.from) prev.from = seen.from;
+  if (seen.to > prev.to) prev.to = seen.to;
+}
+
+/** Ignored cases (and noise that never reached a verdict) grouped by resource + changed paths + reason. */
+export function ignoredGroups(f: Facts): IgnoredGroup[] {
   const byCase = new Map(f.repeats.map((r) => [r.caseId, r]));
   const known = new Set(Object.values(f.cases).flatMap((list) => list.map((o) => o.caseId)));
-  const ignored = f.cases.ignored.map((o): Bullet => {
+  const groups = new Map<string, IgnoredGroup>();
+  for (const o of f.cases.ignored) {
     const repeat = byCase.get(o.caseId);
-    return [line(`${refOf(o.ref)} (${o.rationale})${repeat ? `: ${seenText(repeat)}` : ""}`)];
-  });
-  const orphans = f.repeats.filter((r) => !known.has(r.caseId)).map((r): Bullet => [line(`${r.ref}: ${seenText(r)}`)]);
-  return [...ignored, ...orphans];
+    const seen = repeat ? { ticks: repeat.ticks, from: repeat.firstSeen, to: repeat.lastSeen } : { ticks: 1, from: o.startedAt, to: o.finishedAt };
+    addTo(groups, { ref: refOf(o.ref), paths: [...(o.changedPaths ?? [])].sort(), reason: ignoreReason(o) }, seen);
+  }
+  for (const r of f.repeats.filter((x) => !known.has(x.caseId))) addTo(groups, { ref: r.ref, paths: [], reason: "" }, { ticks: r.ticks, from: r.firstSeen, to: r.lastSeen });
+  return [...groups.values()];
+}
+
+function ignoredText(g: IgnoredGroup): string {
+  const what = [g.ref, ...(g.paths.length > 0 ? [g.paths.join(", ")] : [])].join(" ");
+  const seen = `seen ${g.ticks} time${g.ticks === 1 ? "" : "s"}, ${hhmm(g.from)}–${hhmm(g.to)}`;
+  return g.reason ? `${what} — ${g.reason}: ${seen}` : `${what}: ${seen}`;
+}
+
+const ignoredLines = (f: Facts): Bullet[] => ignoredGroups(f).map((g): Bullet => [line(ignoredText(g))]);
+
+/** `Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00` */
+export function shiftHeader(f: Facts): string {
+  const end = f.endedAt ?? f.timeline.verdicts.map((v) => v.at).sort().at(-1) ?? null;
+  const span = f.startedAt ? [`Shift ${hhmm(f.startedAt)}${hhmm(end) ? ` → ${hhmm(end)}` : ""}`] : [];
+  const restarts = f.restarts.length === 0 ? "no restarts" : `${f.restarts.length} restart${f.restarts.length === 1 ? "" : "s"} (${f.restarts.map(restartBrief).join("; ")})`;
+  const parts = [...span, ...(f.hoursRun > 0 ? [`${f.hoursRun} h unattended`] : []), `${f.ticks} checks`, restarts, `$${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)}`];
+  return parts.join(" · ");
+}
+
+function restartBrief(r: Facts["restarts"][number]): string {
+  return `${hhmm(r.resumedAt)}, ${r.resumedCases.length > 0 ? `resumed ${r.resumedCases.join(", ")}` : "nothing in flight"}`;
 }
 
 function restartLine(r: Facts["restarts"][number]): Bullet {

@@ -2,18 +2,18 @@ import { hhmm, refOf } from "./facts.ts";
 import type { Facts } from "./facts.ts";
 
 // A number is not glued to letters or digits before it (that keeps rule keys like S6864, case ids and shas out).
-const NUMBER = /(?<![A-Za-z0-9_])\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?::\d{2})?(?:\.\d+)?)/g;
+const NUMBER = /(?<![A-Za-z0-9_])\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?::\d{2}){1,2}|\d+(?:\.\d+)?)/g;
 const HEX_SHA = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g;
 const RULE_KEY = /\b[a-z][a-z0-9]*:S\d+\b/gi;
 
-/** Integers, decimals, dollar amounts, hour counts and HH:MM times, as written (without `$` or thousands commas). Rule keys and shas do not count. */
+/** Integers, decimals, dollar amounts, hour counts and HH:MM(:SS) times, as written (without `$` or thousands commas). Rule keys and shas do not count. */
 export function numbersIn(text: string): string[] {
   const cleaned = text.replace(RULE_KEY, " ").replace(HEX_SHA, " ");
   return [...cleaned.matchAll(NUMBER)].map((m) => (m[1] as string).replaceAll(",", ""));
 }
 
 function canonical(token: string): string {
-  const time = /^(\d{1,2}):(\d{2})$/.exec(token);
+  const time = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(token);
   if (time) return `${(time[1] as string).padStart(2, "0")}:${time[2]}`;
   return String(Number(token));
 }
@@ -54,6 +54,18 @@ function countsOf(f: Facts): number[] {
   ];
 }
 
+/** The free-text strings of the facts: what the crew wrote about each case, never rule keys or shas (numbersIn drops those). */
+function factStrings(f: Facts): string[] {
+  const outcomes = Object.values(f.cases).flat();
+  return [
+    f.night,
+    ...f.wentWrong,
+    ...f.repeats.map((r) => r.ref),
+    ...f.restarts.flatMap((r) => r.resumedCases),
+    ...outcomes.flatMap((o) => [refOf(o.ref), o.intent, o.rationale, o.escalation ?? "", o.verify?.detail ?? "", ...o.evidenceRefs, ...(o.changedPaths ?? [])]),
+  ];
+}
+
 /** Every number a report about this night may state. */
 export function allowedNumbers(f: Facts): Set<string> {
   const allowed = new Set<string>();
@@ -62,9 +74,7 @@ export function allowedNumbers(f: Facts): Set<string> {
     const time = hhmm(t);
     if (time) allowed.add(time);
   }
-  const names = Object.values(f.cases).flat().map((o) => refOf(o.ref));
-  for (const n of numbersIn([f.night, ...names].join("\n"))) allowed.add(canonical(n));
-  for (const n of numbersIn(f.wentWrong.join("\n"))) allowed.add(canonical(n));
+  for (const n of numbersIn(factStrings(f).join("\n"))) allowed.add(canonical(n));
   return allowed;
 }
 

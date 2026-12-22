@@ -2,6 +2,7 @@ import { tool } from "@future-agi/omega-core";
 import type { JsonValue } from "@future-agi/omega-core";
 import { ENV_VALUE, SECRET_NAME } from "../domain/policy.ts";
 import type { DriftCase, FieldChange, ResourceRef } from "../domain/types.ts";
+import { clockOf } from "../durability/runlog.ts";
 import type { ClusterPort } from "../ports/cluster.ts";
 import type { HealthLog } from "./health.ts";
 import type { SeenStore } from "./seen.ts";
@@ -14,6 +15,13 @@ const MAX_OBSERVATIONS = 20;
 const MAX_ROLLOUTS = 5;
 
 export type ChangeView = { path: string; git: JsonValue; live: JsonValue; manager: string | null; operation: string | null; time: string | null };
+
+/** Local `HH:MM:SS` of an ISO time (process TZ), the only form of a time the model sees; anything that is not a date passes through. */
+export function localTime<T extends string | null | undefined>(iso: T): T | string {
+  if (typeof iso !== "string" || iso === "") return iso;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : clockOf(d);
+}
 
 const plain = (v: unknown): JsonValue => (v === undefined ? null : (JSON.parse(JSON.stringify(v)) as JsonValue));
 
@@ -72,8 +80,11 @@ function eventTime(e: Record<string, any>): string {
 
 function eventView(e: Record<string, any>, secrets: string[]): JsonValue {
   const message = scrubString(String(e.message ?? ""), secrets).slice(0, MAX_MESSAGE);
-  return { time: eventTime(e), type: String(e.type ?? ""), reason: String(e.reason ?? ""), message };
+  return { time: localTime(eventTime(e)), type: String(e.type ?? ""), reason: String(e.reason ?? ""), message };
 }
+
+type Termination = { reason: string; finishedAt: string } | null;
+const termView = (t: Termination): JsonValue => (t === null ? null : { reason: t.reason, finishedAt: localTime(t.finishedAt) });
 
 const sameRef = (a: ResourceRef, b: ResourceRef): boolean =>
   a.apiVersion === b.apiVersion && a.kind === b.kind && a.namespace === b.namespace && a.name === b.name;
@@ -88,7 +99,7 @@ export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCas
       annotations: { readOnly: true },
       execute: async () => {
         const pods = await cluster.pods(c.ref);
-        return plain(pods.map((p) => ({ name: p.name, ready: p.ready, restarts: p.restarts, lastTermination: p.lastTermination, startedAt: p.startedAt, imageIDs: p.imageIDs })));
+        return plain(pods.map((p) => ({ name: p.name, ready: p.ready, restarts: p.restarts, lastTermination: termView(p.lastTermination), startedAt: localTime(p.startedAt), imageIDs: p.imageIDs })));
       },
     }),
     tool({
@@ -105,25 +116,30 @@ export function evidenceTools(cluster: ClusterPort, seen: SeenStore, c: DriftCas
       name: "get_health_history",
       description: "The crew's own health record of the workload over the last 3 hours, kept even after old pods are gone: every pod termination seen (reason, time, pod), the last restart time, the current restart count, and the last 20 observations.",
       annotations: { readOnly: true },
-      execute: () => plain({ ...health.summary(c.ref, HEALTH_WINDOW_MS), observations: health.history(c.ref, HEALTH_WINDOW_MS).slice(-MAX_OBSERVATIONS).map(({ at, pod, restarts, lastTermination, ready }) => ({ at, pod, restarts, lastTermination, ready })) }),
+      execute: () => {
+        const summary = health.summary(c.ref, HEALTH_WINDOW_MS);
+        const observations = health.history(c.ref, HEALTH_WINDOW_MS).slice(-MAX_OBSERVATIONS).map(({ at, pod, restarts, lastTermination, ready }) => ({ at: localTime(at), pod, restarts, lastTermination: termView(lastTermination), ready }));
+        const terminations = summary.terminations.map((t) => ({ ...t, at: localTime(t.at) }));
+        return plain({ terminations, lastRestartAt: localTime(summary.lastRestartAt), currentRestarts: summary.currentRestarts, observations });
+      },
     }),
     tool({
       name: "get_rollout_history",
       description: "The workload's ReplicaSets, newest first (up to 5): when each template version was created, its revision, container resources and image. The newest createdAt is when the live template last changed.",
       annotations: { readOnly: true },
-      execute: async () => plain((await cluster.rollouts(c.ref)).slice(0, MAX_ROLLOUTS)),
+      execute: async () => plain((await cluster.rollouts(c.ref)).slice(0, MAX_ROLLOUTS).map((r) => ({ ...r, createdAt: localTime(r.createdAt) }))),
     }),
     tool({
       name: "get_change_owner",
       description: "For each drifting field: who changed it (field manager), with which operation and when.",
       annotations: { readOnly: true },
-      execute: () => changeViews(c).map(({ path, manager, operation, time }) => ({ path, manager, operation, time })),
+      execute: () => changeViews(c).map(({ path, manager, operation, time }) => ({ path, manager, operation, time: localTime(time) })),
     }),
     tool({
       name: "get_past_cases",
       description: "Earlier sightings of drift on this same resource: first and last seen, how many ticks, status.",
       annotations: { readOnly: true },
-      execute: () => seen.all().filter((e) => sameRef(e.ref, c.ref)).map((e) => ({ caseId: e.caseId, firstSeen: e.firstSeen, lastSeen: e.lastSeen, ticks: e.ticks, status: e.status })),
+      execute: () => seen.all().filter((e) => sameRef(e.ref, c.ref)).map((e) => ({ caseId: e.caseId, firstSeen: localTime(e.firstSeen), lastSeen: localTime(e.lastSeen), ticks: e.ticks, status: e.status })),
     }),
     tool({
       name: "get_live_vs_git",

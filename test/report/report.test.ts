@@ -126,7 +126,7 @@ describe("renderers", () => {
     expect(md).toContain("round 1: gate ERROR (kubernetes:S6864) → round 2: gate OK");
     expect(md).toContain("[PR #41](https://github.com/acme/fleet/pull/41)");
     expect(md).toContain("03:12 process stopped. 03:13 picked up again; resumed cartservice, nothing finished was redone.");
-    expect(md).toContain("Deployment/frontend (replicas are owned by the autoscaler): seen 23 times, 00:12–06:41");
+    expect(md).toContain("Deployment/frontend — replicas are owned by the autoscaler: seen 23 times, 00:12–06:41");
     expect(md.match(/seen 23 times/g)).toHaveLength(1);
   });
 
@@ -140,7 +140,8 @@ describe("renderers", () => {
 
   it("renders a self-contained, escaped page with the headline row", () => {
     const html = renderHtml(sample(), "Tom & <Jerry>");
-    expect(html).toContain("kept 1 · put back 1 · ignored 1 · needs you 1");
+    expect(html).toContain("<span>needs you</span>");
+    expect(html).toContain("Shift 22:00 → 06:54 · 8.9 h unattended · 6 checks");
     expect(html).toContain("Tom &amp; &lt;Jerry&gt;");
     expect(html).toContain("#3b5bdb");
     expect(html).toContain('<a href="https://github.com/acme/fleet/pull/41">PR #41</a>');

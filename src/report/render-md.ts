@@ -1,4 +1,4 @@
-import { sectionsOf } from "./sections.ts";
+import { sectionsOf, shiftHeader } from "./sections.ts";
 import type { Bullet, Segment } from "./sections.ts";
 import type { Facts } from "./facts.ts";
 
@@ -11,7 +11,7 @@ function bulletLines(bullet: Bullet): string[] {
 }
 
 export function renderMarkdown(facts: Facts, prose: string): string {
-  const out = [`# Night shift report — ${facts.night}`, "", prose.trim(), ""];
+  const out = [`# Night shift report — ${facts.night}`, "", shiftHeader(facts), "", prose.trim(), ""];
   for (const section of sectionsOf(facts)) {
     out.push(`## ${section.title}`, "");
     out.push(...(section.plain ? [section.plain] : section.bullets.flatMap(bulletLines)), "");

@@ -51,14 +51,18 @@ export type Outcome = {
   intent: string;
   rationale: string;
   evidenceRefs: string[];
+  /** Field paths that drifted; absent in records written before this field existed. */
+  changedPaths?: string[];
   pr: { number: number; url: string } | null;
   rounds: {
     round: number;
     headSha: string;
     gate: string;
     issues: { rule: string; line: number | null; message: string }[];
-    coder: { ok: boolean; costUsd: number | null; inputTokens: number; outputTokens: number };
+    coder: { ok: boolean; classification?: string; costUsd: number | null; inputTokens: number; outputTokens: number };
   }[];
+  /** Why the case was handed to a person; set only when `finalAction` is "escalated". */
+  escalation?: string;
   mergeSha: string | null;
   verify: VerifyResult | null;
   startedAt: string;
@@ -71,7 +75,7 @@ type Round = 1 | 2 | 3;
 
 const ROUNDS: Round[] = [1, 2, 3];
 const BUDGET_ESTIMATE_USD = 0.5;
-const THREE_FAILS = "the quality gate failed three times";
+const MS_PER_MINUTE = 60_000;
 const NODES_ARG: JsonObject = { nodes: "{{nodes}}" };
 
 const out = (nodes: Nodes, id: string): Obj | undefined => nodes[id]?.content ?? undefined;
@@ -113,12 +117,33 @@ function lastCodify(nodes: Nodes): { round: Round; result: Obj } | null {
   return round === undefined ? null : { round, result: out(nodes, `codify_${round}`) as Obj };
 }
 
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Why the last gate round ended the case: it never reported, or it failed (with the rule keys and checks that failed). */
+function gateReason(nodes: Nodes, timeoutMs: number): string {
+  const gates = ROUNDS.map((n) => out(nodes, `gate_${n}`)).filter((g): g is Obj => g !== undefined);
+  if (gates.at(-1)?.status === "TIMEOUT") {
+    return `the quality gate did not report within ${plural(Math.max(1, Math.round(timeoutMs / MS_PER_MINUTE)), "minute")}`;
+  }
+  const failures = gates.filter((g) => g.status === "FAIL");
+  const keys = [...new Set(failures.flatMap((g) => [...((g.issues ?? []) as Obj[]).map((i) => String(i.rule)), ...((g.failedChecks ?? []) as string[])]))];
+  return `the quality gate failed ${plural(failures.length, "time")}${keys.length > 0 ? ` (${keys.join(", ")})` : ""}`;
+}
+
 function escalateReason(nodes: Nodes): string {
   const abandoned = out(nodes, "abandon");
   if (abandoned) return String(abandoned.reason);
   const last = lastCodify(nodes);
   if (last?.result.status === "budget") return "night budget exhausted";
-  return last ? `codify round ${last.round} ended without a pull request (${last.result.status})` : "escalated";
+  if (last?.result.status === "coder-failed") return `the coding agent could not finish (${last.result.coder?.classification ?? "unknown"})`;
+  if (last?.result.status === "no-change") return "the coding agent finished without changing anything";
+  return "escalated";
+}
+
+function escalationOf(nodes: Nodes, action: Outcome["finalAction"]): { escalation?: string } {
+  if (action !== "escalated") return {};
+  const escalated = out(nodes, "escalate");
+  return { escalation: escalated ? String(escalated.reason) : findingOf(nodes).rationale };
 }
 
 function roundsOf(nodes: Nodes): Outcome["rounds"] {
@@ -133,7 +158,7 @@ function roundsOf(nodes: Nodes): Outcome["rounds"] {
       headSha: done.headSha ?? "",
       gate: gate?.gate ?? "NONE",
       issues: issues.map((i) => ({ rule: i.rule, line: i.line ?? null, message: i.message })),
-      coder: { ok: done.coder.ok, costUsd: done.coder.costUsd ?? null, inputTokens: done.coder.usage.inputTokens, outputTokens: done.coder.usage.outputTokens },
+      coder: { ok: done.coder.ok, classification: done.coder.classification, costUsd: done.coder.costUsd ?? null, inputTokens: done.coder.usage.inputTokens, outputTokens: done.coder.usage.outputTokens },
     });
   }
   return rounds;
@@ -149,15 +174,18 @@ function finalActionOf(nodes: Nodes): Outcome["finalAction"] {
 function buildOutcome(c: DriftCase, nodes: Nodes, finishedAt: string): Outcome {
   const finding = findingOf(nodes);
   const lastPr = lastCodify(nodes)?.result.pr as Pr | null | undefined;
+  const finalAction = finalActionOf(nodes);
   return {
     caseId: c.caseId,
     ref: c.ref,
     verdict: finding.verdict,
-    finalAction: finalActionOf(nodes),
+    finalAction,
     by: finding.by,
     intent: finding.intent,
     rationale: finding.rationale,
     evidenceRefs: finding.evidenceRefs,
+    changedPaths: c.changes.map((ch) => ch.path),
+    ...escalationOf(nodes, finalAction),
     pr: lastPr ? { number: lastPr.number, url: lastPr.url } : null,
     rounds: roundsOf(nodes),
     mergeSha: (out(nodes, "merge")?.mergeSha as string | undefined) ?? null,
@@ -207,10 +235,11 @@ function verifyDeps(deps: CrewDeps) {
 
 function terminalTools(c: DriftCase, deps: CrewDeps): ToolDefinition[] {
   return [
-    makeTool("abandon", "Close the pull request after three failed gates.", async (nodes) => {
+    makeTool("abandon", "Close the pull request after three rounds without a passing gate.", async (nodes) => {
       const { pr } = prOf(nodes, 3);
-      await abandon(c, pr, THREE_FAILS, { githost: deps.githost, ledger: deps.ledger, log: deps.log });
-      return { reason: THREE_FAILS };
+      const reason = gateReason(nodes, deps.gate.timeoutMs);
+      await abandon(c, pr, reason, { githost: deps.githost, ledger: deps.ledger, log: deps.log });
+      return { reason };
     }),
     makeTool("verify_merge", "Check that the cluster converged to the merged commit.", async (nodes) => {
       const mergeSha = String(out(nodes, "merge")?.mergeSha);

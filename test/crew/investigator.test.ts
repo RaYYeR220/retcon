@@ -4,7 +4,7 @@ import path from "node:path";
 import { createSpendBudgetLedger } from "@future-agi/omega-core";
 import { functionModel, scriptedModel, startFakeOpenAIServer } from "@future-agi/omega-core/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { evidenceTools } from "../../src/crew/evidence-tools.ts";
+import { evidenceTools, localTime } from "../../src/crew/evidence-tools.ts";
 import { investigate } from "../../src/crew/investigator.ts";
 import type { InvestigatorDeps } from "../../src/crew/investigator.ts";
 import { nightModel, PRICE_TABLE, priceTableFor } from "../../src/crew/model.ts";
@@ -124,7 +124,7 @@ describe("investigate", () => {
     const toolOutput = JSON.stringify(model.requests[1].messages);
     expect(toolOutput).toContain("cartservice-old-a");
     expect(toolOutput).toContain("cartservice-new");
-    expect(toolOutput).toContain("2026-12-21T02:30:00Z");
+    expect(toolOutput).toContain(localTime("2026-12-21T02:30:00Z"));
   });
 
   it("turns a KEEP or KEEP_CLEAN without evidence into ESCALATE", async () => {
@@ -201,14 +201,14 @@ describe("evidence tools", () => {
   it("trims events to the last 30 with short messages", async () => {
     const events = await run("get_events", caseFor("cartservice"));
     expect(events).toHaveLength(30);
-    expect(events.at(-1)).toMatchObject({ time: "2026-12-21T02:39:00Z", type: "Warning", reason: "OOMKilled" });
+    expect(events.at(-1)).toMatchObject({ time: localTime("2026-12-21T02:39:00Z"), type: "Warning", reason: "OOMKilled" });
     expect(events.at(-1).message).toHaveLength(200);
   });
 
   it("reports pods, owners and live-vs-git as plain JSON", async () => {
     const c = caseFor("cartservice");
-    expect(await run("get_pod_status", c)).toEqual([{ name: "cartservice-abc", ready: true, restarts: 6, lastTermination: POD.lastTermination, startedAt: POD.startedAt, imageIDs: ["sha256:aa"] }]);
-    expect(await run("get_change_owner", c)).toEqual(c.changes.map((x) => ({ path: x.path, manager: x.manager, operation: x.operation, time: x.time })));
+    expect(await run("get_pod_status", c)).toEqual([{ name: "cartservice-abc", ready: true, restarts: 6, lastTermination: { reason: "OOMKilled", finishedAt: localTime(POD.lastTermination!.finishedAt) }, startedAt: localTime(POD.startedAt), imageIDs: ["sha256:aa"] }]);
+    expect(await run("get_change_owner", c)).toEqual(c.changes.map((x) => ({ path: x.path, manager: x.manager, operation: x.operation, time: localTime(x.time) })));
     expect(await run("get_live_vs_git", c)).toEqual([{ path: c.changes[0].path, git: "128Mi", live: "160Mi" }]);
   });
 
@@ -219,7 +219,7 @@ describe("evidence tools", () => {
     expect(h.observations).toHaveLength(20);
     expect(h.observations.at(-1).pod).toBe("p24");
     expect(h).toMatchObject({ terminations: [], lastRestartAt: null, currentRestarts: 24 });
-    expect(await run("get_rollout_history", c)).toEqual(ROLLOUTS);
+    expect(await run("get_rollout_history", c)).toEqual(ROLLOUTS.map((r) => ({ ...r, createdAt: localTime(r.createdAt) })));
   });
 
   it("lists past cases for the same resource only", async () => {

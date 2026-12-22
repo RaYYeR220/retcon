@@ -5,7 +5,7 @@ import { preVerdict } from "../domain/policy.ts";
 import type { DriftCase, ResourceRef, Verdict } from "../domain/types.ts";
 import type { RunLog } from "../durability/runlog.ts";
 import type { ClusterPort } from "../ports/cluster.ts";
-import { changeViews, evidenceTools } from "./evidence-tools.ts";
+import { changeViews, evidenceTools, localTime } from "./evidence-tools.ts";
 import type { HealthLog } from "./health.ts";
 import type { SeenStore } from "./seen.ts";
 
@@ -44,7 +44,7 @@ const output = jsonObjectOutput<Answer>(
 );
 
 function summary(c: DriftCase): string {
-  const lines = changeViews(c).map((v) => `- ${v.path}: git=${JSON.stringify(v.git)} live=${JSON.stringify(v.live)} manager=${v.manager ?? "unknown"} time=${v.time ?? "unknown"}`);
+  const lines = changeViews(c).map((v) => `- ${v.path}: git=${JSON.stringify(v.git)} live=${JSON.stringify(v.live)} manager=${v.manager ?? "unknown"} time=${localTime(v.time) ?? "unknown"}`);
   const { kind, namespace, name } = c.ref;
   return [`Drift on ${kind}/${name} in namespace ${namespace} (case ${c.caseId}, ${c.kind}):`, ...lines].join("\n");
 }

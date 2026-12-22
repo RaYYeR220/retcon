@@ -1,0 +1,12 @@
+{"at":"2026-12-21T23:17:38.860Z","scenario":null,"argv":["kubectl","-n","traffic","set","env","deployment/loadgenerator","USERS=3","RATE=1"],"code":0,"stderr":""}
+{"at":"2026-12-21T23:34:38.874Z","scenario":"S02","argv":["kubectl","-n","boutique","patch","deployment","shippingservice","--type=strategic","-p","{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"server\",\"securityContext\":{\"privileged\":true,\"allowPrivilegeEscalation\":true}}]}}}}"],"code":0,"stderr":""}
+{"at":"2026-12-22T00:04:38.864Z","scenario":"S03","argv":["kubectl","-n","boutique","set","env","deployment/paymentservice","STRIPE_API_KEY=retcon-demo-not-a-real-key"],"code":0,"stderr":""}
+{"at":"2026-12-22T00:34:38.852Z","scenario":null,"argv":["kubectl","-n","traffic","set","env","deployment/loadgenerator","USERS=80","RATE=10"],"code":0,"stderr":""}
+{"at":"2026-12-22T00:35:38.835Z","scenario":"S04","argv":["kubectl","-n","boutique","get","pods","-l","app=cartservice","-o","json"],"code":0,"stderr":""}
+{"at":"2026-12-22T00:35:38.935Z","scenario":"S04","argv":["kubectl","-n","boutique","patch","deployment","cartservice","--type=json","-p","[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/resources/limits/memory\"}]"],"code":0,"stderr":""}
+{"at":"2026-12-22T01:24:38.878Z","scenario":null,"argv":["kubectl","-n","traffic","set","env","deployment/loadgenerator","USERS=5","RATE=1"],"code":0,"stderr":""}
+{"at":"2026-12-22T01:54:38.877Z","scenario":"S05","argv":["kubectl","-n","boutique","scale","deployment","emailservice","--replicas=3"],"code":0,"stderr":""}
+{"at":"2026-12-22T02:34:38.880Z","scenario":"S06","argv":["kubectl","-n","boutique","create","deployment","netshoot","--image=nicolaka/netshoot:v0.13","--","sleep","86400"],"code":0,"stderr":""}
+{"at":"2026-12-22T03:14:38.878Z","scenario":"S07","argv":["kubectl","-n","boutique","patch","deployment","adservice","--type=strategic","-p","{\"spec\":{\"template\":{\"spec\":{\"volumes\":[{\"name\":\"hostlogs\",\"hostPath\":{\"path\":\"/var/log\"}}],\"containers\":[{\"name\":\"server\",\"volumeMounts\":[{\"name\":\"hostlogs\",\"mountPath\":\"/host/var/log\",\"readOnly\":true}]}]}}}}"],"code":0,"stderr":""}
+{"at":"2026-12-22T03:44:38.875Z","scenario":null,"argv":["kubectl","-n","traffic","set","env","deployment/loadgenerator","USERS=60","RATE=6"],"code":0,"stderr":""}
+{"at":"2026-12-22T04:44:38.878Z","scenario":null,"argv":["kubectl","-n","traffic","set","env","deployment/loadgenerator","USERS=3","RATE=1"],"code":0,"stderr":""}
