@@ -48,6 +48,11 @@ function hourTicks(from: number, to: number): number[] {
   return ticks;
 }
 
+/** An hour tick's label needs this many pixels between it and the start or end label. */
+const LABEL_CLEARANCE = 40;
+
+const clearOfEnds = (tickX: number, startX: number, endX: number): boolean => tickX - startX >= LABEL_CLEARANCE && endX - tickX >= LABEL_CLEARANCE;
+
 const shortName = (ref: string): string => ref.slice(ref.indexOf("/") + 1);
 
 /** The night as one calm inline SVG: a track with hour ticks, one lane per resource, marks at the moments things happened. */
@@ -68,7 +73,7 @@ export function renderTimeline(f: Facts): string {
     const label = hhmm(new Date(t).toISOString());
     const anchor = t === from ? "start" : t === to ? "end" : "middle";
     out.push(`<line x1="${x(t).toFixed(1)}" y1="${TOP - 4}" x2="${x(t).toFixed(1)}" y2="${TOP}" stroke="${INK}" stroke-opacity=".45" stroke-width=".75"/>`);
-    if (t === from || t === to || new Date(t).getHours() % 2 === 0) out.push(`<text x="${x(t).toFixed(1)}" y="${TOP - 10}" text-anchor="${anchor}" fill="${MUTED}">${label}</text>`);
+    if (t === from || t === to || (new Date(t).getHours() % 2 === 0 && clearOfEnds(x(t), x(from), x(to)))) out.push(`<text x="${x(t).toFixed(1)}" y="${TOP - 10}" text-anchor="${anchor}" fill="${MUTED}">${label}</text>`);
   }
   for (const ref of lanes) {
     const y = laneY(ref);

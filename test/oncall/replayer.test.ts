@@ -179,7 +179,7 @@ describe("runSchedule", () => {
 describe("loadSchedule", () => {
   it("loads the default night, and every scenario it names exists", () => {
     const items = loadSchedule("schedules/night.yaml");
-    expect(items.map((i) => i.at)).toEqual(["+00:05", "+00:20", "+00:50", "+01:20", "+01:21", "+02:10", "+02:40", "+03:20", "+04:00", "+04:30", "+05:30"]);
+    expect(items.map((i) => i.at)).toEqual(["+00:03", "+00:20", "+00:50", "+01:20", "+01:21", "+02:10", "+02:40", "+03:20", "+04:00", "+04:30", "+05:30"]);
     expect(items[3]?.traffic).toEqual({ users: 80, rate: 10 });
     expect(items[4]?.scenario).toBe("S04");
     const ids = new Set(loadCatalog("scenarios").map((s) => s.id));

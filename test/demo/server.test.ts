@@ -60,6 +60,26 @@ describe("demo server", () => {
     expect(await res.text()).toContain("Pull the plug");
   });
 
+  it("serves the report of the current night once it exists, 404 before", async () => {
+    const tmpRoot = tmpDir("retcon-demo-test-");
+    const worker: DemoOptions["worker"] = (_calls, dir, _night) => ({
+      command: process.execPath,
+      args: ["-e", `require('fs').mkdirSync(${JSON.stringify(dir)},{recursive:true});require('fs').writeFileSync(${JSON.stringify(join(dir, "report.html"))},'<h1>Morning</h1>')`],
+      cwd: ROOT,
+    });
+    const base = await serve({ worker, tmpRoot });
+    expect((await fetch(`${base}/api/report.html`)).status).toBe(404);
+    expect((await fetch(`${base}/api/night/start`, { method: "POST" })).status).toBe(202);
+    let res = await fetch(`${base}/api/report.html`);
+    for (let i = 0; i < 50 && res.status !== 200; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      res = await fetch(`${base}/api/report.html`);
+    }
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(await res.text()).toBe("<h1>Morning</h1>");
+  });
+
   it("refuses to pull the plug when nothing is running", async () => {
     const base = await serve();
     expect((await fetch(`${base}/api/plug`, { method: "POST" })).status).toBe(409);

@@ -10,7 +10,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   main { max-width: 1180px; margin: 0 auto; padding: 56px 28px 72px; }
   h1 { margin: 0 0 6px; font-size: 28px; font-weight: 650; letter-spacing: -.01em; }
-  .lede { margin: 0; color: var(--muted); }
+  .lede { margin: 0; color: var(--muted); max-width: 760px; }
   .controls { margin: 40px 0 44px; }
   button { font: inherit; font-size: 18px; font-weight: 600; padding: 16px 32px; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
   button.plug { background: transparent; color: var(--danger); border-color: var(--danger); }
@@ -37,17 +37,25 @@
   .effect { display: flex; justify-content: space-between; font-size: 14px; padding: 3px 0; }
   .dup { margin-top: 10px; font-weight: 600; }
   .dup.bad { color: var(--danger); }
-  .restart-row { font-size: 14px; padding: 4px 0; }
+  .restart-row { font-size: 14px; padding: 10px 14px; margin-bottom: 8px; background: rgba(59, 91, 219, .08); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; }
+  .step { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .after { display: none; margin-top: 16px; gap: 20px; flex-wrap: wrap; font-weight: 600; }
+  .after.show { display: flex; }
+  .after a { color: var(--accent); }
   @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } main { padding: 32px 18px; } #log { height: 340px; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Retcon</h1>
-  <p class="lede">A recorded night of config drift, replayed. The kill and the restart are real.</p>
+  <p class="lede">Retcon is a night shift of agents for Kubernetes config drift. This page replays a real recorded night (21–22 December) with the real workflow engine: the cluster, GitHub, SonarQube and the coding agent answer from the recording; the process, its checkpoints and its journal are live.</p>
   <div class="controls">
     <button id="go" type="button">Start the night</button>
-    <p class="hint">Kills the crew process with SIGKILL. It restarts in 2 seconds and carries on from its last checkpoint.</p>
+    <p class="hint" id="hint">Plays the night in about two minutes. Pull the plug whenever you like.</p>
+    <div class="after" id="after">
+      <a href="/api/report.html" target="_blank" rel="noopener">Read the morning report</a>
+      <a href="https://github.com/RaYYeR220/retcon" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
   </div>
   <div class="cols">
     <section>
@@ -87,6 +95,19 @@
     go.disabled = false;
     if (s.running) { go.textContent = "Pull the plug"; go.className = "plug"; }
     else { go.textContent = s.finished ? "Replay the night" : "Start the night"; go.className = ""; }
+    var hint = "Plays the night in about two minutes. Pull the plug whenever you like.";
+    if (s.finished) hint = "The night is over. Start it again to try another moment.";
+    else if (s.running) hint = "Kills the crew process with SIGKILL. It restarts in 2 seconds and carries on from its last checkpoint.";
+    document.getElementById("hint").textContent = hint;
+    document.getElementById("after").className = s.finished ? "after show" : "after";
+  }
+
+  function stepText(c) {
+    var running = c.nodes.filter(function (n) { return n.status === "running"; })[0];
+    if (running) return "at " + running.id;
+    if (c.finalAction) return "done: " + c.finalAction;
+    var done = c.nodes.filter(function (n) { return n.status === "done"; });
+    return done.length ? "after " + done[done.length - 1].id : "";
   }
 
   function renderLog(lines) {
@@ -123,6 +144,8 @@
         dots.appendChild(d);
       });
       row.appendChild(dots);
+      var step = stepText(c);
+      if (step) row.appendChild(el("div", "step", step));
       box.appendChild(row);
     });
   }

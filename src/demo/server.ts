@@ -118,6 +118,13 @@ export class Demo {
     if (run) await this.dispose(run);
   }
 
+  /** The report the current night wrote, or null until it exists. */
+  report(): string | null {
+    if (!this.current) return null;
+    const file = path.join(this.current.base, this.night, "report.html");
+    return existsSync(file) ? readFileSync(file, "utf8") : null;
+  }
+
   async view(): Promise<DemoView> {
     const run = this.current;
     const state = await demoState(run?.base ?? path.join(os.tmpdir(), "retcon-demo-none"), this.night);
@@ -178,6 +185,11 @@ const GET: Record<string, Handler> = {
   "/healthz": (_d, _o, res) => send(res, 200, "ok", "text/plain"),
   "/": (_d, o, res) => send(res, 200, readFileSync(path.join(o.repoRoot, "web", "demo.html"), "utf8"), "text/html"),
   "/api/state": async (d, _o, res) => send(res, 200, await d.view()),
+  "/api/report.html": (d, _o, res) => {
+    const html = d.report();
+    if (html === null) send(res, 404, { error: "the report is not written yet" });
+    else send(res, 200, html, "text/html");
+  },
 };
 
 const POST: Record<string, Handler> = {

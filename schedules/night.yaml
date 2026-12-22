@@ -1,7 +1,7 @@
-# The default night: offsets from the start of the night.
-- at: "+00:05"
-  traffic: { users: 20, rate: 2 }
-  note: "Evening traffic"
+# A night: offsets from the start of the night.
+- at: "+00:03"
+  traffic: { users: 3, rate: 1 }
+  note: "Quiet evening"
 - at: "+00:20"
   scenario: S02
 - at: "+00:50"
@@ -13,7 +13,7 @@
   scenario: S04
   note: "Waits for the real OOM"
 - at: "+02:10"
-  traffic: { users: 20, rate: 2 }
+  traffic: { users: 5, rate: 1 }
 - at: "+02:40"
   scenario: S05
 - at: "+03:20"
@@ -24,4 +24,4 @@
   traffic: { users: 60, rate: 6 }
   note: "Autoscaler noise (S01)"
 - at: "+05:30"
-  traffic: { users: 10, rate: 1 }
+  traffic: { users: 3, rate: 1 }
