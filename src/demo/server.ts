@@ -3,6 +3,7 @@ import http from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { compareCodeUnits } from "../domain/order.ts";
 import { demoState } from "./state.ts";
 import type { DemoState } from "./state.ts";
 import { Supervisor } from "./supervisor.ts";
@@ -54,7 +55,7 @@ export function nightOfFixtures(fixtures: string): string {
 export function latestFixtures(root: string, fixturesRoot?: string): string | null {
   const dir = fixturesRoot ?? process.env.RETCON_DEMO_FIXTURES ?? path.join(root, "fixtures");
   if (!existsSync(dir)) return null;
-  const nights = readdirSync(dir).filter((n) => n.startsWith("night-") && existsSync(path.join(dir, n, "calls.jsonl"))).sort();
+  const nights = readdirSync(dir).filter((n) => n.startsWith("night-") && existsSync(path.join(dir, n, "calls.jsonl"))).sort(compareCodeUnits);
   const last = nights.at(-1);
   return last === undefined ? null : path.join(dir, last);
 }
@@ -211,7 +212,7 @@ const POST: Record<string, Handler> = {
 };
 
 async function route(demo: Demo, opts: DemoOptions, req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const pathname = new URL(req.url ?? "/", "http://demo.local").pathname;
+  const pathname = new URL(req.url ?? "/", "https://demo.local").pathname;
   const table = req.method === "GET" ? GET : req.method === "POST" ? POST : null;
   const handler = table?.[pathname];
   if (!handler) {

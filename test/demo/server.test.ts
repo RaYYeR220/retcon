@@ -119,6 +119,15 @@ describe("demo server", () => {
     expect(latestFixtures(ROOT, tmpDir("retcon-empty-"))).toBeNull();
   });
 
+  it("picks the newest recording by code-unit order, not locale order", () => {
+    const root = mkdtempSync(join(tmpdir(), "retcon-demo-order-"));
+    for (const n of ["night-2026-12-21", "night-Z", "night-a"]) {
+      mkdirSync(join(root, n));
+      writeFileSync(join(root, n, "calls.jsonl"), "");
+    }
+    expect(latestFixtures(ROOT, root)).toMatch(/night-a$/);
+  });
+
   it("looks for recordings in RETCON_DEMO_FIXTURES when set", () => {
     const previous = process.env.RETCON_DEMO_FIXTURES;
     process.env.RETCON_DEMO_FIXTURES = recordedRoot();

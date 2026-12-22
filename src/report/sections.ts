@@ -1,4 +1,5 @@
 import type { Outcome } from "../crew/case-workflow.ts";
+import { compareCodeUnits } from "../domain/order.ts";
 import { escalationReason, hasPr, hhmm, neverCoded, refOf } from "./facts.ts";
 import type { Facts } from "./facts.ts";
 
@@ -34,7 +35,12 @@ function whatToCheck(o: Outcome): string {
   return `the live ${o.ref.kind} against Git`;
 }
 
-const withoutFinalStop = (s: string): string => s.trim().replace(/\.+$/, "");
+export function withoutFinalStop(s: string): string {
+  const text = s.trim();
+  let end = text.length;
+  while (end > 0 && text[end - 1] === ".") end -= 1;
+  return text.slice(0, end);
+}
 
 function needsYou(f: Facts): Bullet[] {
   return f.cases.escalated.map((o) => [line(`**${refOf(o.ref)}**: ${withoutFinalStop(escalationReason(o))}.`), line(`What to check: `, whatToCheck(o))]);
@@ -83,7 +89,7 @@ export function ignoredGroups(f: Facts): IgnoredGroup[] {
   for (const o of f.cases.ignored) {
     const repeat = byCase.get(o.caseId);
     const seen = repeat ? { ticks: repeat.ticks, from: repeat.firstSeen, to: repeat.lastSeen } : { ticks: 1, from: o.startedAt, to: o.finishedAt };
-    addTo(groups, { ref: refOf(o.ref), paths: [...(o.changedPaths ?? [])].sort(), reason: ignoreReason(o) }, seen);
+    addTo(groups, { ref: refOf(o.ref), paths: [...(o.changedPaths ?? [])].sort(compareCodeUnits), reason: ignoreReason(o) }, seen);
   }
   for (const r of f.repeats.filter((x) => !known.has(x.caseId))) addTo(groups, { ref: r.ref, paths: [], reason: "" }, { ticks: r.ticks, from: r.firstSeen, to: r.lastSeen });
   return [...groups.values()];
@@ -99,7 +105,7 @@ const ignoredLines = (f: Facts): Bullet[] => ignoredGroups(f).map((g): Bullet =>
 
 /** `Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00` */
 export function shiftHeader(f: Facts): string {
-  const end = f.endedAt ?? f.timeline.verdicts.map((v) => v.at).sort().at(-1) ?? null;
+  const end = f.endedAt ?? f.timeline.verdicts.map((v) => v.at).sort(compareCodeUnits).at(-1) ?? null;
   const span = f.startedAt ? [`Shift ${hhmm(f.startedAt)}${hhmm(end) ? ` → ${hhmm(end)}` : ""}`] : [];
   const restarts = f.restarts.length === 0 ? "no restarts" : `${f.restarts.length} restart${f.restarts.length === 1 ? "" : "s"} (${f.restarts.map(restartBrief).join("; ")})`;
   const parts = [...span, ...(f.hoursRun > 0 ? [`${f.hoursRun} h unattended`] : []), `${f.ticks} checks`, restarts, `$${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)}`];

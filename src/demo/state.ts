@@ -105,8 +105,39 @@ export function journalCounts(dir: string): JournalCounts {
   return counts;
 }
 
-const LOG_LINE = /^(\d\d:\d\d:\d\d)\s+(\S+)\s+(.*)$/;
-const DRIFT_LINE = /drift on (\S+?)\/(\S+?):.*case (\S+)\s*$/;
+const LOG_HEAD = /^(\d\d:\d\d:\d\d)\s+\S+\s+/;
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
+const DRIFT_MARK = "drift on ";
+const HAS_SPACE = /\s/;
+
+/** A run-log line split into its `hh:mm:ss` time and its message (the role column dropped), or null. */
+export function parseLogLine(line: string): { time: string; message: string } | null {
+  const head = LOG_HEAD.exec(line);
+  if (!head) return null;
+  const message = line.slice(head[0].length);
+  return LINE_BREAK.test(message) ? null : { time: head[1] as string, message };
+}
+
+function isToken(s: string): boolean {
+  return s.length > 0 && !HAS_SPACE.test(s);
+}
+
+/** `drift on Deployment/cart: 1 field(s) by x → case abc123` gives its resource ref and case id, or null. */
+export function parseDriftLine(line: string): { kind: string; name: string; caseId: string } | null {
+  const start = line.indexOf(DRIFT_MARK);
+  if (start < 0) return null;
+  const rest = line.slice(start + DRIFT_MARK.length);
+  const slash = rest.indexOf("/", 1);
+  const colon = rest.indexOf(":", slash + 2);
+  if (slash < 0 || colon < 0) return null;
+  const [kind, name] = [rest.slice(0, slash), rest.slice(slash + 1, colon)];
+  const tail = rest.slice(colon + 1).trimEnd();
+  const cut = tail.lastIndexOf(" ");
+  const caseId = tail.slice(cut + 1);
+  const lead = tail.slice(0, Math.max(cut, 0));
+  const found = cut >= 0 && lead.endsWith("case") && !LINE_BREAK.test(lead);
+  return found && isToken(kind) && isToken(name) && isToken(caseId) ? { kind, name, caseId } : null;
+}
 const RESUME_LINE = /^case (\S+?)(?: was in flight|: resumed at)/;
 const IN_FLIGHT_LINE = /^case (\S+?) was in flight/;
 const RESUMED_AT_LINE = /^case (\S+?): resumed at (\S+) \((\d+) finished steps? replayed\)/;
@@ -150,9 +181,9 @@ export function restartsOf(lines: string[], reExecuted = 0): RestartView[] {
   let lastBefore: string | null = null;
   let awaitingBack: RestartView | null = null;
   for (const line of lines) {
-    const m = LOG_LINE.exec(line);
-    if (!m) continue;
-    const [time, message] = [m[1] as string, m[3] as string];
+    const parsed = parseLogLine(line);
+    if (!parsed) continue;
+    const { time, message } = parsed;
     if (message.startsWith("process restarted")) {
       awaitingBack = newRestart(time, lastBefore, reExecuted);
       restarts.push(awaitingBack);
@@ -171,8 +202,8 @@ export function restartsOf(lines: string[], reExecuted = 0): RestartView[] {
 function refsFromLog(lines: string[]): Map<string, string> {
   const refs = new Map<string, string>();
   for (const line of lines) {
-    const m = DRIFT_LINE.exec(line);
-    if (m) refs.set(m[3] as string, `${m[1]}/${m[2]}`);
+    const drift = parseDriftLine(line);
+    if (drift) refs.set(drift.caseId, `${drift.kind}/${drift.name}`);
   }
   return refs;
 }

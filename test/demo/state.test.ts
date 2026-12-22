@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCase } from "../../src/crew/case-workflow.ts";
-import { demoState, effectsOf, journalCounts, restartsOf } from "../../src/demo/state.ts";
+import { demoState, effectsOf, journalCounts, parseDriftLine, parseLogLine, restartsOf } from "../../src/demo/state.ts";
 import { fakeClock, tmpDir } from "../crew/fakes.ts";
 import { driftCase, finding, makeRig } from "../support/rig.ts";
 
@@ -120,6 +120,31 @@ describe("helpers", () => {
     const lines = ["01:04:33  watchman  tick", "01:04:33  system  night shift n started, until 07:00", "01:04:33  system  process restarted; picking up", "01:04:33  watchman  tick", "01:04:48  watchman  tick"];
     expect(restartsOf(lines)[0]?.sentence).toBe("Killed at 01:04:33. Back at 01:04:33. No case was in flight; 0 finished steps replayed from the journal; 0 external effects repeated.");
     expect(restartsOf(["01:00:00  watchman  tick", "01:05:00  system  process restarted; picking up"])[0]?.resumedAt).toBe("01:05:00");
+  });
+
+  it("parseLogLine splits time and message, and refuses anything that is not a timed line", () => {
+    expect(parseLogLine("03:12:44  gatekeeper  waiting for gate")).toEqual({ time: "03:12:44", message: "waiting for gate" });
+    expect(parseLogLine("03:12:44 system ")).toEqual({ time: "03:12:44", message: "" });
+    expect(parseLogLine("03:12:44 system two\nlines")).toBeNull();
+    expect(parseLogLine("03:12:44 system")).toBeNull();
+    expect(parseLogLine("3:12:44 system hi")).toBeNull();
+    expect(parseLogLine("shift over")).toBeNull();
+    expect(parseLogLine(`03:12:44${" ".repeat(5000)}x`)).toBeNull();
+  });
+
+  it("parseDriftLine reads the resource and the case from a watchman line", () => {
+    const ok = "01:40:20  watchman     drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c";
+    expect(parseDriftLine(ok)).toEqual({ kind: "Deployment", name: "cartservice", caseId: "4161e9cf267edf6c" });
+    expect(parseDriftLine(`${ok}  `)?.caseId).toBe("4161e9cf267edf6c");
+    expect(parseDriftLine("drift on HorizontalPodAutoscaler/frontend: exists live but not in Git (created by unknown) → case abc")).toEqual({ kind: "HorizontalPodAutoscaler", name: "frontend", caseId: "abc" });
+    expect(parseDriftLine("drift on Deployment/a: x → case ")).toBeNull();
+    expect(parseDriftLine("drift on Deployment/a: x → case a b")).toBeNull();
+    expect(parseDriftLine("drift on Deployment/a x case abc")).toBeNull();
+    expect(parseDriftLine("drift on Deployment: x case abc")).toBeNull();
+    expect(parseDriftLine("drift on /a: x case abc")).toBeNull();
+    expect(parseDriftLine("drift on Deployment/: x case abc")).toBeNull();
+    expect(parseDriftLine("nothing here")).toBeNull();
+    expect(parseDriftLine(`drift on Deployment/a: ${"case ".repeat(5000)}`)?.caseId).toBe("case");
   });
 
   it("restartsOf words one sentence per restart, and counts repeated effects", () => {
