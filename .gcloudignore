@@ -1,0 +1,9 @@
+.git
+node_modules
+coverage
+runs
+runs-*
+.retcon
+retcon.config.json
+eval/.work
+test
