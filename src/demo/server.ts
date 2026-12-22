@@ -30,8 +30,16 @@ const EVENTS_KEPT = 50;
 const OUTPUT_KEPT = 20;
 const MAX_BODY_BYTES = 1024;
 const SPEED = "600";
-/** Every virtual second of the night takes 1/PACE of a real second: long enough for a person to pick their moment. */
-const PACE = "8";
+/** The quiet hours between cases pass at once. */
+const PACE_IDLE = "0";
+/** While a case is in progress every second takes 1/PACE_WORK of a real second: a recorded night plays in a few minutes and each case is watchable. */
+const DEFAULT_PACE_WORK = "20";
+
+/** `RETCON_DEMO_PACE_WORK` when it is a positive number, else the default. */
+export function paceWorkOf(env: NodeJS.ProcessEnv = process.env): string {
+  const n = Number(env.RETCON_DEMO_PACE_WORK);
+  return Number.isFinite(n) && n > 0 ? String(n) : DEFAULT_PACE_WORK;
+}
 const PLACEHOLDER_ENV: Record<string, string> = { RETCON_FLEET_REPO: "demo/fleet", RETCON_SONAR_ORG: "demo", RETCON_SONAR_PROJECT: "demo_fleet" };
 
 /** `fixtures/night-2026-12-21` is the recording of night `2026-12-21`. */
@@ -56,7 +64,7 @@ function replayWorker(repoRoot: string): NonNullable<DemoOptions["worker"]> {
   for (const [name, value] of Object.entries(PLACEHOLDER_ENV)) if (!process.env[name]) env[name] = value;
   return (calls, runsDir, night) => ({
     command: process.execPath,
-    args: ["src/cli.ts", "replay", calls, "--speed", SPEED, "--pace", PACE, "--runs-dir", runsDir, "--night", night],
+    args: ["src/cli.ts", "replay", calls, "--speed", SPEED, "--pace-idle", PACE_IDLE, "--pace-work", paceWorkOf(), "--runs-dir", runsDir, "--night", night],
     cwd: repoRoot,
     env,
   });

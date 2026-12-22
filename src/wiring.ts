@@ -133,19 +133,60 @@ export function reportDeps(cfg: RetconConfig, night: string, publish: boolean, e
   };
 }
 
-/** A clock that only moves when somebody sleeps, so that a night replays as fast as the code runs. */
-export function virtualClock(start: Date, pace?: number): ClockPort {
+/** How much faster than real time a replay runs: `idle` while no case is in progress, `work` while one is. `0` means no real waiting. */
+export type Pacing = { idle: number; work: number };
+
+export type VirtualClock = ClockPort & {
+  busy(flag: boolean): void;
+  /** A recorded call: virtual time moves by `virtualMs`, the person watching waits `recordedMs` divided by the current pace. */
+  call(virtualMs: number, recordedMs: number): Promise<void>;
+};
+
+const realWait = (ms: number): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * A clock that only moves when somebody sleeps, so that a night replays as fast as the code runs.
+ * Real waiting is `ms / pace`, with the idle pace between cases and the work pace while a case is in progress.
+ */
+export function virtualClock(start: Date, pacing: Partial<Pacing> = {}, wait: (ms: number) => Promise<void> = realWait): VirtualClock {
   let t = start.getTime();
+  let working = false;
+  const pause = async (ms: number): Promise<void> => {
+    const pace = (working ? pacing.work : pacing.idle) ?? 0;
+    if (pace > 0 && ms > 0) await wait(ms / pace);
+  };
   return {
     now: () => new Date(t),
+    busy: (flag) => {
+      working = flag;
+    },
     sleep: async (ms: number) => {
       t += Math.max(0, ms);
-      if (pace !== undefined && pace > 0 && ms > 0) await new Promise<void>((resolve) => setTimeout(resolve, ms / pace));
+      await pause(ms);
+    },
+    call: async (virtualMs: number, recordedMs: number) => {
+      t += Math.max(0, virtualMs);
+      await pause(recordedMs);
     },
   };
 }
 
-export type ReplayOptions = { speed: number; /** Also wait `ms / pace` of real time for every virtual sleep, so a person can watch the night; default: no waiting. */ pace?: number; /** Where the durability files go; default `<runs>/replay-<night>`, which is wiped first. */ dir?: string };
+export type ReplayOptions = {
+  speed: number;
+  /** Real-time pace while a case is in progress; default `pace`, else 0 (no waiting). */
+  paceWork?: number;
+  /** Real-time pace between cases; default 0: the quiet hours pass at once. */
+  paceIdle?: number;
+  /** Shorthand for `paceWork`. */
+  pace?: number;
+  /** Where the durability files go; default `<runs>/replay-<night>`, which is wiped first. */
+  dir?: string;
+};
+
+/** The pacing a replay runs at: idle defaults to 0, work to `pace`, else 0. */
+export function pacingOf(opts: Pick<ReplayOptions, "pace" | "paceIdle" | "paceWork">): Pacing {
+  return { idle: opts.paceIdle ?? 0, work: opts.paceWork ?? opts.pace ?? 0 };
+}
 
 /** The moment the recording starts and ends, as a pair of dates. */
 export function recordedWindow(records: CallRecord[]): { start: Date; end: Date } {
@@ -160,8 +201,8 @@ export async function replayDeps(cfg: RetconConfig, callsFile: string, night: st
   const records = loadRecords(callsFile);
   const dir = opts.dir ?? path.join(cfg.runsDir, `replay-${night}`);
   if (opts.dir === undefined) rmSync(dir, { recursive: true, force: true });
-  const clock = virtualClock(recordedWindow(records).start, opts.pace);
-  const replayOpts = { delay: (ms: number) => clock.sleep(ms), speed: opts.speed };
+  const clock = virtualClock(recordedWindow(records).start, pacingOf(opts));
+  const replayOpts = { delay: (ms: number, recordedMs: number) => clock.call(ms, recordedMs), speed: opts.speed };
   const port = <T extends object>(name: string): T => replaying<T>(name, records, replayOpts);
   const ports: Ports = { cluster: port("cluster"), githost: port("githost"), sonar: port("sonar"), coder: port("coder") };
   const investigator = () => {

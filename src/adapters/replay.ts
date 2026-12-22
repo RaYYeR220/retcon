@@ -14,7 +14,8 @@ export class ReplayMiss extends Error {
   }
 }
 
-export type ReplayOptions = { delay?: (ms: number) => Promise<void>; speed?: number };
+/** `delay(ms, recordedMs)`: `ms` is the recorded duration divided by `speed`; `recordedMs` is the duration as recorded. */
+export type ReplayOptions = { delay?: (ms: number, recordedMs: number) => Promise<void>; speed?: number };
 
 type Queue = { records: CallRecord[]; next: number };
 
@@ -41,7 +42,7 @@ function settle(rec: CallRecord): unknown {
 }
 
 async function settleLater(rec: CallRecord, opts: ReplayOptions): Promise<unknown> {
-  if (opts.delay) await opts.delay(rec.durationMs / (opts.speed ?? 1));
+  if (opts.delay) await opts.delay(rec.durationMs / (opts.speed ?? 1), rec.durationMs);
   return settle(rec);
 }
 

@@ -19,7 +19,19 @@ describe("demoState on the sample night", () => {
 
   it("lists the restart and the case it resumed", async () => {
     const state = await demoState(SAMPLE, NIGHT);
-    expect(state.restarts).toEqual([{ at: "03:13:02", resumed: ["cart1"] }]);
+    expect(state.restarts).toEqual([
+      {
+        at: "03:13:02",
+        resumedAt: "03:13:02",
+        killedAt: "03:12:44",
+        resumed: ["cart1"],
+        inFlight: ["cart1"],
+        replayedSteps: 4,
+        reExecuted: 0,
+        resumedNodes: { cart1: "gate_2" },
+        sentence: "Killed at 03:12:44. Back at 03:13:02. Resumed case cart1 at gate_2; 4 finished steps replayed from the journal; 0 external effects repeated.",
+      },
+    ]);
     expect(state.finished).toBe(true);
     expect(state.log.at(-1)).toContain("shift over");
   });
@@ -99,6 +111,16 @@ describe("helpers", () => {
 
   it("restartsOf collects the cases each new process picked up", () => {
     const lines = ["01:00:00  system  night shift n started", "01:05:00  system       process restarted; picking up", "01:05:00  system       case a1 was in flight; resuming it first", "01:05:01  system       case a1: resumed at gate_2 (3 finished steps replayed)", "01:05:02  system       case b2: resumed at codify_1 (0 finished steps replayed)", "02:00:00  system       process restarted; picking up"];
-    expect(restartsOf(lines)).toEqual([{ at: "01:05:00", resumed: ["a1", "b2"] }, { at: "02:00:00", resumed: [] }]);
+    const [first, second] = restartsOf(lines);
+    expect(first).toMatchObject({ at: "01:05:00", killedAt: null, resumed: ["a1", "b2"], inFlight: ["a1"], replayedSteps: 3 });
+    expect(second).toMatchObject({ at: "02:00:00", resumed: [], inFlight: [], replayedSteps: 0 });
+  });
+
+  it("restartsOf words one sentence per restart, and counts repeated effects", () => {
+    const lines = ["03:12:44  gatekeeper  waiting", "03:12:47  system  process restarted; picking up", "03:12:47  system  case 4161e9cf was in flight; resuming it first", "03:12:48  system  case 4161e9cf: resumed at gate_1 (3 finished steps replayed)", "04:00:00  system  process restarted; picking up"];
+    const [first, second] = restartsOf(lines);
+    expect(first?.sentence).toBe("Killed at 03:12:44. Back at 03:12:47. Resumed case 4161e9cf at gate_1; 3 finished steps replayed from the journal; 0 external effects repeated.");
+    expect(second?.sentence).toBe("Killed at 03:12:48. Back at 04:00:00. No case was in flight; 0 finished steps replayed from the journal; 0 external effects repeated.");
+    expect(restartsOf(lines, 1)[0]?.sentence).toContain("1 external effect repeated.");
   });
 });

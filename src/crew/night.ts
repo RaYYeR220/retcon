@@ -189,7 +189,8 @@ async function attempt(deps: NightDeps, c: DriftCase): Promise<Attempt> {
 
 /** Run one delivered case to the end and acknowledge its delivery; a failing case is acknowledged `failed`, never thrown. */
 export async function settleCase(deps: NightDeps, deliveryId: string, c: DriftCase): Promise<Outcome | null> {
-  const done = await attempt(deps, c);
+  deps.clock.busy?.(true);
+  const done = await attempt(deps, c).finally(() => deps.clock.busy?.(false));
   if ("error" in done) {
     await deps.mailbox.ack(deliveryId, { status: "failed", summary: done.error, evidenceRefs: [] });
     return null;

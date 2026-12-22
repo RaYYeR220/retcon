@@ -6,7 +6,26 @@ export type NodeStatus = "done" | "running" | "pending";
 export type CaseNode = { id: string; status: NodeStatus };
 export type CaseView = { ref: string; verdict: string | null; finalAction: string | null; nodes: CaseNode[] };
 export type EffectView = { key: string; kind: string; count: number };
-export type RestartView = { at: string; resumed: string[] };
+export type RestartView = {
+  /** When the new process logged `process restarted` (same as `resumedAt`). */
+  at: string;
+  /** Every case the new process picked up, in order. */
+  resumed: string[];
+  /** The last thing the old process logged before it died. */
+  killedAt: string | null;
+  /** When the new process came back. */
+  resumedAt: string;
+  /** Cases that were claimed but not acknowledged when the process was killed. */
+  inFlight: string[];
+  /** Finished steps (journalled tool calls that had already succeeded) that the new process replayed instead of running again. */
+  replayedSteps: number;
+  /** External effects that ran more than once; must be 0. */
+  reExecuted: number;
+  /** The node each resumed case picked up at. */
+  resumedNodes: Record<string, string>;
+  /** One sentence for the page. */
+  sentence: string;
+};
 export type JournalCounts = { succeeded: number; started: number; failed: number };
 
 export type DemoState = {
@@ -89,22 +108,59 @@ export function journalCounts(dir: string): JournalCounts {
 const LOG_LINE = /^(\d\d:\d\d:\d\d)\s+(\S+)\s+(.*)$/;
 const DRIFT_LINE = /drift on (\S+?)\/(\S+?):.*case (\S+)\s*$/;
 const RESUME_LINE = /^case (\S+?)(?: was in flight|: resumed at)/;
+const IN_FLIGHT_LINE = /^case (\S+?) was in flight/;
+const RESUMED_AT_LINE = /^case (\S+?): resumed at (\S+) \((\d+) finished steps? replayed\)/;
+const SHIFT_STARTED = /^night shift \S+ started/;
 
-/** Each `process restarted` line with the cases the new process picked up before anything else. */
-export function restartsOf(lines: string[]): RestartView[] {
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** `Killed at 03:12:44. Back at 03:12:47. Resumed case 4161e9cf at gate_1; 3 finished steps replayed from the journal; 0 external effects repeated.` */
+export function restartSentence(r: RestartView): string {
+  const killed = r.killedAt ? `Killed at ${r.killedAt}. ` : "";
+  const resumed = r.resumed.map((id) => (r.resumedNodes[id] ? `${id} at ${r.resumedNodes[id]}` : id));
+  const head = resumed.length === 0 ? "No case was in flight" : `Resumed ${resumed.length === 1 ? "case" : "cases"} ${resumed.join(", ")}`;
+  return `${killed}Back at ${r.resumedAt}. ${head}; ${plural(r.replayedSteps, "finished step")} replayed from the journal; ${plural(r.reExecuted, "external effect")} repeated.`;
+}
+
+function newRestart(at: string, killedAt: string | null, reExecuted: number): RestartView {
+  return { at, resumedAt: at, killedAt, resumed: [], inFlight: [], replayedSteps: 0, reExecuted, resumedNodes: {}, sentence: "" };
+}
+
+function noteResume(r: RestartView, message: string): void {
+  const id = RESUME_LINE.exec(message)?.[1];
+  if (!id) return;
+  if (!r.resumed.includes(id)) r.resumed.push(id);
+  const flying = IN_FLIGHT_LINE.exec(message)?.[1];
+  if (flying && !r.inFlight.includes(flying)) r.inFlight.push(flying);
+  const at = RESUMED_AT_LINE.exec(message);
+  if (at) {
+    r.resumedNodes[id] = at[2] as string;
+    r.replayedSteps += Number(at[3]);
+  }
+}
+
+/**
+ * Each `process restarted` line with what the new process picked up before anything else.
+ * `reExecuted` is the number of external effects that ran more than once (the page must show 0).
+ */
+export function restartsOf(lines: string[], reExecuted = 0): RestartView[] {
   const restarts: RestartView[] = [];
+  let lastBefore: string | null = null;
   for (const line of lines) {
     const m = LOG_LINE.exec(line);
     if (!m) continue;
-    const message = m[3] as string;
+    const [time, message] = [m[1] as string, m[3] as string];
     if (message.startsWith("process restarted")) {
-      restarts.push({ at: m[1] as string, resumed: [] });
-      continue;
+      restarts.push(newRestart(time, lastBefore, reExecuted));
+    } else {
+      const last = restarts.at(-1);
+      if (last) noteResume(last, message);
     }
-    const resumed = RESUME_LINE.exec(message)?.[1];
-    const last = restarts.at(-1);
-    if (resumed && last && !last.resumed.includes(resumed)) last.resumed.push(resumed);
+    if (!SHIFT_STARTED.test(message) && !message.startsWith("process restarted")) lastBefore = time;
   }
+  for (const r of restarts) r.sentence = restartSentence(r);
   return restarts;
 }
 
@@ -191,7 +247,7 @@ export async function demoState(runsDir: string, night: string): Promise<DemoSta
     cases: buildCases(cps, jsonLines(path.join(dir, "outcomes.jsonl")), refsFromLog(lines)),
     effects,
     duplicates,
-    restarts: restartsOf(lines),
+    restarts: restartsOf(lines, duplicates.length),
     journal: journalCounts(path.join(dir, "journal")),
     finished: lines.some((l) => l.includes("shift over")),
   };

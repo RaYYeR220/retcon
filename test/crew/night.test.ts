@@ -75,6 +75,18 @@ describe("runNight", () => {
     expect(readFileSync(join(dir, "outcomes.jsonl"), "utf8").trim().split("\n")).toHaveLength(6);
   }, SLOW_MS);
 
+  it("tells the clock when a case starts and finishes", async () => {
+    const dir = tmpDir("retcon-night-");
+    const { deps, clock } = await rig(dir);
+    const flags: boolean[] = [];
+    clock.busy = (flag) => void flags.push(flag);
+    await runNight(opts(clock.now(), 400), deps);
+    expect(flags).toHaveLength(12);
+    expect(flags.filter(Boolean)).toHaveLength(6);
+    expect(flags.at(-1)).toBe(false);
+    expect(flags.every((f, i) => f === (i % 2 === 0))).toBe(true);
+  }, SLOW_MS);
+
   it("does not deliver settled cases again after a restart", async () => {
     const dir = tmpDir("retcon-night-");
     const first = await rig(dir);

@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { createDemoServer, latestFixtures, nightOfFixtures } from "../../src/demo/server.ts";
+import { createDemoServer, latestFixtures, nightOfFixtures, paceWorkOf } from "../../src/demo/server.ts";
 import type { DemoOptions } from "../../src/demo/server.ts";
 import { tmpDir } from "../crew/fakes.ts";
 
@@ -29,6 +29,15 @@ async function serve(over: Partial<DemoOptions> = {}): Promise<string> {
   });
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
+
+describe("paceWorkOf", () => {
+  it("defaults to 20 and honours RETCON_DEMO_PACE_WORK when it is a positive number", () => {
+    expect(paceWorkOf({})).toBe("20");
+    expect(paceWorkOf({ RETCON_DEMO_PACE_WORK: "5" })).toBe("5");
+    expect(paceWorkOf({ RETCON_DEMO_PACE_WORK: "nope" })).toBe("20");
+    expect(paceWorkOf({ RETCON_DEMO_PACE_WORK: "0" })).toBe("20");
+  });
+});
 
 afterEach(async () => {
   await Promise.all(closers.splice(0).map((c) => c()));

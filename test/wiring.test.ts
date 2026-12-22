@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULTS } from "../src/config.ts";
 import type { RetconConfig } from "../src/config.ts";
 import { formatStatus, nightStatus } from "../src/crew/status.ts";
-import { liveDeps, recordedWindow, replayDeps, reportDeps, virtualClock } from "../src/wiring.ts";
+import { liveDeps, pacingOf, recordedWindow, replayDeps, reportDeps, virtualClock } from "../src/wiring.ts";
 import { tmpDir } from "./crew/fakes.ts";
 
 const cfg = (runsDir: string): RetconConfig => ({ ...DEFAULTS, runsDir, fleet: { ...DEFAULTS.fleet, repo: "a/b" } });
@@ -36,6 +36,45 @@ describe("virtualClock", () => {
     await clock.sleep(60_000);
     await clock.sleep(-5);
     expect(clock.now().toISOString()).toBe("2026-12-21T22:01:00.000Z");
+  });
+
+  it("does not really wait while idle, and divides work sleeps and recorded calls by the work pace", async () => {
+    const waits: number[] = [];
+    const clock = virtualClock(new Date("2026-12-21T22:00:00Z"), { idle: 0, work: 20 }, async (ms) => void waits.push(ms));
+    await clock.sleep(6 * 3600_000);
+    expect(waits).toEqual([]);
+    clock.busy(true);
+    await clock.sleep(40_000);
+    await clock.call(90_000, 90_000);
+    expect(waits).toEqual([2000, 4500]);
+    clock.busy(false);
+    await clock.call(90_000, 90_000);
+    expect(waits).toEqual([2000, 4500]);
+    expect(clock.now().toISOString()).toBe("2026-12-22T04:03:40.000Z");
+  });
+
+  it("takes ~0 ms of real time for a whole idle night", async () => {
+    const clock = virtualClock(new Date("2026-12-21T22:00:00Z"), { idle: 0, work: 20 });
+    const started = Date.now();
+    for (let i = 0; i < 1000; i++) await clock.sleep(15_000);
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it("uses the idle pace between cases when one is given", async () => {
+    const waits: number[] = [];
+    const clock = virtualClock(new Date(0), { idle: 10, work: 0 }, async (ms) => void waits.push(ms));
+    await clock.sleep(1000);
+    clock.busy(true);
+    await clock.sleep(1000);
+    expect(waits).toEqual([100]);
+  });
+});
+
+describe("pacingOf", () => {
+  it("defaults idle to 0 and work to pace, else 0", () => {
+    expect(pacingOf({})).toEqual({ idle: 0, work: 0 });
+    expect(pacingOf({ pace: 8 })).toEqual({ idle: 0, work: 8 });
+    expect(pacingOf({ pace: 8, paceWork: 20, paceIdle: 2 })).toEqual({ idle: 2, work: 20 });
   });
 });
 

@@ -149,27 +149,13 @@
     dup.className = s.duplicates.length ? "dup bad" : "dup";
   }
 
-  function killedTimes(events) {
-    var out = [];
-    events.forEach(function (e) {
-      if (e.kind === "killed") out.push({ killed: e.at, back: null });
-      if (e.kind === "restarted" && out.length) { var o = out.filter(function (x) { return !x.back; }).pop(); if (o) o.back = e.at; }
-    });
-    return out;
-  }
-
-  function clock(iso) { return iso ? new Date(iso).toTimeString().slice(0, 8) : "…"; }
-
   function renderRestarts(s) {
     var box = document.getElementById("restarts");
-    var kills = killedTimes(s.events);
-    if (!kills.length) return;
+    if (!s.restarts.length) return;
     box.textContent = "";
     box.className = "";
-    kills.forEach(function (k, i) {
-      var resumed = s.restarts[i] ? s.restarts[i].resumed : [];
-      var text = "killed " + clock(k.killed) + " · back " + clock(k.back) + (resumed.length ? " · resumed " + resumed.join(", ") : "");
-      box.appendChild(el("div", "restart-row", text));
+    s.restarts.forEach(function (r) {
+      box.appendChild(el("div", "restart-row", r.sentence));
     });
   }
 

@@ -12,6 +12,7 @@ import { formatStatus, nightStatus } from "./crew/status.ts";
 import { nightId, RunLog } from "./durability/runlog.ts";
 import { endOfNight } from "./crew/editor.ts";
 import { liveDeps, recordedWindow, replayDeps, reportDeps } from "./wiring.ts";
+import type { ReplayOptions } from "./wiring.ts";
 import { loadRecords } from "./adapters/record.ts";
 import { latestFixtures, serveDemo } from "./demo/server.ts";
 
@@ -19,7 +20,7 @@ const COMMANDS: Record<string, string> = {
   night: "run a live night shift [--until HH:MM] [--config path] [--runs-dir dir] [--night id]",
   tick: "run one watch tick and print the cases [--config path]",
   case: "run one delivered case to the end: case <caseId> [--config path]",
-  replay: "replay a recorded night: replay <callsFile> [--speed 600] [--pace n] [--runs-dir dir] [--night id]",
+  replay: "replay a recorded night: replay <callsFile> [--speed 600] [--pace-idle n] [--pace-work n] [--runs-dir dir] [--night id]",
   report: "write the end-of-night report [--night id] [--no-publish]",
   status: "print the night's summary [--night id] [--runs-dir dir]",
   oncall: "play the on-call engineer that makes drift",
@@ -38,6 +39,8 @@ const OPTIONS = {
   night: { type: "string" },
   speed: { type: "string" },
   pace: { type: "string" },
+  "pace-idle": { type: "string" },
+  "pace-work": { type: "string" },
   "runs-dir": { type: "string" },
   port: { type: "string" },
   fixtures: { type: "string" },
@@ -127,6 +130,14 @@ async function caseCommand(argv: string[]): Promise<number> {
   }
 }
 
+function paceOptions(values: ReturnType<typeof parse>["values"]): Pick<ReplayOptions, "pace" | "paceIdle" | "paceWork"> {
+  const out: Pick<ReplayOptions, "pace" | "paceIdle" | "paceWork"> = {};
+  if (values.pace !== undefined) out.pace = Number(values.pace);
+  if (values["pace-idle"] !== undefined) out.paceIdle = Number(values["pace-idle"]);
+  if (values["pace-work"] !== undefined) out.paceWork = Number(values["pace-work"]);
+  return out;
+}
+
 async function replayCommand(argv: string[]): Promise<number> {
   const { values, positionals } = parse(argv);
   const callsFile = positionals[0];
@@ -139,8 +150,7 @@ async function replayCommand(argv: string[]): Promise<number> {
   const night = values.night ?? nightId(window.start);
   const speed = Number(values.speed ?? 600);
   const dir = values["runs-dir"];
-  const pace = values.pace === undefined ? undefined : Number(values.pace);
-  const deps = await replayDeps(cfg, callsFile, night, { speed, ...(pace === undefined ? {} : { pace }), ...(dir === undefined ? {} : { dir }) });
+  const deps = await replayDeps(cfg, callsFile, night, { speed, ...paceOptions(values), ...(dir === undefined ? {} : { dir }) });
   try {
     const until = new Date(window.end.getTime() + cfg.tickSeconds * 1000);
     const done = await runNight({ until, tickSeconds: cfg.tickSeconds, leaseMs: 30 * 60_000, night }, deps);
