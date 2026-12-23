@@ -56,16 +56,7 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
     },
     async worktree(branch, base) {
       const wt = join(opts.worktreesDir, branch.replaceAll("/", "-"));
-      await git(opts.dir, "worktree", "prune");
-      const registered = await isRegistered(wt);
-      if (registered && existsSync(wt)) {
-        await refreshWorktree(wt, branch);
-        return wt;
-      }
-      if (registered) await git(opts.dir, "worktree", "remove", "--force", wt);
-      await rm(wt, { recursive: true, force: true });
-      await mkdir(opts.worktreesDir, { recursive: true });
-      await git(opts.dir, "worktree", "add", "-B", branch, wt, base);
+      await prepareWorktree(wt, branch, base);
       return wt;
     },
     async commitAndPush(dir, branch, message) {
@@ -116,6 +107,19 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
     const out = await git(opts.dir, "worktree", "list", "--porcelain");
     const target = normalizePath(wt);
     return out.split(/\r?\n/).some((line) => line.startsWith("worktree ") && normalizePath(line.slice("worktree ".length)) === target);
+  }
+
+  async function prepareWorktree(wt: string, branch: string, base: string): Promise<void> {
+    await git(opts.dir, "worktree", "prune");
+    const registered = await isRegistered(wt);
+    if (registered && existsSync(wt)) {
+      await refreshWorktree(wt, branch);
+      return;
+    }
+    if (registered) await git(opts.dir, "worktree", "remove", "--force", wt);
+    await rm(wt, { recursive: true, force: true });
+    await mkdir(opts.worktreesDir, { recursive: true });
+    await git(opts.dir, "worktree", "add", "-B", branch, wt, base);
   }
 
   async function refreshWorktree(wt: string, branch: string): Promise<void> {

@@ -2,7 +2,7 @@
 
 Shift 18:05 → 05:00 · 10.9 h · longest stretch without a restart 7.9 h (21:07 → 05:00) · 130 checks · 3 restarts (19:56, nothing in flight; 20:51, nothing in flight; 21:07, resumed cartservice) · $0.10 of $8.00
 
-Deployment/netshoot needs you: it exists in the cluster but not in Git, and you decide what happens to it. It was flagged 90 times between 21:27 and 04:59. The cartservice memory limit was kept in PR #3 at 128Mi. The emailservice scale-up and the shippingservice, paymentservice and adservice changes were put back. The frontend changes were ignored because kube-controller-manager owns them. The process restarted at 19:56, 20:51 and 21:07, and it resumed cartservice after the last restart.
+Deployment/netshoot needs you: it runs in the cluster but not in Git, and a person has to decide what to do with it. It showed up 90 times between 21:27 and 04:59. Everything else was handled. The cartservice memory limit was kept in PR #3 at 128Mi. Emailservice, shippingservice, paymentservice and adservice were put back. Frontend changes were ignored because kube-controller-manager owns them. The process restarted at 19:56, 20:51 and 21:07, and cartservice resumed after the last one.
 
 ## What went wrong
 
