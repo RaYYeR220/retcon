@@ -13,7 +13,7 @@ export type Scenario = {
   expect: { verdicts: Verdict[]; git?: { file: string; path: string; mustContain: string }[]; note: string };
   source: { url: string; quote: string }[];
   steps: { at: string; run: string[]; note: string }[];
-  waitFor?: { event: "OOMKilled"; target: string; timeoutMin: number };
+  waitFor?: { event: "OOMKilled"; target: string; timeoutMin: number; afterSec?: number };
 };
 
 const CLASSES: readonly string[] = ["hotfix", "debug-leftover", "secret", "manual-scale", "controller-noise", "stray-object"];
@@ -99,16 +99,19 @@ function checkSteps(c: Checker, raw: unknown): Scenario["steps"] {
   });
 }
 
+function positive(c: Checker, value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) c.fail(field, "expected a positive number");
+  return value;
+}
+
 function checkWaitFor(c: Checker, raw: unknown): Scenario["waitFor"] {
   if (raw === undefined) return undefined;
   const o = c.obj(raw, "waitFor");
   const event = c.oneOf<"OOMKilled">(o.event, "waitFor.event", ["OOMKilled"]);
   const target = c.str(o.target, "waitFor.target");
-  const timeoutMin = o.timeoutMin;
-  if (typeof timeoutMin !== "number" || !Number.isFinite(timeoutMin) || timeoutMin <= 0) {
-    c.fail("waitFor.timeoutMin", "expected a positive number");
-  }
-  return { event, target, timeoutMin };
+  const timeoutMin = positive(c, o.timeoutMin, "waitFor.timeoutMin");
+  if (o.afterSec === undefined) return { event, target, timeoutMin };
+  return { event, target, timeoutMin, afterSec: positive(c, o.afterSec, "waitFor.afterSec") };
 }
 
 function validate(file: string, doc: unknown): Scenario {

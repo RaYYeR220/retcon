@@ -108,6 +108,13 @@ class Replayer {
     return this.run({ argv, scenario: null });
   }
 
+  /** A human needs time to get paged, log in and act: wait before touching anything. */
+  async react(s: Scenario, afterSec: number | undefined): Promise<void> {
+    if (afterSec === undefined) return;
+    this.note(`${s.id}: reacting after ${afterSec} s`);
+    await this.deps.clock.sleep(afterSec * 1000);
+  }
+
   async waitForOom(s: Scenario, waitFor: NonNullable<Scenario["waitFor"]>): Promise<void> {
     const argv = ["kubectl", "-n", "boutique", "get", "pods", "-l", `app=${waitFor.target}`, "-o", "json"];
     const deadline = this.deps.clock.now().getTime() + waitFor.timeoutMin * MINUTE_MS;
@@ -116,6 +123,7 @@ class Replayer {
       const res = await this.run({ argv, scenario: s.id });
       if (res.code === 0 && hasOomKilled(res.stdout)) {
         this.note(`${s.id}: ${waitFor.target} ${waitFor.event} observed`);
+        await this.react(s, waitFor.afterSec);
         return;
       }
       await this.deps.clock.sleep(POLL_MS);

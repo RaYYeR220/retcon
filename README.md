@@ -2,7 +2,7 @@
 
 **At night, GitOps undoes the fix that saved production. Retcon decides which side is right — and only lets SonarQube-approved changes into Git.**
 
-At 01:35 a traffic spike hits the shop and `cartservice` starts getting OOM-killed: Git says 48Mi, and under load it needs more. The on-call engineer removes the memory limit and goes back to bed. With Argo CD self-heal on, we measured the limit coming back **11 seconds** later — followed by **8 more OOM kills in the next hour**. Left in place, the same fix gave **0 OOM kills in the hour after it** ([`results/selfheal.json`](results/selfheal.json), [`eval/`](eval/)). But left in place, nobody ever writes it into Git, and the next sync wipes it.
+At 21:04 a traffic spike hits the shop and `cartservice` starts getting OOM-killed: Git says 48Mi, and under load it needs more. The on-call engineer removes the memory limit and goes back to bed. With Argo CD self-heal on, we measured the limit coming back **11 seconds** later — followed by **8 more OOM kills in the next hour**. Left in place, the same fix gave **0 OOM kills in the hour after it** ([`results/selfheal.json`](results/selfheal.json), [`eval/`](eval/)). But left in place, nobody ever writes it into Git, and the next sync wipes it.
 
 Retcon is a night shift of agents for that gap. Every five minutes it compares the cluster with the GitOps repository, works out who changed what, and decides for each difference:
 
@@ -14,14 +14,17 @@ Retcon is a night shift of agents for that gap. Every five minutes it compares t
 | **IGNORE** | a controller owns the field (autoscaler replicas) | notes it once, with first and last seen |
 | **ESCALATE** | the evidence does not settle it | leaves it alone and puts it under *Needs you* in the morning report |
 
+Last night that went the whole way: the crew kept the on-call fix as a bounded 128Mi limit, Tirion wrote it, and [pull request #3](https://github.com/RaYYeR220/retcon-fleet/pull/3) merged only after the SonarQube Cloud gate passed — while the crew process was killed with SIGKILL in the middle of waiting for that gate, and came back without redoing a single finished step.
+
 In the morning you get one page: what went wrong first, then what needs you, then what was kept, put back and ignored — with the quality gate printed next to the commit it applies to, and a timeline of the night.
 
-**Try it in your browser: [retcon-demo-983650425028.europe-west1.run.app](https://retcon-demo-983650425028.europe-west1.run.app)** — a recorded night replayed with the real workflow engine. Press *Pull the plug* whenever you like: the crew process is killed with SIGKILL, restarts, and carries on from its last checkpoint without repeating anything it already did.
+**Try it in your browser: [retcon-demo-983650425028.europe-west1.run.app](https://retcon-demo-983650425028.europe-west1.run.app)** — a recorded session of the same incident, replayed with the real workflow engine. Press *Pull the plug* whenever you like: the crew process is killed with SIGKILL, restarts, and carries on from its last checkpoint without repeating anything it already did.
 
 ## The nights
 
 | Night | Unattended | What happened | Log |
 |---|---|---|---|
+| 22–23 Dec | 20:58 → 05:00 (8 h 02 min) | cartservice kept as a bounded 128Mi limit: Tirion's edit → [PR #3](https://github.com/RaYYeR220/retcon-fleet/pull/3) → SonarQube gate OK → merged → healthy; **SIGKILL at 21:07:29 while waiting for the gate → back at 21:07:58, resumed at the gate, 3 finished steps replayed, nothing repeated**; 5 put back (privileged container, secret in env, host path, two manual scales), autoscaler ignored ×49, a stray `netshoot` left for a person. Two deploy restarts before 20:58 are described in the notes. | [`runs/2026-12-22/`](runs/2026-12-22/) · [notes](runs/2026-12-22/README.md) · [report](runs/2026-12-22/report.md) |
 | 21–22 Dec | 00:14 → 08:00 (7 h 45 min) | 3 put back (privileged container, secret in env, host path), autoscaler noise ignored ×77, 3 left for a person, SIGKILL at 03:15:01 → back at 03:15:24 | [`runs/2026-12-21/`](runs/2026-12-21/) |
 
 ## How it works
@@ -38,8 +41,8 @@ In the morning you get one page: what went wrong first, then what needs you, the
 
 - **Omega runs the crew.** Each drift case is an Omega graph workflow — `investigate → codify ⇄ quality gate (up to 3 rounds) → merge → verify → record` — checkpointed to SQLite after every step, with Omega's tool journal, so a killed process resumes a case from its last finished step and never repeats an external effect. The Watchman hands cases to case workers through an Omega mailbox (claim, lease, acknowledge with evidence); the watch ticks are scheduled with Omega's durable task schedules, so a tick that already ran is never run again after a restart.
 - **Tirion is the only thing that edits the fleet repository.** Retcon gives it the intent, the exact live values and the rules (keep limits, never privileged, pin images). When the quality gate fails, its findings come back to Tirion as a refutation with the rule keys and lines.
-- **SonarQube Cloud analyses every pull request's Kubernetes manifests.** The fleet repository refuses merges unless the `sonar` check passes, and Retcon merges with `--match-head-commit` after reading the analysis of that exact commit — not even Retcon can land a change the gate rejects.
-- **Who changed what** comes from `managedFields` (`kubectl-set`, `kubectl-patch`, `kube-controller-manager`…). A removed field has no owner, so its time comes from the newest ReplicaSet and the evidence from Retcon's own health history (it samples pods every minute, because the pod that was OOM-killed disappears with the rollout).
+- **SonarQube Cloud analyses every pull request's Kubernetes manifests.** The fleet repository refuses merges unless the `sonar` check passes, and Retcon merges with `--match-head-commit` after reading the analysis of that exact commit — not even Retcon can land a change the gate rejects. The Gatekeeper reads the gate, the pull request's issues and the rule descriptions through the **SonarQube MCP Server**, with Omega's MCP client (three read-only tools on an allowlist; the Web API as fallback), and a failed rule's description goes back to Tirion with its finding.
+- **Who changed what** comes from `managedFields` (`kubectl-set`, `kubectl-patch`, `kube-controller-manager`…). A removed field has no owner, so its time comes from the newest ReplicaSet and the evidence from Retcon's own health history (it samples pods and their memory use every minute, because the pod that was OOM-killed disappears with the rollout). The bounded limit in PR #3 came from that history: peak 62.4Mi, twice that rounded up to a power of two.
 - **Every external call goes through a port** (cluster, git host, SonarQube, coding agent, clock) and is recorded during a night. That recording is what the browser demo replays.
 
 ## Run it
@@ -55,6 +58,9 @@ The real thing: `bash deploy/kind.sh` (kind + metrics-server + Argo CD + the fle
 
 ## Honest limits
 
+- **The first two attempts at the cartservice fix failed.** On the night of 22 December the Investigator escalated it twice: first its answer broke the output schema, then, on a small model, it asked for usage numbers it did not have. Both were fixed during the night, with two deploy restarts before the unattended stretch began; the third episode was kept and merged. The night's notes list every change and when it was made.
+
+- **Evidence can vanish.** If someone changes a Deployment within a minute of an OOM kill, the rollout deletes the killed pod before Retcon's 60-second health sampler sees it. Retcon then has no evidence and escalates rather than guess. That happened in the first attempt to record the browser-demo session (05:51 on 23 December). The on-call stand-in now waits 120 s after the kill, about the time it takes a person to get paged and log in.
 - **The people are a stand-in.** Nobody was awake to make drift, so `retcon oncall` runs the `kubectl` commands an on-call engineer would, at fixed times, taken from public write-ups — each scenario in `scenarios/` cites its source. The cluster, Argo CD, the autoscaler, the traffic, the OOM kills and every pull request are real.
 - **The cartservice incident is set up.** The fleet sizes cartservice at 48Mi from its idle footprint ([that commit](https://github.com/RaYYeR220/retcon-fleet/commits/main)); that is what makes it run out of memory under the spike.
 - **One cluster, one shop.** The self-heal comparison is one incident, observed for an hour per arm.

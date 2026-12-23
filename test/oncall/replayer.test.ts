@@ -118,6 +118,19 @@ describe("runSchedule", () => {
     expect(h.lines().some((l) => l.includes("OOMKilled"))).toBe(true);
   });
 
+  it("reacts afterSec seconds after the OOM is observed, before the first command", async () => {
+    const h = harness((argv, n) => (argv.includes("get") ? { stdout: podsWith(n >= 2 ? "OOMKilled" : null) } : {}));
+    const waitFor = { event: "OOMKilled" as const, target: "cartservice", timeoutMin: 25, afterSec: 120 };
+    const catalog = [scenario("S4", [step("+00:00", ["kubectl patch x"])], waitFor)];
+    await runSchedule([{ at: "+00:00", scenario: "S4" }], catalog, h.deps);
+    expect(h.calls.map((c) => c.argv[1])).toEqual(["-n", "-n", "patch"]);
+    expect(h.calls[1]?.at).toBe(20_000);
+    expect(h.calls[2]?.at).toBe(20_000 + 120_000);
+    const lines = h.lines();
+    const observed = lines.findIndex((l) => l.includes("observed"));
+    expect(lines[observed + 1]).toContain("S4: reacting after 120 s");
+  });
+
   it("recognises an OOMKilled current state and tolerates poll failures and junk", async () => {
     const answers = [
       { code: 1, stderr: "boom" },

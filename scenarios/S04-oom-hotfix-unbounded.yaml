@@ -18,6 +18,8 @@ waitFor:
   event: OOMKilled
   target: cartservice
   timeoutMin: 25
+  # A human is paged, logs in, then acts: do not react the second the OOM kill happens.
+  afterSec: 120
 steps:
   - at: "+00:00"
     run:

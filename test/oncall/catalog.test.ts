@@ -59,7 +59,7 @@ describe("shipped scenarios", () => {
     expect(s04.class).toBe("hotfix");
     expect(s04.expect.verdicts).toEqual(["KEEP_CLEAN", "KEEP"]);
     expect(s04.expect.git?.[0]?.file).toBe("apps/boutique/cartservice.yaml");
-    expect(s04.waitFor).toEqual({ event: "OOMKilled", target: "cartservice", timeoutMin: 25 });
+    expect(s04.waitFor).toEqual({ event: "OOMKilled", target: "cartservice", timeoutMin: 25, afterSec: 120 });
     expect(s04.steps[0]?.run[0]).toContain("kubectl -n boutique patch deployment cartservice --type=json -p [{");
   });
 
@@ -86,6 +86,11 @@ describe("loadCatalog validation", () => {
     const [s] = loadCatalog(dir);
     expect(s?.waitFor?.timeoutMin).toBe(5);
     expect(s?.expect.git).toHaveLength(1);
+  });
+
+  it("accepts a positive afterSec on waitFor", () => {
+    const dir = mutate((s) => (s.waitFor = { event: "OOMKilled", target: "a", timeoutMin: 1, afterSec: 90 }));
+    expect(loadCatalog(dir)[0]?.waitFor?.afterSec).toBe(90);
   });
 
   it("sorts by id", () => {
@@ -143,6 +148,9 @@ describe("loadCatalog validation", () => {
     ["waitFor bad event", (s) => (s.waitFor = { event: "Evicted", target: "a", timeoutMin: 1 }), /waitFor\.event/],
     ["waitFor bad target", (s) => (s.waitFor = { event: "OOMKilled", target: "", timeoutMin: 1 }), /waitFor\.target/],
     ["waitFor bad timeout", (s) => (s.waitFor = { event: "OOMKilled", target: "a", timeoutMin: 0 }), /waitFor\.timeoutMin/],
+    ["waitFor zero afterSec", (s) => (s.waitFor = { event: "OOMKilled", target: "a", timeoutMin: 1, afterSec: 0 }), /waitFor\.afterSec/],
+    ["waitFor negative afterSec", (s) => (s.waitFor = { event: "OOMKilled", target: "a", timeoutMin: 1, afterSec: -5 }), /waitFor\.afterSec/],
+    ["waitFor non-numeric afterSec", (s) => (s.waitFor = { event: "OOMKilled", target: "a", timeoutMin: 1, afterSec: "2m" }), /waitFor\.afterSec/],
   ];
   it.each(cases)("rejects %s", (_name, change, pattern) => {
     expect(() => loadCatalog(mutate(change))).toThrow(pattern);
