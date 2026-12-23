@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -58,7 +58,32 @@ describe("githubHost", () => {
     const { exec, calls } = fakeExec();
     const dir = await githubHost(exec, baseOpts).worktree("retcon/fix-1", "abc");
     expect(dir).toBe(join(tmp, "wts", "retcon-fix-1"));
-    expect(calls[0].args).toEqual(["-C", baseOpts.dir, "worktree", "add", "-B", "retcon/fix-1", dir, "abc"]);
+    expect(calls.map((c) => c.args.slice(2, 4).join(" "))).toEqual(["worktree prune", "worktree list", "worktree add"]);
+    expect(calls[2].args).toEqual(["-C", baseOpts.dir, "worktree", "add", "-B", "retcon/fix-1", dir, "abc"]);
+  });
+
+  it("worktree removes a registration left over from an earlier night with --force before add", async () => {
+    const wt = join(tmp, "wts", "retcon-stale-1");
+    const { exec, calls } = fakeExec((c) => (c.args.includes("list") ? ok(`worktree ${wt}\nHEAD abc\nprunable gitdir file points to non-existent location\n`) : undefined));
+    await githubHost(exec, baseOpts).worktree("retcon/stale-1", "abc");
+    expect(calls.map((c) => c.args.slice(2, 4).join(" "))).toEqual(["worktree prune", "worktree list", "worktree remove", "worktree add"]);
+    expect(calls[2].args).toEqual(["-C", baseOpts.dir, "worktree", "remove", "--force", wt]);
+    expect(calls[3].args).toEqual(["-C", baseOpts.dir, "worktree", "add", "-B", "retcon/stale-1", wt, "abc"]);
+  });
+
+  it("worktree removes an unregistered leftover directory before add", async () => {
+    const wt = join(tmp, "wts", "retcon-orphan-1");
+    mkdirSync(wt, { recursive: true });
+    writeFileSync(join(wt, "junk.txt"), "x");
+    let existedAtAdd = true;
+    const { exec, calls } = fakeExec((c) => {
+      if (c.args.includes("add")) existedAtAdd = existsSync(wt);
+      return undefined;
+    });
+    await githubHost(exec, baseOpts).worktree("retcon/orphan-1", "abc");
+    expect(existedAtAdd).toBe(false);
+    expect(calls.some((c) => c.args.includes("remove"))).toBe(false);
+    expect(calls.map((c) => c.args[3])).toEqual(["prune", "list", "add"]);
   });
 
   it("worktree resolves relative dir/worktreesDir to absolute paths", async () => {
@@ -68,22 +93,25 @@ describe("githubHost", () => {
     const dir = await githubHost(exec, rel).worktree("retcon/rel-1", "abc");
     rmSync(resolve(rel.worktreesDir), { recursive: true, force: true });
     expect(dir).toBe(expected);
-    expect(calls[0].args).toEqual(["-C", resolve(".retcon/fleet"), "worktree", "add", "-B", "retcon/rel-1", expected, "abc"]);
+    expect(calls[2].args).toEqual(["-C", resolve(".retcon/fleet"), "worktree", "add", "-B", "retcon/rel-1", expected, "abc"]);
   });
 
   it("worktree reuses an existing dir and resets to the remote branch when it exists", async () => {
     const wt = join(tmp, "wts", "retcon-fix-2");
     mkdirSync(wt, { recursive: true });
-    const { exec, calls } = fakeExec();
+    const { exec, calls } = fakeExec((c) => (c.args.includes("list") ? ok(`worktree ${wt}\n`) : undefined));
     expect(await githubHost(exec, baseOpts).worktree("retcon/fix-2", "abc")).toBe(wt);
-    expect(calls.map((c) => c.args.slice(2, 3)[0])).toEqual(["fetch", "rev-parse", "reset"]);
-    expect(calls[2].args).toEqual(["-C", wt, "reset", "--hard", "origin/retcon/fix-2"]);
+    expect(calls.map((c) => c.args.slice(2, 3)[0])).toEqual(["worktree", "worktree", "fetch", "rev-parse", "reset"]);
+    expect(calls[4].args).toEqual(["-C", wt, "reset", "--hard", "origin/retcon/fix-2"]);
   });
 
   it("worktree keeps local state when the remote branch does not exist", async () => {
     const wt = join(tmp, "wts", "retcon-fix-3");
     mkdirSync(wt, { recursive: true });
-    const { exec, calls } = fakeExec((c) => (c.args.includes("rev-parse") ? { code: 1 } : undefined));
+    const { exec, calls } = fakeExec((c) => {
+      if (c.args.includes("list")) return ok(`worktree ${wt}\n`);
+      return c.args.includes("rev-parse") ? { code: 1 } : undefined;
+    });
     await githubHost(exec, baseOpts).worktree("retcon/fix-3", "abc");
     expect(calls.some((c) => c.args.includes("reset"))).toBe(false);
   });

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseAllDocuments } from "yaml";
 import type { Exec, ExecResult } from "../ports/exec.ts";
@@ -56,12 +56,16 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
     },
     async worktree(branch, base) {
       const wt = join(opts.worktreesDir, branch.replaceAll("/", "-"));
-      if (existsSync(wt)) {
+      await git(opts.dir, "worktree", "prune");
+      const registered = await isRegistered(wt);
+      if (registered && existsSync(wt)) {
         await refreshWorktree(wt, branch);
-      } else {
-        await mkdir(opts.worktreesDir, { recursive: true });
-        await git(opts.dir, "worktree", "add", "-B", branch, wt, base);
+        return wt;
       }
+      if (registered) await git(opts.dir, "worktree", "remove", "--force", wt);
+      await rm(wt, { recursive: true, force: true });
+      await mkdir(opts.worktreesDir, { recursive: true });
+      await git(opts.dir, "worktree", "add", "-B", branch, wt, base);
       return wt;
     },
     async commitAndPush(dir, branch, message) {
@@ -108,11 +112,22 @@ export function githubHost(exec: Exec, rawOpts: Opts): GitHostPort {
     throw new GitHostError(`git -C ${opts.dir} cat-file -e ${sha}^{commit}`, `commit ${sha} not found in ${opts.dir} even after fetching origin`, 1);
   }
 
+  async function isRegistered(wt: string): Promise<boolean> {
+    const out = await git(opts.dir, "worktree", "list", "--porcelain");
+    const target = normalizePath(wt);
+    return out.split(/\r?\n/).some((line) => line.startsWith("worktree ") && normalizePath(line.slice("worktree ".length)) === target);
+  }
+
   async function refreshWorktree(wt: string, branch: string): Promise<void> {
     await git(wt, "fetch", "origin");
     const remote = await exec("git", ["-C", wt, "rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`]);
     if (remote.code === 0) await git(wt, "reset", "--hard", `origin/${branch}`);
   }
+}
+
+function normalizePath(p: string): string {
+  const abs = resolve(p);
+  return process.platform === "win32" ? abs.toLowerCase() : abs;
 }
 
 function toPr(raw: Record<string, any>): Pr {
