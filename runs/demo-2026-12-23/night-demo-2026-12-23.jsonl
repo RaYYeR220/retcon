@@ -1,0 +1,25 @@
+{"at":"2026-12-23T05:34:49.906Z","role":"system","message":"night shift demo-2026-12-23 started, until 07:36"}
+{"at":"2026-12-23T05:34:54.511Z","role":"watchman","message":"drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7","caseId":"f4688184b04743b7","deliveryId":"ambd-d7dfe790ecdab827"}
+{"at":"2026-12-23T05:34:54.511Z","role":"watchman","message":"tick: 1 open, 1 new, 0 resolved @ ed587df"}
+{"at":"2026-12-23T05:34:54.591Z","role":"investigator","message":"frontend: IGNORE — every change is owned by kube-controller-manager","caseId":"f4688184b04743b7","by":"rule"}
+{"at":"2026-12-23T05:39:58.821Z","role":"watchman","message":"drift on Deployment/shippingservice: 2 field(s) by kubectl-patch → case a09948d90e5cc048","caseId":"a09948d90e5cc048","deliveryId":"ambd-e3b336989f0c5ea6"}
+{"at":"2026-12-23T05:39:58.821Z","role":"watchman","message":"case f4688184b04743b7 resolved (live matches Git again)","caseId":"f4688184b04743b7"}
+{"at":"2026-12-23T05:39:58.822Z","role":"watchman","message":"tick: 1 open, 1 new, 1 resolved @ ed587df"}
+{"at":"2026-12-23T05:39:58.867Z","role":"investigator","message":"shippingservice: REVERT — allowPrivilegeEscalation: true on container server; privileged: true on container server","caseId":"a09948d90e5cc048","by":"rule"}
+{"at":"2026-12-23T05:39:59.223Z","role":"reconciler","message":"reverted 2 field(s) on Deployment/shippingservice to Git @ ed587df"}
+{"at":"2026-12-23T05:41:59.997Z","role":"reconciler","message":"verify Deployment/shippingservice: converged to Git; healthy; restarts 0 → 0"}
+{"at":"2026-12-23T05:44:00.800Z","role":"watchman","message":"cartservice: pod cartservice-8d89ff8ff-w78s9 OOMKilled at 06:43:35 (restarts 1)"}
+{"at":"2026-12-23T05:45:03.662Z","role":"watchman","message":"drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7-e2","caseId":"f4688184b04743b7-e2","deliveryId":"ambd-5b9f61a0b75ac03b"}
+{"at":"2026-12-23T05:45:03.662Z","role":"watchman","message":"case a09948d90e5cc048 resolved (live matches Git again)","caseId":"a09948d90e5cc048"}
+{"at":"2026-12-23T05:45:03.662Z","role":"watchman","message":"tick: 1 open, 1 new, 1 resolved @ ed587df"}
+{"at":"2026-12-23T05:45:03.712Z","role":"investigator","message":"frontend: IGNORE — every change is owned by kube-controller-manager","caseId":"f4688184b04743b7-e2","by":"rule"}
+{"at":"2026-12-23T05:50:08.554Z","role":"watchman","message":"drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c","caseId":"4161e9cf267edf6c","deliveryId":"ambd-3342fb607efea181"}
+{"at":"2026-12-23T05:50:08.554Z","role":"watchman","message":"tick: 2 open, 1 new, 0 resolved @ ed587df"}
+{"at":"2026-12-23T05:50:18.933Z","role":"investigator","message":"cartservice: KEEP_CLEAN — set cartservice server memory limit to 128Mi (bounded) instead of removing it","caseId":"4161e9cf267edf6c","by":"agent"}
+{"at":"2026-12-23T05:50:34.198Z","role":"surgeon","message":"case 4161e9cf267edf6c round 1: I changed `apps/boutique/cartservice.yaml`. The `server` container's memory limit was 48Mi, and it i → PR #6 @ ce09dbf","caseId":"4161e9cf267edf6c","round":1}
+{"at":"2026-12-23T05:50:35.019Z","role":"gatekeeper","message":"PR #6 @ ce09dbf: waiting for SonarQube analysis"}
+{"at":"2026-12-23T05:51:37.675Z","role":"gatekeeper","message":"PR #6 @ ce09dbf: gate OK + validate SUCCESS"}
+{"at":"2026-12-23T05:51:43.285Z","role":"gatekeeper","message":"merged PR #6 → 600d0a7"}
+{"at":"2026-12-23T05:53:55.319Z","role":"reconciler","message":"verify Deployment/cartservice: converged to Git; healthy; restarts 0 → 0"}
+{"at":"2026-12-23T05:55:13.313Z","role":"watchman","message":"case 4161e9cf267edf6c resolved (live matches Git again)","caseId":"4161e9cf267edf6c"}
+{"at":"2026-12-23T05:55:13.313Z","role":"watchman","message":"tick: 1 open, 0 new, 1 resolved @ 600d0a7"}

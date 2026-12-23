@@ -18,7 +18,7 @@ Last night that went the whole way: the crew kept the on-call fix as a bounded 1
 
 In the morning you get one page: what went wrong first, then what needs you, then what was kept, put back and ignored — with the quality gate printed next to the commit it applies to, and a timeline of the night.
 
-**Try it in your browser: [retcon-demo-983650425028.europe-west1.run.app](https://retcon-demo-983650425028.europe-west1.run.app)** — a recorded session of the same incident, replayed with the real workflow engine. Press *Pull the plug* whenever you like: the crew process is killed with SIGKILL, restarts, and carries on from its last checkpoint without repeating anything it already did.
+**Try it in your browser: [retcon-demo-983650425028.europe-west1.run.app](https://retcon-demo-983650425028.europe-west1.run.app)** — [a 20-minute session of the same incident](runs/demo-2026-12-23/README.md) (a put-back, then the cartservice fix kept through [PR #6](https://github.com/RaYYeR220/retcon-fleet/pull/6)), replayed with the real workflow engine. Press *Pull the plug* whenever you like: the crew process is killed with SIGKILL, restarts, and carries on from its last checkpoint without repeating anything it already did.
 
 ## The nights
 
@@ -50,7 +50,7 @@ In the morning you get one page: what went wrong first, then what needs you, the
 ```bash
 npm ci
 npm test                                   # the suite (vitest, coverage)
-node src/cli.ts replay fixtures/night-2026-12-21/calls.jsonl --pace-work 10   # replay a recorded night, no credentials
+node src/cli.ts replay fixtures/night-demo-2026-12-23/calls.jsonl --pace-work 10   # replay the recorded demo session, no credentials
 node src/cli.ts demo --port 8080           # the browser demo with the plug button
 ```
 
@@ -61,6 +61,7 @@ The real thing: `bash deploy/kind.sh` (kind + metrics-server + Argo CD + the fle
 - **The first two attempts at the cartservice fix failed.** On the night of 22 December the Investigator escalated it twice: first its answer broke the output schema, then, on a small model, it asked for usage numbers it did not have. Both were fixed during the night, with two deploy restarts before the unattended stretch began; the third episode was kept and merged. The night's notes list every change and when it was made.
 
 - **Evidence can vanish.** If someone changes a Deployment within a minute of an OOM kill, the rollout deletes the killed pod before Retcon's 60-second health sampler sees it. Retcon then has no evidence and escalates rather than guess. That happened in the first attempt to record the browser-demo session (05:51 on 23 December). The on-call stand-in now waits 120 s after the kill, about the time it takes a person to get paged and log in.
+- **The demo's replay is close, not exact.** A read that the crew makes repeatedly (the same `kubectl get pods`) is served in recorded order, and the demo paces work faster than the real session. So the replayed cartservice verify line can say `unhealthy` where [the recording](runs/demo-2026-12-23/night-demo-2026-12-23.log) says `healthy`, and after a plug pull the last tick can show the commit from before the merge. The cases, effects and the restart itself are replayed exactly.
 - **The people are a stand-in.** Nobody was awake to make drift, so `retcon oncall` runs the `kubectl` commands an on-call engineer would, at fixed times, taken from public write-ups — each scenario in `scenarios/` cites its source. The cluster, Argo CD, the autoscaler, the traffic, the OOM kills and every pull request are real.
 - **The cartservice incident is set up.** The fleet sizes cartservice at 48Mi from its idle footprint ([that commit](https://github.com/RaYYeR220/retcon-fleet/commits/main)); that is what makes it run out of memory under the spike.
 - **One cluster, one shop.** The self-heal comparison is one incident, observed for an hour per arm.

@@ -1,0 +1,25 @@
+06:34:49  system       night shift demo-2026-12-23 started, until 07:36
+06:34:54  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7
+06:34:54  watchman     tick: 1 open, 1 new, 0 resolved @ ed587df
+06:34:54  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+06:39:58  watchman     drift on Deployment/shippingservice: 2 field(s) by kubectl-patch → case a09948d90e5cc048
+06:39:58  watchman     case f4688184b04743b7 resolved (live matches Git again)
+06:39:58  watchman     tick: 1 open, 1 new, 1 resolved @ ed587df
+06:39:58  investigator  shippingservice: REVERT — allowPrivilegeEscalation: true on container server; privileged: true on container server
+06:39:59  reconciler   reverted 2 field(s) on Deployment/shippingservice to Git @ ed587df
+06:41:59  reconciler   verify Deployment/shippingservice: converged to Git; healthy; restarts 0 → 0
+06:44:00  watchman     cartservice: pod cartservice-8d89ff8ff-w78s9 OOMKilled at 06:43:35 (restarts 1)
+06:45:03  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7-e2
+06:45:03  watchman     case a09948d90e5cc048 resolved (live matches Git again)
+06:45:03  watchman     tick: 1 open, 1 new, 1 resolved @ ed587df
+06:45:03  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+06:50:08  watchman     drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c
+06:50:08  watchman     tick: 2 open, 1 new, 0 resolved @ ed587df
+06:50:18  investigator  cartservice: KEEP_CLEAN — set cartservice server memory limit to 128Mi (bounded) instead of removing it
+06:50:34  surgeon      case 4161e9cf267edf6c round 1: I changed `apps/boutique/cartservice.yaml`. The `server` container's memory limit was 48Mi, and it i → PR #6 @ ce09dbf
+06:50:35  gatekeeper   PR #6 @ ce09dbf: waiting for SonarQube analysis
+06:51:37  gatekeeper   PR #6 @ ce09dbf: gate OK + validate SUCCESS
+06:51:43  gatekeeper   merged PR #6 → 600d0a7
+06:53:55  reconciler   verify Deployment/cartservice: converged to Git; healthy; restarts 0 → 0
+06:55:13  watchman     case 4161e9cf267edf6c resolved (live matches Git again)
+06:55:13  watchman     tick: 1 open, 0 new, 1 resolved @ 600d0a7
