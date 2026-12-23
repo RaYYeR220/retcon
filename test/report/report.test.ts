@@ -141,7 +141,7 @@ describe("renderers", () => {
   it("renders a self-contained, escaped page with the headline row", () => {
     const html = renderHtml(sample(), "Tom & <Jerry>");
     expect(html).toContain("<span>needs you</span>");
-    expect(html).toContain("Shift 22:00 → 06:54 · 8.9 h unattended · 6 checks");
+    expect(html).toContain("Shift 22:00 → 06:54 · 8.9 h · longest stretch without a restart 5.2 h (22:00 → 03:13) · 6 checks");
     expect(html).toContain("Tom &amp; &lt;Jerry&gt;");
     expect(html).toContain("#3b5bdb");
     expect(html).toContain('<a href="https://github.com/acme/fleet/pull/41">PR #41</a>');

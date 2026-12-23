@@ -1,0 +1,16 @@
+# The session recorded for the browser demo: offsets from its start.
+# A short shift with one put-back and the cartservice incident end to end.
+- at: "+00:01"
+  traffic: { users: 3, rate: 1 }
+  note: "Quiet"
+- at: "+00:04"
+  scenario: S02
+  note: "Privileged debug container"
+- at: "+00:08"
+  traffic: { users: 80, rate: 10 }
+  note: "The spike"
+- at: "+00:09"
+  scenario: S04
+  note: "Waits for the real OOM"
+- at: "+00:45"
+  traffic: { users: 3, rate: 1 }

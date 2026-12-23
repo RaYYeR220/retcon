@@ -1,5 +1,5 @@
 import { refOf } from "../domain/cases.ts";
-import { flatten, valuesEqual } from "../domain/diff.ts";
+import { applyDefaults, flatten, valuesEqual } from "../domain/diff.ts";
 import { isHpaTarget, revertOps as buildRevertOps } from "../domain/revert.ts";
 import type { DriftCase, ResourceRef } from "../domain/types.ts";
 import type { EffectsLedger } from "../durability/effects.ts";
@@ -94,6 +94,7 @@ function flattenSpec(obj: Obj): Map<string, unknown> {
 function pathsMatch(c: DriftCase, desired: Obj, live: Obj, hpaTargets: ResourceRef[]): string[] {
   const d = flattenSpec(desired);
   const l = flattenSpec(live);
+  applyDefaults(desired, d, l);
   const skip = (path: string): boolean => path === "spec.replicas" && isHpaTarget(c.ref, hpaTargets);
   return c.changes.filter((ch) => !skip(ch.path) && !samePathValue(ch.path, d, l)).map((ch) => ch.path);
 }

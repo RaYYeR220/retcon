@@ -38,8 +38,8 @@ const markdown = (): string => renderMarkdown(facts(), templateProse(facts()));
 
 describe("the night of 2026-12-21", () => {
   it("opens with the shift header, all numbers from the facts", () => {
-    expect(shiftHeader(facts())).toBe("Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00");
-    expect(markdown()).toContain("Shift 00:14 → 08:00 · 7.8 h unattended");
+    expect(shiftHeader(facts())).toBe("Shift 00:14 → 08:00 · 7.8 h · longest stretch without a restart 4.7 h (03:15 → 08:00) · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00");
+    expect(markdown()).toContain("Shift 00:14 → 08:00 · 7.8 h · longest stretch");
   });
 
   it("says the coding agent failed, not that the gate did", () => {

@@ -2,7 +2,15 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Outcome } from "../crew/case-workflow.ts";
 import type { SeenEntry } from "../crew/seen.ts";
+import { compareCodeUnits } from "../domain/order.ts";
+import { dedupeReasons } from "../domain/reasons.ts";
 import type { ResourceRef } from "../domain/types.ts";
+
+/** An escalation that a later episode of the same drift replaced: `head` is its line under *What went wrong* before the `— later:` part, `later` the episode that decides the case now. */
+export type Superseded = { head: string; later: Outcome };
+
+/** The whole line for a superseded escalation, as *What went wrong* lists it. */
+export const supersededText = (s: Superseded): string => `${s.head}${laterText(s.later)}`;
 
 export type Facts = {
   night: string;
@@ -10,7 +18,12 @@ export type Facts = {
   endedAt: string | null;
   hoursRun: number;
   ticks: number;
+  /** The current state: only the last episode of each base case. */
   cases: { merged: Outcome[]; reverted: Outcome[]; ignored: Outcome[]; escalated: Outcome[] };
+  /** Escalations a later episode took over; they are history, not work for a person. */
+  superseded: Superseded[];
+  /** When the watchman saw live match Git again, by case id. */
+  resolvedAt: Record<string, string>;
   repeats: { caseId: string; ref: string; firstSeen: string; lastSeen: string; ticks: number }[];
   restarts: { killedAt: string | null; resumedAt: string; resumedCases: string[] }[];
   sonar: { issuesFound: number; issuesFixedByCoder: number; rules: string[] };
@@ -68,10 +81,80 @@ function logLines(file: string): LogLine[] {
     .map((r) => ({ at: r.at as string, message: r.message as string }));
 }
 
+const EPISODE = /-e(\d+)$/;
+
+/** `4161e9cf267edf6c-e3` → `4161e9cf267edf6c`. */
+export const baseCaseId = (caseId: string): string => caseId.replace(EPISODE, "");
+const episodeOf = (caseId: string): number => Number(EPISODE.exec(caseId)?.[1] ?? 1);
+
+/** The last episode of every base case, and for each earlier episode the one that replaced it. */
+function splitEpisodes(all: Outcome[]): { current: Outcome[]; later: Map<string, Outcome> } {
+  const last = new Map<string, Outcome>();
+  for (const o of all) {
+    const prev = last.get(baseCaseId(o.caseId));
+    if (!prev || episodeOf(o.caseId) >= episodeOf(prev.caseId)) last.set(baseCaseId(o.caseId), o);
+  }
+  const later = new Map<string, Outcome>();
+  for (const o of all) {
+    const decides = last.get(baseCaseId(o.caseId)) as Outcome;
+    if (decides !== o) later.set(o.caseId, decides);
+  }
+  return { current: all.filter((o) => !later.has(o.caseId)), later };
+}
+
+/** ` — later: KEEP_CLEAN (PR #3)`: what became of a superseded case. */
+export const laterText = (later: Outcome): string => ` — later: ${later.verdict}${later.pr ? ` (PR #${later.pr.number})` : ""}`;
+
+function resolvedOf(lines: LogLine[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const l of lines) {
+    const id = /^case (\S+) resolved \(live matches Git again\)/.exec(l.message)?.[1];
+    if (id) out[id] = l.at;
+  }
+  return out;
+}
+
+/** The paths a verify found still different from Git, from its detail text. */
+function unconverged(detail: string): string {
+  return /^not converged \(([^)]*)\)/.exec(detail)?.[1] ?? "Argo CD revision";
+}
+
+/** How a case's verify reads in the report. A healthy verify that was not converged yet is not called unhealthy. */
+export function verifyText(o: Outcome, resolvedAt: Record<string, string>): string {
+  const v = o.verify;
+  if (v === null) return "verify: not run";
+  if (!v.healthy) return `verify: NOT healthy (${v.detail})`;
+  if (v.converged) return `verify: healthy (${v.detail})`;
+  const matched = resolvedAt[o.caseId] ? `; live matched Git at ${hhmm(resolvedAt[o.caseId] as string)}` : "";
+  return `verify: healthy, not yet converged (${unconverged(v.detail)}) at the check${matched}`;
+}
+
 function lastPerCase(rows: Record<string, unknown>[]): Outcome[] {
   const byId = new Map<string, Outcome>();
   for (const row of rows) byId.set(String(row.caseId), row as unknown as Outcome);
   return [...byId.values()];
+}
+
+/** The shift's end: the `shift over` line, else the last verdict. */
+export function shiftEnd(f: Pick<Facts, "endedAt" | "timeline">): string | null {
+  return f.endedAt ?? f.timeline.verdicts.map((v) => v.at).sort(compareCodeUnits).at(-1) ?? null;
+}
+
+export type Stretch = { hours: number; from: string; to: string };
+
+/** The longest time between two moments of the shift (its start, each restart, its end) with no restart inside. Null when nothing restarted or the shift's bounds are unknown. */
+export function longestStretch(f: Pick<Facts, "startedAt" | "endedAt" | "timeline" | "restarts">): Stretch | null {
+  const end = shiftEnd(f);
+  if (f.restarts.length === 0 || f.startedAt === null || end === null) return null;
+  const marks = [f.startedAt, ...f.restarts.map((r) => r.resumedAt), end];
+  let best: Stretch | null = null;
+  for (let i = 1; i < marks.length; i++) {
+    const from = marks[i - 1] as string;
+    const to = marks[i] as string;
+    const ms = new Date(to).getTime() - new Date(from).getTime();
+    if (best === null || ms > (new Date(best.to).getTime() - new Date(best.from).getTime())) best = { hours: ms > 0 ? round1(ms / MS_PER_HOUR) : 0, from, to };
+  }
+  return best;
 }
 
 function hoursBetween(from: string | null, to: string | null): number {
@@ -149,8 +232,8 @@ function gateFailedText(o: Outcome): string {
 
 /** Why a case was handed to a human, in words. Records written before `escalation` existed are worked out from the rounds. */
 export function escalationReason(o: Outcome): string {
-  if (o.escalation) return o.escalation;
-  if (o.verdict === "ESCALATE") return o.rationale || "the investigator could not decide";
+  if (o.escalation) return dedupeReasons(o.escalation);
+  if (o.verdict === "ESCALATE") return dedupeReasons(o.rationale) || "the investigator could not decide";
   if (neverCoded(o)) return "night budget exhausted";
   const last = o.rounds.at(-1);
   if (last && !last.coder.ok) return `the coding agent could not finish (${last.coder.classification ?? "unknown"})`;
@@ -169,13 +252,28 @@ function gateFailures(all: Outcome[]): string[] {
   );
 }
 
-function wentWrongOf(f: Pick<Facts, "cases" | "restarts" | "budget">, all: Outcome[]): string[] {
-  const unhealthy = all.filter((o) => o.verify !== null && (!o.verify.healthy || !o.verify.converged));
+const escalatedHead = (o: Outcome): string => `${refOf(o.ref)} escalated: ${escalationReason(o)}`;
+
+function supersededOf(all: Outcome[], later: Map<string, Outcome>): Superseded[] {
+  return all.flatMap((o) => {
+    const next = later.get(o.caseId);
+    return o.finalAction === "escalated" && next ? [{ head: escalatedHead(o), later: next }] : [];
+  });
+}
+
+function verifyLine(o: Outcome, resolvedAt: Record<string, string>): string {
+  if (o.verify?.healthy === false) return `${refOf(o.ref)}: verify was not healthy (${o.verify.detail})`;
+  return `${refOf(o.ref)}: ${verifyText(o, resolvedAt)}`;
+}
+
+function wentWrongOf(f: Pick<Facts, "cases" | "restarts" | "budget" | "resolvedAt" | "superseded">, all: Outcome[], current: Outcome[]): string[] {
+  const unhealthy = current.filter((o) => o.verify !== null && (!o.verify.healthy || !o.verify.converged));
   const left = f.budget.capUsd - f.budget.spentUsd;
   const budgetHit = f.budget.capUsd > 0 && (left <= 0 || (left < CODER_ESTIMATE_USD && f.cases.escalated.some(neverCoded)));
   return [
-    ...f.cases.escalated.map((o) => `${refOf(o.ref)} escalated: ${escalationReason(o)}`),
-    ...unhealthy.map((o) => `${refOf(o.ref)}: verify was not healthy (${o.verify?.detail ?? "no detail"})`),
+    ...f.superseded.map(supersededText),
+    ...f.cases.escalated.map(escalatedHead),
+    ...unhealthy.map((o) => verifyLine(o, f.resolvedAt)),
     ...gateFailures(all),
     ...f.restarts.map((r) => `process restarted at ${hhmm(r.resumedAt)}${r.killedAt ? ` (it stopped at ${hhmm(r.killedAt)})` : ""}`),
     ...(budgetHit ? [`Night budget exhausted: $${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)} spent.`] : []),
@@ -218,11 +316,14 @@ export function nightFacts(runsDir: string, night: string, nightDir?: string): F
   const rows = readJsonLines(path.join(dir, `night-${night}.jsonl`));
   const lines = logLines(path.join(dir, `night-${night}.jsonl`));
   const all = withClassifications(lastPerCase(readJsonLines(path.join(dir, "outcomes.jsonl"))), rows);
+  const { current, later } = splitEpisodes(all);
+  const resolvedAt = resolvedOf(lines);
+  const superseded = supersededOf(all, later);
   const startedAt = lines.find((l) => /^night shift .* started/.test(l.message))?.at ?? lines[0]?.at ?? null;
   const endedAt = lines.findLast((l) => l.message === "shift over")?.at ?? null;
   const budgetFile = readJson<{ capUsd?: number; spentUsd?: number }>(path.join(dir, "budget.json"), {});
   const budget = { capUsd: round2(budgetFile.capUsd ?? 0), spentUsd: round2(budgetFile.spentUsd ?? 0) };
-  const pick = (action: Outcome["finalAction"]): Outcome[] => all.filter((o) => o.finalAction === action);
+  const pick = (action: Outcome["finalAction"]): Outcome[] => current.filter((o) => o.finalAction === action);
   const cases = { merged: pick("merged"), reverted: pick("reverted"), ignored: pick("ignored"), escalated: pick("escalated") };
   const names = new Map(all.map((o) => [o.caseId, o.ref.name]));
   const restarts = restartsOf(lines, (id) => names.get(id) ?? id);
@@ -234,12 +335,14 @@ export function nightFacts(runsDir: string, night: string, nightDir?: string): F
     hoursRun: hoursBetween(startedAt, endedAt ?? lines.at(-1)?.at ?? null),
     ticks: lines.filter((l) => l.message.startsWith("tick:")).length,
     cases,
+    superseded,
+    resolvedAt,
     repeats: repeatsOf(seen),
     restarts,
     sonar: sonarOf(all, cases.merged),
     coder: coderOf(all),
     budget,
-    wentWrong: wentWrongOf({ cases, restarts, budget }, all),
+    wentWrong: wentWrongOf({ cases, restarts, budget, resolvedAt, superseded }, all, current),
     timeline: timelineOf(lines, all, readJsonLines(path.join(dir, "health.jsonl"))),
   };
 }

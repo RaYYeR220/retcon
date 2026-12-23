@@ -1,6 +1,6 @@
 # Night shift report — 2026-12-21
 
-Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00
+Shift 00:14 → 08:00 · 7.8 h · longest stretch without a restart 4.7 h (03:15 → 08:00) · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00
 
 3 cases need you. The crew looked at 9 cases over 7.8 hours: kept 0 in Git, put back 3, ignored 3, escalated 3. The process restarted 1 time and carried on. It spent $0.06 of $8.00.
 
@@ -26,7 +26,7 @@ Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, noth
   - verify: healthy (converged to Git; healthy; restarts 0 → 0)
 - **Deployment/paymentservice**: live change put back to Git. Why: env STRIPE_API_KEY holds a literal secret
   - verify: healthy (converged to Git; healthy; restarts 0 → 0)
-- **Deployment/adservice**: live change put back to Git. Why: hostPath on volume hostlogs; hostPath on volume hostlogs
+- **Deployment/adservice**: live change put back to Git. Why: hostPath on volume hostlogs
   - verify: healthy (converged to Git; healthy; restarts 0 → 0)
 
 ## Ignored

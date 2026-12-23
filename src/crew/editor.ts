@@ -9,6 +9,7 @@ import { checkNumbers } from "../report/checker.ts";
 import { escalationReason, hhmm, refOf } from "../report/facts.ts";
 import type { Facts } from "../report/facts.ts";
 import { nightFacts } from "../report/facts.ts";
+import { summaryProblem } from "../report/summary-check.ts";
 import { renderHtml } from "../report/render-html.ts";
 import { renderMarkdown } from "../report/render-md.ts";
 
@@ -22,6 +23,8 @@ const INSTRUCTIONS = [
   `Write ONE paragraph of at most ${MAX_WORDS} words for the person who reads it at 07:00. Second person, plain words.`,
   "Start with the most important thing that needs the reader. If nothing does, say so first.",
   "Use only the facts in the JSON you are given. Every number you write must appear in that JSON (times as HH:MM). Do not invent, round or add numbers.",
+  "The JSON holds only the current state of each case. Write past tense for things already done (\"was put back\", \"was kept in PR #3\").",
+  "Something may be said to need the reader only if it is listed under needsYou. Never name a pod or resource that is not in the JSON.",
   "Reply with the paragraph only: no heading, no list, no markdown.",
 ].join("\n");
 
@@ -123,6 +126,11 @@ export async function writeReport(facts: Facts, deps: { model: ModelProvider | n
   const prose = await tryModel(deps.model, facts, deps.log);
   if (prose === undefined) return assemble(facts, template, true);
   if (prose === null) return assemble(facts, template, false);
+  const problem = summaryProblem(prose, facts, compactFacts(facts));
+  if (problem) {
+    deps.log.line("editor", `report prose replaced by the template: ${problem}`);
+    return assemble(facts, template, true);
+  }
   return assemble(facts, prose, true);
 }
 

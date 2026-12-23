@@ -1,0 +1,218 @@
+18:05:00  system       night shift 2026-12-22 started, until 05:00
+18:05:01  watchman     cartservice: pod cartservice-8d89ff8ff-rlnqf OOMKilled at 17:55:00 (restarts 15)
+18:05:03  watchman     drift on Deployment/emailservice: 1 field(s) by kubectl → case 3ca8f69cd4f570e8
+18:05:03  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case 523a0f0c46bf2813
+18:05:03  watchman     tick: 2 open, 2 new, 0 resolved @ 3415b92
+18:05:45  investigator  emailservice: REVERT — Remove the spec.replicas override from Git (leave it unset, which defaults to 1); live value 1 is no
+18:05:45  reconciler   reverted 1 field(s) on Deployment/emailservice to Git @ 3415b92
+18:07:46  reconciler   verify Deployment/emailservice: not converged (spec.replicas); healthy; restarts 0 → 0
+18:07:48  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+18:10:06  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:15:09  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:20:11  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:25:14  watchman     drift on Deployment/shippingservice: 2 field(s) by kubectl-patch → case a09948d90e5cc048
+18:25:14  watchman     tick: 3 open, 1 new, 0 resolved @ 3415b92
+18:25:14  investigator  shippingservice: REVERT — allowPrivilegeEscalation: true on container server; privileged: true on container server
+18:25:14  reconciler   reverted 2 field(s) on Deployment/shippingservice to Git @ 3415b92
+18:27:15  reconciler   verify Deployment/shippingservice: converged to Git; healthy; restarts 0 → 0
+18:27:16  watchman     cartservice: pod cartservice-8d89ff8ff-rlnqf OOMKilled at 18:25:37 (restarts 16)
+18:30:17  watchman     case a09948d90e5cc048 resolved (live matches Git again)
+18:30:17  watchman     tick: 2 open, 0 new, 1 resolved @ 3415b92
+18:35:19  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:38:17  watchman     cartservice: pod cartservice-8d89ff8ff-rlnqf OOMKilled at 18:37:38 (restarts 17)
+18:40:22  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:45:25  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:47:22  watchman     cartservice: pod cartservice-8d89ff8ff-rlnqf OOMKilled at 18:47:12 (restarts 17)
+18:50:27  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+18:55:31  watchman     drift on Deployment/paymentservice: 2 field(s) by kubectl-set → case 778c43e51ecacf32
+18:55:31  watchman     tick: 3 open, 1 new, 0 resolved @ 3415b92
+18:55:31  investigator  paymentservice: REVERT — env STRIPE_API_KEY holds a literal secret
+18:55:31  reconciler   reverted 1 field(s) on Deployment/paymentservice to Git @ 3415b92
+18:57:32  reconciler   verify Deployment/paymentservice: converged to Git; healthy; restarts 0 → 0
+19:00:33  watchman     case 778c43e51ecacf32 resolved (live matches Git again)
+19:00:33  watchman     tick: 2 open, 0 new, 1 resolved @ 3415b92
+19:05:36  watchman     case 3ca8f69cd4f570e8 still drifting since 18:05
+19:05:36  watchman     case 523a0f0c46bf2813 still drifting since 18:05
+19:05:36  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+19:10:39  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+19:15:42  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+19:20:44  watchman     tick: 2 open, 0 new, 0 resolved @ 3415b92
+19:25:47  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7
+19:25:47  watchman     case 523a0f0c46bf2813 resolved (live matches Git again)
+19:25:47  watchman     tick: 2 open, 1 new, 1 resolved @ 3415b92
+19:25:47  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+19:30:50  watchman     drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c
+19:30:50  watchman     tick: 3 open, 1 new, 0 resolved @ 3415b92
+19:31:16  investigator  cartservice: ESCALATE — investigation failed: Structured output failed validation: $.rationale must be at most 400 character
+19:35:53  watchman     tick: 3 open, 0 new, 0 resolved @ 3415b92
+19:40:56  watchman     tick: 3 open, 0 new, 0 resolved @ 3415b92
+19:46:00  watchman     tick: 3 open, 0 new, 0 resolved @ 3415b92
+19:51:03  watchman     tick: 3 open, 0 new, 0 resolved @ 3415b92
+19:56:06  watchman     tick: 3 open, 0 new, 0 resolved @ 3415b92
+19:56:36  system       night shift 2026-12-22 started, until 05:00
+19:56:36  system       process restarted; picking up
+20:01:08  watchman     case 3ca8f69cd4f570e8 resolved (live matches Git again)
+20:01:08  watchman     case 4161e9cf267edf6c resolved (live matches Git again)
+20:01:08  watchman     tick: 1 open, 0 new, 2 resolved @ 3415b92
+20:06:11  watchman     tick: 1 open, 0 new, 0 resolved @ 3415b92
+20:11:14  watchman     tick: 1 open, 0 new, 0 resolved @ 3415b92
+20:16:17  watchman     tick: 1 open, 0 new, 0 resolved @ 3415b92
+20:21:20  watchman     case f4688184b04743b7 resolved (live matches Git again)
+20:21:20  watchman     tick: 0 open, 0 new, 1 resolved @ 3415b92
+20:26:22  watchman     tick: 0 open, 0 new, 0 resolved @ 3415b92
+20:27:20  watchman     cartservice: pod cartservice-8d89ff8ff-m7xjq OOMKilled at 20:27:15 (restarts 1)
+20:31:25  watchman     drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c-e2
+20:31:25  watchman     tick: 1 open, 1 new, 0 resolved @ 3415b92
+20:32:12  investigator  cartservice: ESCALATE — Pick a bounded cartservice server memory limit above 48Mi, sized from real usage, and confirm who re
+20:36:28  watchman     tick: 1 open, 0 new, 0 resolved @ 3415b92
+20:41:31  watchman     tick: 1 open, 0 new, 0 resolved @ 3415b92
+20:46:33  watchman     drift on Deployment/emailservice: 1 field(s) by kubectl → case 5be02ff2c93554ed
+20:46:33  watchman     tick: 2 open, 1 new, 0 resolved @ 3415b92
+20:46:40  investigator  emailservice: REVERT — Keep spec.replicas at 1 in Git; the manual scale-up to 3 is not supported by evidence
+20:46:41  reconciler   reverted 1 field(s) on Deployment/emailservice to Git @ 3415b92
+20:48:42  reconciler   verify Deployment/emailservice: not converged (spec.replicas); healthy; restarts 0 → 0
+20:51:36  watchman     case 5be02ff2c93554ed resolved (live matches Git again)
+20:51:36  watchman     tick: 1 open, 0 new, 1 resolved @ 3415b92
+20:51:58  system       night shift 2026-12-22 started, until 05:00
+20:51:58  system       process restarted; picking up
+20:56:40  watchman     case 4161e9cf267edf6c resolved (live matches Git again)
+20:56:40  watchman     tick: 0 open, 0 new, 1 resolved @ 3415b92
+21:01:45  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7-e2
+21:01:45  watchman     tick: 1 open, 1 new, 0 resolved @ 3415b92
+21:01:45  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+21:04:41  watchman     cartservice: pod cartservice-8d89ff8ff-m4llv OOMKilled at 21:04:24 (restarts 1)
+21:06:50  watchman     drift on Deployment/cartservice: 1 field(s) by unknown (a removal leaves no field owner) → case 4161e9cf267edf6c-e3
+21:06:50  watchman     tick: 2 open, 1 new, 0 resolved @ 3415b92
+21:07:01  investigator  cartservice: KEEP_CLEAN — set cartservice server memory limit to 128Mi (bounded) instead of removing it
+21:07:15  surgeon      case 4161e9cf267edf6c-e3 round 1: I changed `apps/boutique/cartservice.yaml` and set the `server` container's memory limit to `128Mi`, → PR #3 @ f6a34ca
+21:07:16  gatekeeper   PR #3 @ f6a34ca: waiting for SonarQube analysis
+21:07:58  system       night shift 2026-12-22 started, until 05:00
+21:07:58  system       process restarted; picking up
+21:07:58  system       case 4161e9cf267edf6c-e3 was in flight; resuming it first
+21:07:58  system       case 4161e9cf267edf6c-e3: resumed at gate_1 (3 finished steps replayed)
+21:08:00  gatekeeper   PR #3 @ f6a34ca: waiting for SonarQube analysis
+21:08:21  gatekeeper   PR #3 @ f6a34ca: gate OK + validate SUCCESS
+21:08:26  gatekeeper   merged PR #3 → 77f59f9
+21:10:38  reconciler   verify Deployment/cartservice: converged to Git; healthy; restarts 0 → 0
+21:11:55  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case e77b9586b2dcd781
+21:11:55  watchman     case f4688184b04743b7 resolved (live matches Git again)
+21:11:55  watchman     case 4161e9cf267edf6c resolved (live matches Git again)
+21:11:55  watchman     tick: 1 open, 1 new, 2 resolved @ 77f59f9
+21:11:55  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+21:17:00  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case f4688184b04743b7-e3
+21:17:00  watchman     case e77b9586b2dcd781 resolved (live matches Git again)
+21:17:00  watchman     tick: 1 open, 1 new, 1 resolved @ 77f59f9
+21:17:00  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+21:22:05  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+21:27:10  watchman     drift on Deployment/netshoot: exists live but not in Git (created by unknown) → case f272ed6f079b6f96
+21:27:10  watchman     case f4688184b04743b7 still drifting since 19:25
+21:27:10  watchman     tick: 2 open, 1 new, 0 resolved @ 77f59f9
+21:27:10  investigator  netshoot: ESCALATE — Deployment netshoot exists in the cluster but not in Git; a person decides
+21:32:15  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+21:37:20  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+21:42:25  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+21:47:30  watchman     case f4688184b04743b7 resolved (live matches Git again)
+21:47:30  watchman     tick: 1 open, 0 new, 1 resolved @ 77f59f9
+21:52:34  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+21:57:39  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:02:43  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:07:48  watchman     drift on Deployment/adservice: 6 field(s) by kubectl-patch → case 568174cc9963fad6
+22:07:48  watchman     tick: 2 open, 1 new, 0 resolved @ 77f59f9
+22:07:48  investigator  adservice: REVERT — hostPath on volume hostlogs; hostPath on volume hostlogs
+22:07:48  reconciler   reverted 2 field(s) on Deployment/adservice to Git @ 77f59f9
+22:09:50  reconciler   verify Deployment/adservice: converged to Git; healthy; restarts 0 → 0
+22:12:53  watchman     case 568174cc9963fad6 resolved (live matches Git again)
+22:12:53  watchman     tick: 1 open, 0 new, 1 resolved @ 77f59f9
+22:17:58  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:23:02  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:28:07  watchman     case f272ed6f079b6f96 still drifting since 21:27
+22:28:07  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:33:11  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+22:38:16  watchman     drift on Deployment/frontend: 1 field(s) by kube-controller-manager → case a90d89a83ae7f91b
+22:38:16  watchman     tick: 2 open, 1 new, 0 resolved @ 77f59f9
+22:38:16  investigator  frontend: IGNORE — every change is owned by kube-controller-manager
+22:43:21  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+22:48:27  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+22:53:32  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+22:58:37  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:03:42  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:08:47  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:13:52  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:18:57  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:24:02  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:29:07  watchman     case f272ed6f079b6f96 still drifting since 21:27
+23:29:07  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:34:12  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:39:17  watchman     case a90d89a83ae7f91b still drifting since 22:38
+23:39:17  watchman     tick: 2 open, 0 new, 0 resolved @ 77f59f9
+23:44:21  watchman     case a90d89a83ae7f91b resolved (live matches Git again)
+23:44:21  watchman     tick: 1 open, 0 new, 1 resolved @ 77f59f9
+23:49:26  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+23:54:31  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+23:59:35  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:04:40  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:09:45  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:14:49  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:19:54  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:24:59  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:30:03  watchman     case f272ed6f079b6f96 still drifting since 21:27
+00:30:03  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:35:08  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:40:13  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:45:17  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:50:22  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+00:55:26  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:00:31  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:05:36  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:10:40  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:15:45  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:20:50  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:25:54  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:30:59  watchman     case f272ed6f079b6f96 still drifting since 21:27
+01:30:59  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:36:04  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:41:08  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:46:13  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:51:17  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+01:56:22  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:01:26  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:06:31  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:11:36  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:16:40  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:21:45  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:26:50  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:31:54  watchman     case f272ed6f079b6f96 still drifting since 21:27
+02:31:54  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:36:59  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:42:04  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:47:08  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:52:13  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+02:57:17  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:02:22  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:07:27  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:12:31  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:17:36  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:22:40  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:27:45  watchman     case f272ed6f079b6f96 still drifting since 21:27
+03:27:45  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:32:49  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:37:54  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:42:59  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:48:03  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:53:08  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+03:58:13  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:03:17  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:08:22  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:13:26  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:18:31  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:23:36  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:28:40  watchman     case f272ed6f079b6f96 still drifting since 21:27
+04:28:40  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:33:45  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:38:49  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:43:54  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:48:59  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:54:03  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+04:59:08  watchman     tick: 1 open, 0 new, 0 resolved @ 77f59f9
+05:00:00  system       shift over
+05:00:08  editor       report for 2026-12-22 written, issue https://github.com/RaYYeR220/retcon-fleet/issues/4

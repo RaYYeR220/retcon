@@ -1,0 +1,178 @@
+[
+  {
+    "caseId": "3ca8f69cd4f570e8",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "emailservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T17:05:02.660Z",
+    "lastSeen": "2026-12-22T18:56:05.391Z",
+    "ticks": 23,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "523a0f0c46bf2813",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "frontend"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T17:05:02.660Z",
+    "lastSeen": "2026-12-22T18:20:44.111Z",
+    "ticks": 16,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "a09948d90e5cc048",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "shippingservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T17:25:13.740Z",
+    "lastSeen": "2026-12-22T17:25:13.740Z",
+    "ticks": 1,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "778c43e51ecacf32",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "paymentservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T17:55:30.387Z",
+    "lastSeen": "2026-12-22T17:55:30.387Z",
+    "ticks": 1,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "f4688184b04743b7",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "frontend"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T18:25:47.046Z",
+    "lastSeen": "2026-12-22T20:42:24.758Z",
+    "ticks": 19,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 3
+  },
+  {
+    "caseId": "4161e9cf267edf6c",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "cartservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T18:30:49.921Z",
+    "lastSeen": "2026-12-22T20:06:49.654Z",
+    "ticks": 12,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 3
+  },
+  {
+    "caseId": "5be02ff2c93554ed",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "emailservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T19:46:33.079Z",
+    "lastSeen": "2026-12-22T19:46:33.079Z",
+    "ticks": 1,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "e77b9586b2dcd781",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "frontend"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T20:11:54.524Z",
+    "lastSeen": "2026-12-22T20:11:54.524Z",
+    "ticks": 1,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "f272ed6f079b6f96",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "netshoot"
+    },
+    "kind": "extra",
+    "firstSeen": "2026-12-22T20:27:09.618Z",
+    "lastSeen": "2026-12-23T03:59:07.498Z",
+    "ticks": 90,
+    "status": "open",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "568174cc9963fad6",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "adservice"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T21:07:47.873Z",
+    "lastSeen": "2026-12-22T21:07:47.873Z",
+    "ticks": 1,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  },
+  {
+    "caseId": "a90d89a83ae7f91b",
+    "ref": {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "namespace": "boutique",
+      "name": "frontend"
+    },
+    "kind": "drift",
+    "firstSeen": "2026-12-22T21:38:16.138Z",
+    "lastSeen": "2026-12-22T22:39:16.338Z",
+    "ticks": 13,
+    "status": "resolved",
+    "delivered": true,
+    "episode": 1
+  }
+]

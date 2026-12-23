@@ -1,4 +1,4 @@
-import { hhmm, refOf } from "./facts.ts";
+import { hhmm, longestStretch, refOf } from "./facts.ts";
 import type { Facts } from "./facts.ts";
 
 // A number is not glued to letters or digits before it (that keeps rule keys like S6864, case ids and shas out).
@@ -20,9 +20,12 @@ function canonical(token: string): string {
 
 function timestamps(f: Facts): (string | null)[] {
   const outcomes = Object.values(f.cases).flat();
+  const stretch = longestStretch(f);
   return [
     f.startedAt,
     f.endedAt,
+    stretch?.from ?? null,
+    stretch?.to ?? null,
     ...f.restarts.flatMap((r) => [r.killedAt, r.resumedAt]),
     ...f.repeats.flatMap((r) => [r.firstSeen, r.lastSeen]),
     ...outcomes.flatMap((o) => [o.startedAt, o.finishedAt]),
@@ -34,6 +37,8 @@ function countsOf(f: Facts): number[] {
   return [
     f.ticks,
     f.hoursRun,
+    longestStretch(f)?.hours ?? 0,
+    f.superseded.length,
     outcomes.length,
     ...Object.values(f.cases).map((list) => list.length),
     f.repeats.length,
@@ -60,6 +65,7 @@ function factStrings(f: Facts): string[] {
   return [
     f.night,
     ...f.wentWrong,
+    ...f.superseded.flatMap((s) => [s.later.verdict, s.later.pr ? `PR #${s.later.pr.number}` : ""]),
     ...f.repeats.map((r) => r.ref),
     ...f.restarts.flatMap((r) => r.resumedCases),
     ...outcomes.flatMap((o) => [refOf(o.ref), o.intent, o.rationale, o.escalation ?? "", o.verify?.detail ?? "", ...o.evidenceRefs, ...(o.changedPaths ?? [])]),

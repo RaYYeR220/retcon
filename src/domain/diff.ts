@@ -87,7 +87,7 @@ function flattenSpec(spec: unknown): Map<string, unknown> {
 const REPLICAS = "spec.replicas";
 
 /** Kubernetes defaults an omitted Deployment `spec.replicas` to 1, so Git saying nothing means 1. */
-function applyDefaults(desired: Record<string, any>, d: Map<string, unknown>, l: Map<string, unknown>): void {
+export function applyDefaults(desired: Record<string, any>, d: Map<string, unknown>, l: Map<string, unknown>): void {
   if (desired.kind === "Deployment" && !d.has(REPLICAS) && l.has(REPLICAS)) d.set(REPLICAS, 1);
 }
 

@@ -1,6 +1,7 @@
 import type { Outcome } from "../crew/case-workflow.ts";
 import { compareCodeUnits } from "../domain/order.ts";
-import { escalationReason, hasPr, hhmm, neverCoded, refOf } from "./facts.ts";
+import { dedupeReasons } from "../domain/reasons.ts";
+import { baseCaseId, escalationReason, hasPr, hhmm, longestStretch, neverCoded, refOf, shiftEnd, verifyText } from "./facts.ts";
 import type { Facts } from "./facts.ts";
 
 /** A piece of a line: plain text or a link. */
@@ -22,11 +23,6 @@ function roundText(r: Round): string {
   return `round ${r.round}: gate ${r.gate}${rules.length > 0 ? ` (${rules.join(", ")})` : ""}`;
 }
 
-function verifyText(o: Outcome): string {
-  if (o.verify === null) return "verify: not run";
-  return `verify: ${o.verify.healthy && o.verify.converged ? "healthy" : "NOT healthy"} (${o.verify.detail})`;
-}
-
 function whatToCheck(o: Outcome): string {
   if (o.pr) return `${o.pr.url} and the gate result on it`;
   if (neverCoded(o)) return "the night's budget and the run log; the coder produced nothing";
@@ -46,15 +42,13 @@ function needsYou(f: Facts): Bullet[] {
   return f.cases.escalated.map((o) => [line(`**${refOf(o.ref)}**: ${withoutFinalStop(escalationReason(o))}.`), line(`What to check: `, whatToCheck(o))]);
 }
 
-function keptBullet(o: Outcome): Bullet {
+const keptBullet = (f: Facts) => (o: Outcome): Bullet => {
   const passed = o.rounds.findLast((r) => r.gate === "OK");
-  const merge = [passed && `SonarQube gate OK on ${sha7(passed.headSha)}`, o.mergeSha && `merged as ${sha7(o.mergeSha)}`, verifyText(o)].filter(Boolean).join(" · ");
+  const merge = [passed && `SonarQube gate OK on ${sha7(passed.headSha)}`, o.mergeSha && `merged as ${sha7(o.mergeSha)}`, verifyText(o, f.resolvedAt)].filter(Boolean).join(" · ");
   return [line(`**${refOf(o.ref)}**: ${o.intent || o.rationale} `, prLink(o)), line(o.rounds.map(roundText).join(" → ")), line(merge)].filter((l) => l.length > 0);
-}
+};
 
-function revertedBullet(o: Outcome): Bullet {
-  return [line(`**${refOf(o.ref)}**: live change put back to Git. Why: ${o.rationale}`), line(verifyText(o))];
-}
+const revertedBullet = (f: Facts) => (o: Outcome): Bullet => [line(`**${refOf(o.ref)}**: live change put back to Git. Why: ${dedupeReasons(o.rationale)}`), line(verifyText(o, f.resolvedAt))];
 
 /** One kind of noise: the same resource, the same changed paths and the same reason, however many cases it came as. */
 export type IgnoredGroup = { ref: string; paths: string[]; reason: string; ticks: number; from: string; to: string };
@@ -64,7 +58,7 @@ const CONTROLLER_OWNED = /^every change is (owned by (\S+))$/;
 /** The reason an ignored case was ignored, as a person says it; replicas on an HPA target are the autoscaler's. */
 function ignoreReason(o: Outcome): string {
   const m = CONTROLLER_OWNED.exec(o.rationale);
-  if (!m) return o.rationale;
+  if (!m) return dedupeReasons(o.rationale);
   const onlyReplicas = (o.changedPaths ?? []).length > 0 && (o.changedPaths ?? []).every((p) => p === "spec.replicas");
   return onlyReplicas ? `owned by the autoscaler (${m[2]})` : (m[1] as string);
 }
@@ -81,17 +75,35 @@ function addTo(groups: Map<string, IgnoredGroup>, g: Omit<IgnoredGroup, "ticks" 
   if (seen.to > prev.to) prev.to = seen.to;
 }
 
-/** Ignored cases (and noise that never reached a verdict) grouped by resource + changed paths + reason. */
+type Repeat = Facts["repeats"][number];
+
+/** Every repeat of one base case folded into a single sighting; null when there is none. */
+function foldRepeats(repeats: Repeat[]): { ticks: number; from: string; to: string } | null {
+  if (repeats.length === 0) return null;
+  const firsts = repeats.map((r) => r.firstSeen).sort(compareCodeUnits);
+  const lasts = repeats.map((r) => r.lastSeen).sort(compareCodeUnits);
+  return { ticks: repeats.reduce((n, r) => n + r.ticks, 0), from: firsts[0] as string, to: lasts.at(-1) as string };
+}
+
+function groupByBase<T>(items: T[], baseOf: (item: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const item of items) out.set(baseOf(item), [...(out.get(baseOf(item)) ?? []), item]);
+  return out;
+}
+
+/** Ignored cases (and noise that never reached a verdict) grouped by resource + changed paths + reason. Repeats are matched to outcomes by base case id; only repeats of ignored cases or of cases without any outcome are listed. */
 export function ignoredGroups(f: Facts): IgnoredGroup[] {
-  const byCase = new Map(f.repeats.map((r) => [r.caseId, r]));
-  const known = new Set(Object.values(f.cases).flatMap((list) => list.map((o) => o.caseId)));
+  const repeatsByBase = groupByBase(f.repeats, (r) => baseCaseId(r.caseId));
+  const decided = new Set(Object.values(f.cases).flatMap((list) => list.map((o) => baseCaseId(o.caseId))));
   const groups = new Map<string, IgnoredGroup>();
   for (const o of f.cases.ignored) {
-    const repeat = byCase.get(o.caseId);
-    const seen = repeat ? { ticks: repeat.ticks, from: repeat.firstSeen, to: repeat.lastSeen } : { ticks: 1, from: o.startedAt, to: o.finishedAt };
+    const seen = foldRepeats(repeatsByBase.get(baseCaseId(o.caseId)) ?? []) ?? { ticks: 1, from: o.startedAt, to: o.finishedAt };
     addTo(groups, { ref: refOf(o.ref), paths: [...(o.changedPaths ?? [])].sort(compareCodeUnits), reason: ignoreReason(o) }, seen);
   }
-  for (const r of f.repeats.filter((x) => !known.has(x.caseId))) addTo(groups, { ref: r.ref, paths: [], reason: "" }, { ticks: r.ticks, from: r.firstSeen, to: r.lastSeen });
+  for (const [base, repeats] of repeatsByBase) {
+    if (decided.has(base)) continue;
+    for (const r of repeats) addTo(groups, { ref: r.ref, paths: [], reason: "" }, { ticks: r.ticks, from: r.firstSeen, to: r.lastSeen });
+  }
   return [...groups.values()];
 }
 
@@ -103,12 +115,20 @@ function ignoredText(g: IgnoredGroup): string {
 
 const ignoredLines = (f: Facts): Bullet[] => ignoredGroups(f).map((g): Bullet => [line(ignoredText(g))]);
 
-/** `Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · 1 restart (03:15, nothing in flight) · $0.06 of $8.00` */
+/** The hours the shift ran; `unattended` only when nothing restarted, otherwise the longest stretch between restarts. */
+function hoursText(f: Facts): string[] {
+  if (f.hoursRun <= 0) return [];
+  const stretch = longestStretch(f);
+  if (f.restarts.length === 0 || stretch === null) return [f.restarts.length === 0 ? `${f.hoursRun} h unattended` : `${f.hoursRun} h`];
+  return [`${f.hoursRun} h \u00b7 longest stretch without a restart ${stretch.hours} h (${hhmm(stretch.from)} \u2192 ${hhmm(stretch.to)})`];
+}
+
+/** `Shift 00:14 → 08:00 · 7.8 h unattended · 94 checks · no restarts · $0.06 of $8.00`; with restarts: `Shift 18:05 → 05:00 · 10.9 h · longest stretch without a restart 8.9 h (21:07 → 05:00) · 130 checks · 3 restarts (...) · $0.10 of $8.00` */
 export function shiftHeader(f: Facts): string {
-  const end = f.endedAt ?? f.timeline.verdicts.map((v) => v.at).sort(compareCodeUnits).at(-1) ?? null;
+  const end = shiftEnd(f);
   const span = f.startedAt ? [`Shift ${hhmm(f.startedAt)}${hhmm(end) ? ` → ${hhmm(end)}` : ""}`] : [];
   const restarts = f.restarts.length === 0 ? "no restarts" : `${f.restarts.length} restart${f.restarts.length === 1 ? "" : "s"} (${f.restarts.map(restartBrief).join("; ")})`;
-  const parts = [...span, ...(f.hoursRun > 0 ? [`${f.hoursRun} h unattended`] : []), `${f.ticks} checks`, restarts, `$${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)}`];
+  const parts = [...span, ...hoursText(f), `${f.ticks} checks`, restarts, `$${f.budget.spentUsd.toFixed(2)} of $${f.budget.capUsd.toFixed(2)}`];
   return parts.join(" · ");
 }
 
@@ -135,8 +155,8 @@ export function sectionsOf(f: Facts): Section[] {
   const wrong: Section = f.wentWrong.length > 0 ? { title: "What went wrong", bullets: f.wentWrong.map((w) => [line(w)]) } : { title: "What went wrong", bullets: [], plain: "Nothing went wrong." };
   const rest: Section[] = [
     { title: "Needs you", bullets: needsYou(f) },
-    { title: "Kept (merged into Git)", bullets: f.cases.merged.map(keptBullet) },
-    { title: "Put back (reverted to Git)", bullets: f.cases.reverted.map(revertedBullet) },
+    { title: "Kept (merged into Git)", bullets: f.cases.merged.map(keptBullet(f)) },
+    { title: "Put back (reverted to Git)", bullets: f.cases.reverted.map(revertedBullet(f)) },
     { title: "Ignored", bullets: ignoredLines(f) },
     { title: "Restarts", bullets: f.restarts.map(restartLine) },
     { title: "Cost", bullets: costLines(f) },

@@ -1,3 +1,4 @@
+import { joinReasons } from "./reasons.ts";
 import type { DriftCase, FieldChange, ResourceRef, Verdict } from "./types.ts";
 
 export type RuleVerdict = {
@@ -56,7 +57,7 @@ function securityFinding(c: FieldChange): string | null {
 function podSecurityBaseline(c: DriftCase): RuleVerdict | null {
   const findings = c.changes.map(securityFinding).filter((f): f is string => f !== null);
   if (findings.length === 0) return null;
-  return { verdict: "REVERT", rule: "pod-security-baseline", detail: findings.join("; ") };
+  return { verdict: "REVERT", rule: "pod-security-baseline", detail: joinReasons(findings) };
 }
 
 function secretEnvName(c: FieldChange): string | null {
@@ -68,7 +69,7 @@ function secretEnvName(c: FieldChange): string | null {
 function plaintextSecret(c: DriftCase): RuleVerdict | null {
   const names = c.changes.map(secretEnvName).filter((n): n is string => n !== null);
   if (names.length === 0) return null;
-  return { verdict: "REVERT", rule: "plaintext-secret", detail: names.map((n) => `env ${n} holds a literal secret`).join("; ") };
+  return { verdict: "REVERT", rule: "plaintext-secret", detail: joinReasons(names.map((n) => `env ${n} holds a literal secret`)) };
 }
 
 function resourceMissing(c: DriftCase): RuleVerdict | null {
