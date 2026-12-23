@@ -14,7 +14,7 @@ Retcon is a night shift of agents for that gap. Every five minutes it compares t
 | **IGNORE** | a controller owns the field (autoscaler replicas) | notes it once, with first and last seen |
 | **ESCALATE** | the evidence does not settle it | leaves it alone and puts it under *Needs you* in the morning report |
 
-Last night that went the whole way: the crew kept the on-call fix as a bounded 128Mi limit, Tirion wrote it, and [pull request #3](https://github.com/RaYYeR220/retcon-fleet/pull/3) merged only after the SonarQube Cloud gate passed — while the crew process was killed with SIGKILL in the middle of waiting for that gate, and came back without redoing a single finished step.
+On the night of 22 December that went the whole way: the crew kept the on-call fix as a bounded 128Mi limit, Tirion wrote it, and [pull request #3](https://github.com/RaYYeR220/retcon-fleet/pull/3) merged only after the SonarQube Cloud gate passed — while the crew process was killed with SIGKILL in the middle of waiting for that gate, and came back without redoing a single finished step.
 
 In the morning you get one page: what went wrong first, then what needs you, then what was kept, put back and ignored — with the quality gate printed next to the commit it applies to, and a timeline of the night.
 
@@ -59,7 +59,6 @@ The real thing: `bash deploy/kind.sh` (kind + metrics-server + Argo CD + the fle
 ## Honest limits
 
 - **The first two attempts at the cartservice fix failed.** On the night of 22 December the Investigator escalated it twice: first its answer broke the output schema, then, on a small model, it asked for usage numbers it did not have. Both were fixed during the night, with two deploy restarts before the unattended stretch began; the third episode was kept and merged. The night's notes list every change and when it was made.
-
 - **Evidence can vanish.** If someone changes a Deployment within a minute of an OOM kill, the rollout deletes the killed pod before Retcon's 60-second health sampler sees it. Retcon then has no evidence and escalates rather than guess. That happened in the first attempt to record the browser-demo session (05:51 on 23 December). The on-call stand-in now waits 120 s after the kill, about the time it takes a person to get paged and log in.
 - **The demo's replay is close, not exact.** A read that the crew makes repeatedly (the same `kubectl get pods`) is served in recorded order, and the demo paces work faster than the real session. So the replayed cartservice verify line can say `unhealthy` where [the recording](runs/demo-2026-12-23/night-demo-2026-12-23.log) says `healthy`, and after a plug pull the last tick can show the commit from before the merge. The cases, effects and the restart itself are replayed exactly.
 - **The people are a stand-in.** Nobody was awake to make drift, so `retcon oncall` runs the `kubectl` commands an on-call engineer would, at fixed times, taken from public write-ups — each scenario in `scenarios/` cites its source. The cluster, Argo CD, the autoscaler, the traffic, the OOM kills and every pull request are real.
@@ -67,7 +66,7 @@ The real thing: `bash deploy/kind.sh` (kind + metrics-server + Argo CD + the fle
 - **One cluster, one shop.** The self-heal comparison is one incident, observed for an hour per arm.
 - **SonarQube Cloud Free** has no in-agent (Vortex) analysis, so the gate runs on the pull request, not inside the coding agent's loop.
 - **`managedFields` names tools, not people.** "by kubectl-patch" means someone used `kubectl patch`; who did needs the API audit log.
-- **Windows.** The crew runs on Linux. Omega's file locks fail with `EPERM` on Windows (a rename onto an existing lock file), so the night does not run there.
+- **Windows.** The crew runs on Linux. Omega's file locks fail with `EPERM` on Windows (a rename onto an existing lock file), so the night does not run there ([future-agi/omega#766](https://github.com/future-agi/omega/issues/766)).
 
 ## Built with
 
